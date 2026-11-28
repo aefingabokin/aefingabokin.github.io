@@ -57,6 +57,19 @@ function parseDur(v){
   const n = parseFloat(s); return isFinite(n) ? n : null;
 }
 const fmtDur = min => min == null ? '' : fmtClock(Math.round(min * 60) * 1000);
+/* Tími í þremur reitum (klst, mín, sek). Reitirnir eru geymdir í draft.durParts ásamt durRaw sem þeir mynda,
+   svo þeir lesist aftur óbreyttir; ef durRaw breytist annars staðar (Sama og síðast, innlestur) eru þeir reiknaðir upp á nýtt. */
+function durSplit(raw){
+  const min = parseDur(raw); if (!(min > 0)) return { h: '', m: '', s: '' };
+  const t = Math.round(min * 60), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60;
+  return { h: h ? String(h) : '', m: h ? pad(m) : (m ? String(m) : (sec ? '0' : '')), s: sec ? pad(sec) : '' };
+}
+function durJoin(p){
+  if (![p.h, p.m, p.s].some(v => String(v ?? '').trim() !== '')) return '';
+  const n = v => Math.max(0, parseFloat(String(v ?? '').replace(',', '.')) || 0);
+  return fmtClock(Math.round(n(p.h) * 3600 + n(p.m) * 60 + n(p.s)) * 1000);
+}
+const durParts = () => draft.durParts && draft.durParts.raw === (draft.durRaw ?? '') ? draft.durParts : durSplit(draft.durRaw);
 const LS = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} }
@@ -1115,7 +1128,10 @@ function renderCardio(){
       <button class="stepbtn" data-act="diststep" data-dir="1" aria-label="Auka um ${distStep()} ${unit}">+</button></div>
       ${distPresets().length ? `<div class="distpre" role="group" aria-label="Algengar vegalengdir">${distPresets().map(([v, l]) => `<button class="chip" data-act="distpre" data-v="${v}" aria-pressed="${num(draft.distRaw) === v}">${l}</button>`).join('')}</div>` : ''}</div>` : ''}
     ${has('dur') ? (cfg.pace ? `<div class="grid2">
-      <div class="cell glass"><label for="dur" class="tiny">Tími</label><input id="dur" data-field="dur" inputmode="decimal" placeholder="28:30" value="${esc(draft.durRaw ?? '')}"></div>
+      <div class="cell glass durcell"><label for="dur" class="tiny">Tími</label>${(dp => `<div class="dur3">
+        <label><input id="durh" data-durp="h" inputmode="numeric" placeholder="0" aria-label="Klukkustundir" value="${esc(dp.h)}"><span>klst</span></label>
+        <label><input id="dur" data-durp="m" inputmode="numeric" placeholder="${draft.type === 'swim' ? '26' : '28'}" aria-label="Mínútur" value="${esc(dp.m)}"><span>mín</span></label>
+        <label><input id="durs" data-durp="s" inputmode="numeric" placeholder="${draft.type === 'swim' ? '30' : '30'}" aria-label="Sekúndur" value="${esc(dp.s)}"><span>sek</span></label></div>`)(durParts())}</div>
       <div class="cell glass pacecell" id="pace"></div></div>`
       : `<div class="glass bigdist" style="margin-top:10px"><label for="dur" class="muted" style="font-size:14px">Tími${draft.type === 'golf' ? ' (valfrjálst)' : ''}</label>
         <input id="dur" data-field="dur" inputmode="decimal" placeholder="${draft.type === 'golf' && draft.sub === 'h18' ? '4:10:00' : '60'}" value="${esc(draft.durRaw ?? '')}"><div class="tiny">mínútur, eða klst:mín:sek</div></div>`) : ''}
@@ -3066,7 +3082,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.11';
+const APP_VERSION = '3.12';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -4748,6 +4764,11 @@ document.addEventListener('input', e => {
   if (t.dataset.cd != null){ const x = (draft.cardio || [])[+t.dataset.cd]; if (x){ x.raw = t.value; saveDraft(); cardioLongUpdate(); } return; }
   if (t.dataset.cdd != null){ const x = (draft.cardio || [])[+t.dataset.cdd]; if (x){ x.distRaw = t.value; saveDraft(); } return; }
   if (t.dataset.cdc != null){ const x = (draft.cardio || [])[+t.dataset.cdc]; if (x){ x.kcalRaw = t.value; saveDraft(); } return; }
+  if (t.dataset.durp){
+    if (t.value.includes(':')){ draft.durRaw = t.value; draft.durParts = null; }
+    else { const p = { ...durParts(), [t.dataset.durp]: t.value }; p.raw = draft.durRaw = durJoin(p); draft.durParts = p; }
+    saveDraft(); updatePace(); return;
+  }
   const f = t.dataset.field; if (!f) return;
   if (f === 'distance'){ draft.distRaw = t.value; document.querySelectorAll('[data-act="distpre"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === num(t.value)))); } else if (f === 'dur') draft.durRaw = t.value; else if (f === 'hr') draft.hrRaw = t.value; else draft[f] = t.value;
   if (f === 'bwRaw') paintBwTot();
@@ -4760,6 +4781,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset || {};
   if (t.id === 'pex'){ ui.progEx = t.value; render(); return; }
+  if (d.durp && draft){ const p = durParts(); [['h', '#durh'], ['m', '#dur'], ['s', '#durs']].forEach(([k, sel]) => { const el = $(sel); if (el && el !== document.activeElement) el.value = p[k]; }); if (t.value.includes(':')) t.value = p[d.durp]; return; }
   if (d.cur === 'sec' && draft){ const v = parseSec(t.value), ex = curEx(); if (v != null && ex && ex.cur){ ex.cur.sec = t.value = secRaw(v); saveDraft(); paintTimedLbl(); } return; }
   if (d.impi != null && importState){ importState.items[+d.impi].pick = t.checked; const n = importState.items.filter(x => x.pick).length;
     const go = $('[data-act="impgo"]'); if (go){ go.disabled = !n; go.textContent = `Lesa inn ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'æfingu' : 'æfingar'}`; } return; }

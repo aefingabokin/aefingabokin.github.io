@@ -36,7 +36,12 @@ lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar me�
 Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að standast kóðann. Nafn Arons á ekki að vera á síðunni.
 Þjónustuvinnsla appsins (sw.js) nær líka yfir síðuna: net fyrst, svo hún er alltaf ný þegar net er.
 
-## Staða (útgáfa 3.11, CACHE v69)
+## Staða (útgáfa 3.12, CACHE v70)
+3.12: tími í hlaupi, göngu, sundi og öðrum íþróttum með hraða er sleginn inn í þremur reitum, klst, mín og sek (`#durh`, `#dur`, `#durs`,
+`durSplit`/`durJoin`, geymt í `draft.durParts` með `raw` svo reitirnir lesist óbreyttir). Tvípunktur í reit (t.d. „1:36:00“) gildir sem allur
+tíminn og dreifist á reitina þegar farið er úr honum; „96“ í mín virkar eins og áður. Prófað í `dev/test-dur.mjs`.
+
+3.11 (CACHE v69):
 3.11: deilimynd vikunnar og ársins í þremur útlitum sem notandinn velur á milli (`sharePicker`, smámyndir teiknaðar með `paintSharePicks`,
 valið í localStorage `aefingabokin.sharestyle`). `drawShare(S, style)` teiknar 1080 × 1920:
 - `days`: dagar vikunnar (mánuðir ársins) í lit ríkjandi íþróttar, stærsta talan með samanburði (`shareHero`: steypireyðar, fílar, fólksbílar, maraþon, hringvegurinn).
