@@ -1456,19 +1456,19 @@ function doneSet(secDone){
       st = { kg: bw ? Math.max(0, Math.round((bw + a) * 100) / 100) : Math.max(0, a), reps, add: a, ...(bw ? { bw } : {}) }; }
     else st = {kg: kg ?? 0, reps};
   }
-  if (draft.editSet != null){ const old = ex.sets[draft.editSet] || {}; ex.sets[draft.editSet] = { ...st, ...(old.type ? { type: old.type } : {}), ...(old.drops ? { drops: old.drops } : {}) }; draft.editSet = null; toast('Sett uppfært'); }
+  if (draft.editSet != null){ const old = ex.sets[draft.editSet] || {}; ex.sets[draft.editSet] = { ...st, ...(old.type ? { type: old.type } : {}), ...(old.drops ? { drops: old.drops } : {}) }; draft.editSet = null; ex.touched = false; toast('Sett uppfært'); }
   else if (draft.dropOf != null && ex.sets[draft.dropOf]){
     /* Drop: léttari þyngd í sama setti, engin hvíld */
-    const base = ex.sets[draft.dropOf]; base.drops = base.drops || []; base.drops.push(st);
+    const base = ex.sets[draft.dropOf]; base.drops = base.drops || []; base.drops.push(st); ex.touched = false;
     flashLogged(ex, `Drop ${base.drops.length} skráð`, draft.dropOf);
     ex.cur = { kg: fmtIn(dropKg(st.kg, ex.exId)), reps: String(st.reps) }; saveDraft(); render(); return;
   }
   else {
     const t = kind !== 'reps' && draft.setType === 'drop' ? 'normal' : (draft.setType || 'normal');   /* drop er aðeins í venjulegum lyftingum */
     if (t !== 'normal') st.type = t;
-    if (t === 'drop'){ st.drops = []; ex.sets.push(st); draft.dropOf = ex.sets.length - 1;
+    if (t === 'drop'){ st.drops = []; ex.sets.push(st); ex.touched = false; draft.dropOf = ex.sets.length - 1;
       flashLogged(ex, 'Byrjun skráð', draft.dropOf); ex.cur = { kg: fmtIn(dropKg(st.kg, ex.exId)), reps: String(st.reps) }; saveDraft(); render(); return; }
-    ex.sets.push(st);
+    ex.sets.push(st); ex.touched = false;
     const wn = ex.sets.filter(x => x.type !== 'warm').length;
     flashLogged(ex, t === 'warm' ? 'Upphitun skráð' : `Sett ${wn} skráð`, ex.sets.length - 1);
     draft.setType = 'normal';   /* næsta sett er venjulegt nema annað sé valið */
@@ -1565,7 +1565,7 @@ function step(k, dir){
   if (k === 'sec'){ const v = parseSec(ex.cur.sec) || 0; ex.cur.sec = secRaw(snapStep(v, v >= 120 ? 15 : 5, dir));
     const inp = view.querySelector('input[data-cur="sec"]'); if (inp) inp.value = ex.cur.sec; saveDraft(); paintTimedLbl(); return; }
   const v = num(ex.cur[k]) || 0, nv = snapStep(v, k === 'reps' ? 1 : kgIncOf(v), dir);
-  ex.cur[k] = k === 'kg' ? fmtIn(nv) : String(nv);
+  ex.cur[k] = k === 'kg' ? fmtIn(nv) : String(nv); ex.touched = true;
   const inp = view.querySelector(`input[data-cur="${k}"]`); if (inp) inp.value = ex.cur[k];
   saveDraft(); if (k === 'kg') paintBwTot();
   if (kp) kp.sync();   /* fasta talnaborðið (opinn Fold) sýnir sömu tölu og plötur */
@@ -3082,7 +3082,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.12';
+const APP_VERSION = '3.12.1';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -4709,7 +4709,9 @@ setTimeout(measureTabs, 300);
 /* „Klára æfingu“: skráir settið ef tölur eru í reitunum, og fer svo í næstu æfingu (eða opnar val á næstu) */
 function doneLast(){
   const ex = curEx(); if (!ex) return;
-  if (exKind(ex) !== 'time' && num(ex.cur.reps)){ const n = ex.sets.length; doneSet(); if (ex.sets.length === n) return; }
+  /* „Næsta æfing“ skráir tölurnar á skjánum sem sett aðeins ef ekkert sett er komið, eða ef notandinn breytti þeim eftir síðasta skráða sett.
+     Annars eru þetta bara tillögur að næsta setti og ekki á að skrá þær (ábending 29. nóv.: auka sett skráðist við „Næsta æfing“). */
+  if (exKind(ex) !== 'time' && num(ex.cur.reps) && (!ex.sets.length || ex.touched)){ const n = ex.sets.length; doneSet(); if (ex.sets.length === n) return; }
   else if (!ex.sets.length) return toast('Skráðu að minnsta kosti eitt sett fyrst');
   draft.editSet = null; if (draft.dropOf != null) endDropSilently();
   const g = ssGroup(draft.exercises, draft.cur); if (g) draft.cur = g.idx[g.idx.length - 1];
@@ -4758,7 +4760,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'cmtext'){ updateCount(); return; }
   if (t.id === 'fbtext'){ fbDraft.text = t.value; const c = $('#fbcount'); if (c) c.textContent = `${t.value.length} / 1500`; const b = $('[data-act="fbsend"]'); if (b) b.disabled = !t.value.trim(); return; } if (!draft || !view.contains(t)) return;
-  if (t.dataset.cur){ const ex = curEx(); if (ex){ ex.cur[t.dataset.cur] = t.value; saveDraft(); if (t.dataset.cur === 'kg') paintBwTot(); if (t.dataset.cur === 'sec') paintTimedLbl(); } return; }
+  if (t.dataset.cur){ const ex = curEx(); if (ex){ ex.cur[t.dataset.cur] = t.value; ex.touched = true; saveDraft(); if (t.dataset.cur === 'kg') paintBwTot(); if (t.dataset.cur === 'sec') paintTimedLbl(); } return; }
   if (t.dataset.sei != null){ const ex = (draft.exercises || [])[+t.dataset.sei]; if (ex && ex.sets[+t.dataset.ssi]){ ex.sets[+t.dataset.ssi][t.dataset.sk] = t.value; saveDraft(); } return; }
   if (t.dataset.spa != null){ const x = (draft.spa || [])[+t.dataset.spa]; if (x){ x.raw = t.value; saveDraft(); updatePace(); } return; }
   if (t.dataset.cd != null){ const x = (draft.cardio || [])[+t.dataset.cd]; if (x){ x.raw = t.value; saveDraft(); cardioLongUpdate(); } return; }
