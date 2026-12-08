@@ -1251,8 +1251,8 @@ function cardioEditor(when){
       <span class="unitwrap"><input class="in" data-cd="${i}" inputmode="decimal" value="${esc(x.raw)}" aria-label="Mínútur"><span class="unit">mín</span></span>
       <button class="mv" data-act="cdstep" data-i="${i}" data-d="1" aria-label="Mínútu lengra">+</button>
       <button class="xbtn" data-act="cdrm" data-i="${i}" aria-label="Fjarlægja">${ICON.x}</button>
-      <div class="cdx">${M.unit ? `<span class="unitwrap"><input class="in" data-cdd="${i}" inputmode="decimal" placeholder="Vegalengd" value="${esc(x.distRaw || '')}" aria-label="Vegalengd"><span class="unit">${M.unit}</span></span>` : '<span></span>'}
-        <span class="unitwrap"><input class="in" data-cdc="${i}" inputmode="numeric" placeholder="Kaloríur" value="${esc(x.kcalRaw || '')}" aria-label="Kaloríur"><span class="unit">kcal</span></span></div></li>`; }).join('')}</ul>
+      <div class="cdx">${M.unit ? `<span class="unitwrap"><input class="in" data-cdd="${i}" data-kp="${M.unit === 'm' ? 'm' : 'km'}" data-kpid="cd-${i}-d" inputmode="${kpIm('decimal')}" autocomplete="off" placeholder="Vegalengd" value="${esc(x.distRaw || '')}" aria-label="Vegalengd"><span class="unit">${M.unit}</span></span>` : '<span></span>'}
+        <span class="unitwrap"><input class="in" data-cdc="${i}" data-kp="kcal" data-kpid="cd-${i}-c" inputmode="${kpIm('numeric')}" autocomplete="off" placeholder="Kaloríur" value="${esc(x.kcalRaw || '')}" aria-label="Kaloríur"><span class="unit">kcal</span></span></div></li>`; }).join('')}</ul>
     ${when === 'pre' ? `<div class="tiny cdlong" id="cdlong"${preCardioMin() > LONG_WARMUP ? '' : ' hidden'}>Löng upphitun. Ef þetta var sér æfing er betra að skrá hana sér, þá birtist hún sem sér æfing í vikunni.</div>` : ''}
     <div class="opts" style="padding:4px 16px 14px">${add}</div>
   </section>`;
@@ -1583,7 +1583,21 @@ function isBarbell(ex){
 }
 const barOf = ex => Number(settings.barEx[ex.exId] || settings.barKg) || 20;
 function kpExOf(inp){ return inp.dataset.cur ? curEx() : draft && (draft.exercises || [])[+inp.dataset.sei]; }
+/* Upphitun og niðurlag á þrektæki: vegalengd (km/m, með kommu) og kaloríur (heil tala) */
+function kpCardioCtx(inp){
+  const d = inp.dataset, i = +(d.cdd ?? d.cdc), x = (draft && draft.cardio || [])[i], M = x ? (MACHINES[x.machine] || MACHINES.other) : null;
+  const dist = d.cdd != null, nx = kpCardioNext(inp);
+  return { mode: d.kp, title: dist ? 'Vegalengd' : 'Kaloríur', sub: M ? M.name : '', exName: M ? M.name : '', unit: dist ? (M && M.unit) || 'km' : 'kcal',
+    inc: d.kp === 'm' ? 100 : dist ? 0.5 : 10, comma: d.kp === 'km', arrow: !!nx, done: nx ? { label: 'Næsta', aria: 'Næsti reitur' } : { label: 'Lokið', aria: 'Loka talnaborðinu' },
+    same: '', last: '', bar: null, plates: settings.plates, kgInput: null, kgVal: '', pair: null, persistent: false };
+}
+function kpCardioNext(inp){
+  const d = inp.dataset;
+  if (d.cdd != null) return view.querySelector(`input[data-cdc="${d.cdd}"]`);
+  return view.querySelector(`input[data-cdd="${+d.cdc + 1}"]`) || view.querySelector(`input[data-cdc="${+d.cdc + 1}"]`);
+}
 function kpCtx(inp){
+  if (inp.dataset.cdd != null || inp.dataset.cdc != null) return kpCardioCtx(inp);
   const d = inp.dataset, mode = d.kp, ex = kpExOf(inp);
   const kgInput = d.cur ? view.querySelector('input[data-cur="kg"]') : view.querySelector(`input[data-sei="${d.sei}"][data-ssi="${d.ssi}"][data-sk="kg"]`);
   let sub = '', same = '', last = '', done = { label: 'Næsta', aria: 'Næsti reitur' };
@@ -1598,6 +1612,11 @@ function kpCtx(inp){
 }
 function kpAct(name, inp, arg){
   const d = inp.dataset;
+  if (d.cdd != null || d.cdc != null){
+    if (name === 'step'){ const c = kpCardioCtx(inp), nv = snapStep(num(inp.value) || 0, c.inc, arg); inp.value = nv ? (d.kp === 'km' ? fmtIn(nv) : String(nv)) : ''; inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    if (name === 'next') return kpCardioNext(inp) || 'close';
+    return;
+  }
   if (name === 'step'){
     if (d.cur) return step(d.cur, arg);
     const v = num(inp.value) || 0, nv = snapStep(v, d.kp === 'kg' ? kgIncOf(v) : 1, arg);
@@ -3082,7 +3101,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.12.1';
+const APP_VERSION = '3.12.2';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };

@@ -36,7 +36,10 @@ lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar me�
 Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að standast kóðann. Nafn Arons á ekki að vera á síðunni.
 Þjónustuvinnsla appsins (sw.js) nær líka yfir síðuna: net fyrst, svo hún er alltaf ný þegar net er.
 
-## Staða (útgáfa 3.12.1, CACHE v71)
+## Staða (útgáfa 3.12.2, CACHE v72)
+3.12.2: vegalengd og kaloríur í upphitun/niðurlagi á þrektæki nota talnaborð appsins (`data-kp="km"|"m"|"kcal"`, `kpCardioCtx`/`kpCardioNext` í ui.js).
+Aron gat ekki slegið inn í þessa reiti með Samsung-lyklaborðinu (tölurnar komu aldrei fram; orsök fannst ekki, ekki hægt að framkalla í Chrome á Mac).
+keypad.js tekur nú `c.comma`, `c.arrow` og `c.unit` úr samhenginu (sjálfgefið eins og fyrir kg/reps). „Næsta“ fer í kaloríur, svo í næsta tæki, síðast „Lokið“.
 3.12.1: „Næsta æfing“ (`doneLast`) skráir tölurnar á skjánum sem sett aðeins ef ekkert sett er komið í æfingunni eða ef notandinn breytti
 þeim (reitur, talnaborð eða ±) eftir síðasta skráða sett (`ex.touched`, núllstillt þegar sett er skráð). Áður skráðist auka sett ef ýtt var á
 „Næsta æfing“ strax eftir „Skrá sett“. Prófað í `dev/test-nextex.mjs`.

@@ -176,12 +176,12 @@ export function createKeypad(o){
   function keysHtml(c, L){
     const b = (key, html, cls, aria, extra = '') => `<button type="button" class="kpk ${cls}" data-key="${key}"${aria ? ` aria-label="${esc(aria)}"` : ''}${extra}>${html}</button>`;
     const D = n => b(String(n), String(n), 'dg' + (L === 'flex' && n === 0 ? ' wide' : ''));
-    const inc = fmt(c.inc), kg = c.mode === 'kg';
+    const inc = fmt(c.inc), kg = c.mode === 'kg', comma = c.comma ?? kg, arrow = c.arrow ?? kg;
     const dn = b('dn', `−${inc}`, 'fn st', `Minnka um ${inc}`), up = b('up', `+${inc}`, 'fn st', `Auka um ${inc}`);
     const bs = b('bs', ICO.bs, 'fn', 'Eyða'), hide = b('hide', ICO.hide, 'fn', 'Fela talnaborð');
-    const x = kg ? b(',', ',', 'fn cm', 'Komma')
+    const x = comma ? b(',', ',', 'fn cm', 'Komma')
       : b('same', `<span>Sama</span>${c.same ? `<small>${esc(c.same)}</small>` : ''}`, 'fn same', c.same ? `Sama og síðast, ${c.same}` : 'Sama og síðast', c.same ? '' : ' disabled');
-    const go = b('next', kg ? `<span>${esc(c.done.label)}</span>${ICO.next}` : `${ICO.check}<span>${esc(c.done.label)}</span>`, 'go' + (L === 'flex' ? ' big' : ''), c.done.aria);
+    const go = b('next', arrow ? `<span>${esc(c.done.label)}</span>${ICO.next}` : `${ICO.check}<span>${esc(c.done.label)}</span>`, 'go' + (L === 'flex' ? ' big' : ''), c.done.aria);
     if (L === 'flex') return [D(7), D(8), D(9), dn, bs, D(4), D(5), D(6), up, x, D(1), D(2), D(3), go, D(0), hide].join('');
     return [D(7), D(8), D(9), bs, D(4), D(5), D(6), dn, D(1), D(2), D(3), up, x, D(0), hide, go].join('');
   }
@@ -200,9 +200,9 @@ export function createKeypad(o){
     c = c || o.ctx(target);
     const L = el.dataset.l || layout(), top = L === 'flex' && c.persistent, q = s => el.querySelector(s);
     q('.kphead').innerHTML = top ? '' : `<div class="kpt"><b>${esc(c.title)}</b>${c.sub ? `<span class="kpsub">${esc(c.sub)}</span>` : ''}</div>${restHtml()}`;
-    q('.kpval').innerHTML = L === 'dock' ? `<b>${esc(target.value || '0')}</b><small>${c.mode === 'kg' ? 'kg' : 'reps'}</small>` : '';
+    q('.kpval').innerHTML = L === 'dock' ? `<b>${esc(target.value || '0')}</b><small>${esc(c.unit || (c.mode === 'kg' ? 'kg' : 'reps'))}</small>` : '';
     q('.kpinfo-w').innerHTML = top ? '' : infoHtml(c);
-    const sig = [L, c.mode, c.inc, c.same, c.done.label, c.done.aria].join('|');
+    const sig = [L, c.mode, c.inc, c.same, c.done.label, c.done.aria, c.comma, c.arrow].join('|');
     if (sig !== keySig){ keySig = sig; q('.kpkeys').innerHTML = keysHtml(c, L); }
     if (top) topEl.innerHTML = topHtml(c);
   }
@@ -219,6 +219,7 @@ export function createKeypad(o){
     const head = v.slice(0, s), tail = v.slice(e);
     let nv = head + ch + tail;
     if (inp.dataset.kp === 'reps'){ if (!/^\d{0,3}$/.test(nv)) return; }
+    else if (inp.dataset.kp === 'kcal' || inp.dataset.kp === 'm'){ if (!/^\d{0,5}$/.test(nv)) return; }
     else {
       if (ch === ',' && /[.,]/.test(head + tail)) return;            /* aðeins ein komma */
       if (ch === ',' && !head) nv = '0' + nv;                         /* „,5“ verður „0,5“ */
