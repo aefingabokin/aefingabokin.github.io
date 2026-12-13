@@ -36,7 +36,19 @@ lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar me�
 Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að standast kóðann. Nafn Arons á ekki að vera á síðunni.
 Þjónustuvinnsla appsins (sw.js) nær líka yfir síðuna: net fyrst, svo hún er alltaf ný þegar net er.
 
-## Staða (útgáfa 3.12.2, CACHE v72)
+## Staða (útgáfa 3.13, CACHE v73)
+3.13 (líka): vöðvakortið á „Vöðvar vikunnar“ er raunveruleg mynd úr Blender (Z-Anatomy, CC BY-SA 4.0; sjá dev/vodvakort/LESTU.md).
+`muscleHeat` reiknar hita hvers vöðvahóps: 0–2 dagar frá æfingu = appelsínugult (1–3 sett) eða rautt (4+), 3–6 dagar = hvíld
+(blágrænt → fjólublátt eftir settum), 7+ dagar = kalt blátt sem dofnar á 14 dögum. `paintMuscleMap` litar img/vodvakort.png á canvas
+og geymir myndirnar eftir lykli. Myndin er í SHELL í sw.js; sýnishornið setur hana inn sem data-URL (build_demo.py). Tilvísun í Stillingum.
+„Nýtt í Æfingabókinni“ (`NEWS = '3.13'`) kynnir vöðvakortið og uppgjörið (uppgjörslínan aðeins í desember). Kvenlíkami ekki til enn (Z-Anatomy er karl).
+3.13: uppgjör ársins (`openYearReview`, `yearStats`, `yrSlides` í ui.js; stílar „Uppgjör ársins (3.13)“ neðst í index.html).
+Sjö skjáir á fullum skjá í anda „story“: inngangur, tíminn (+ km/tonn úr `shareHero`), uppáhaldsíþróttin, besti mánuðurinn,
+met ársins (`shareHighlight`), seiglan (lengsta vikuröð innan ársins, uppáhaldsvikudagur, uppáhaldslaug) og deiling (`sharePicker`/`sharecard`).
+Ýtt hægra megin = áfram, vinstri þriðjungur = til baka, örvatakkar og Esc; hnappar ‹ › aðeins með mús. Birtist sjálfkrafa einu sinni
+24.–31. des. (`maybeShowYear`, keyrir á eftir `maybeShowNews`) ef minnst `YR_MIN` = 5 æfingar á árinu; séð ár í `settings.yearSeen`.
+„Spila uppgjör ársins“ efst í „Árið þitt“ (Framfarir → Merki) virkar alla daga. Með „minnka hreyfingu“: engar hreyfingar, konfetti né talning.
+Prófað í Chrome (playwright, falsað dagatal 11., 23., 26., 28. og 31. des.); ekkert jsdom-próf enn.
 3.12.2: vegalengd og kaloríur í upphitun/niðurlagi á þrektæki nota talnaborð appsins (`data-kp="km"|"m"|"kcal"`, `kpCardioCtx`/`kpCardioNext` í ui.js).
 Aron gat ekki slegið inn í þessa reiti með Samsung-lyklaborðinu (tölurnar komu aldrei fram; orsök fannst ekki, ekki hægt að framkalla í Chrome á Mac).
 keypad.js tekur nú `c.comma`, `c.arrow` og `c.unit` úr samhenginu (sjálfgefið eins og fyrir kg/reps). „Næsta“ fer í kaloríur, svo í næsta tæki, síðast „Lokið“.

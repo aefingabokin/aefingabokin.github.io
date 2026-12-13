@@ -996,9 +996,14 @@ button.wbtn.wc-dots, button.wbtn.wc-tiles, button.wbtn.wc-rings{border:0;padding
 .mcard{padding:16px;border-radius:22px;margin-bottom:12px}
 .mhead{display:flex;flex-direction:column;margin-bottom:8px}
 .mhead b{font-size:17px}
-.mbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:12px;align-items:center}
-.mmap{width:100%;height:auto;display:block}
-.mmap text{fill:var(--ink-3);font-size:10px;font-family:var(--font)}
+.mbody{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:center}
+.mfig{margin:0 auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:8px}
+.mmap{width:100%;height:auto;display:block;opacity:0;transition:opacity .35s var(--e-out, ease);filter:drop-shadow(0 6px 14px rgba(10,30,60,.18))}
+.mmap.on{opacity:1}
+.mleg{display:flex;flex-direction:column;gap:3px;padding:0 6%}
+.mleg-bar{height:5px;border-radius:3px;background:linear-gradient(90deg,#0A3F7E,#1F8FD6 22%,#1B8A9E 28%,#7B3FE4 48%,#E8B53A 54%,#FFA000 72%,#FF5722 80%,#D50000)}
+.mleg-l{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--ink-3)}
+@media (prefers-reduced-motion: reduce){.mmap{transition:none}}
 .mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
 .mlist li{display:grid;grid-template-columns:minmax(0,1fr) 56px 24px;gap:8px;align-items:center;font-size:13px}
 .mbar{position:relative;display:block;height:8px;border-radius:4px;background:var(--hair);overflow:hidden}
@@ -1008,7 +1013,6 @@ button.wbtn.wc-dots, button.wbtn.wc-tiles, button.wbtn.wc-rings{border:0;padding
 .mlist b{text-align:right;font-size:13px}
 .mlist b.low{color:var(--ink-2)}.mlist b.ok{color:var(--c-walk)}.mlist b.high{color:var(--c-run)}
 .mtip{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--field);font-size:13px;line-height:1.45}
-@media (max-width:370px){.mbody{grid-template-columns:1fr}}
 /* ================= Vikusamantekt og ár ================= */
 .sumcard, .yearcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:20px;color:var(--ink);margin-bottom:12px;flex-wrap:wrap}
 .sumcard > span:nth-child(2), .yearcard > span:nth-child(2){flex:1;min-width:150px;display:flex;flex-direction:column}
@@ -1281,6 +1285,8 @@ body.kp-flex .tabs{visibility:hidden}
 .nwhero .kpbar.big{transform:scale(1.25);height:56px}
 .nwkeys{display:grid;grid-template-columns:repeat(4,46px);gap:6px}
 .nwhero.nw39{flex-direction:row;justify-content:center;gap:22px}
+.nw313{padding:14px 12px 10px;background:radial-gradient(90% 80% at 50% 30%, #1B3A6B, #0B1628)}
+.nwmm{width:100%;max-width:230px}
 .nw39 .tmring{width:112px}.nw39 .tmv b{font-size:30px;letter-spacing:-.5px}.nw39 .tmv span{font-size:11px}
 .nwbw{display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:14px;color:var(--ink-2)}
 .nwbw b{font-size:28px;color:var(--ink);border-top:2px solid var(--hair);padding-top:4px;margin-top:2px}
@@ -1445,6 +1451,72 @@ button, a, summary, label, input, select, textarea{-webkit-tap-highlight-color:t
   .tabs button.tab-log[aria-current="page"] .plus svg{transform:none}
   .toast{translate:0 0}
   .netbar.show, .celebrate, .cbox, .ctrophy, .gate.boot, .bootlogo .bb, #view.enter *, #view.swap > *, #view.wkn .week-grid, #view.wkp .week-grid{animation:none}
+}
+/* ---------- Uppgjör ársins (3.13) ----------
+   Skjár á fullum skjá, alltaf dökkur með hvítum texta; bakgrunnurinn tekur lit ríkjandi íþróttar hvers skjás (--yc, --yc2). */
+.yrplay{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;border-radius:20px;color:var(--ink);margin:0 0 14px}
+.yrplay > span:nth-child(2){flex:1;display:flex;flex-direction:column}
+.yrplay-ic{flex:none;width:42px;height:42px;border-radius:21px;display:grid;place-items:center;background:var(--solid);color:var(--solid-ink);font-size:15px;padding-left:3px}
+html.yr-open, html.yr-open body{overflow:hidden}
+.yr{--yc:#1B3A6B;--yc2:#0E1B33;position:fixed;inset:0;z-index:60;color:#FFFFFF;display:flex;flex-direction:column;overflow:hidden;outline:none;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.yr-bg{position:absolute;inset:0;background:var(--yc2);background:radial-gradient(120% 70% at 15% 5%, rgba(255,255,255,.12), transparent 60%), linear-gradient(170deg, var(--yc) 35%, var(--yc2))}
+.yr .confetti{display:none;z-index:1}
+.yr.first .confetti{display:block}
+.yr-top{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 12px 0 16px}
+.yr-prog{flex:1;display:flex;gap:5px}
+.yr-prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden;position:relative}
+.yr-prog i.yr-pd, .yr-prog i.yr-pc{background:#FFFFFF}
+.yr-x{flex:none;width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#FFFFFF;display:grid;place-items:center}
+.yr-stage{position:relative;z-index:2;flex:1;display:flex;min-height:0}
+.yr-s{flex:1;display:flex;align-items:center;justify-content:center;padding:20px 28px 28px;overflow-y:auto}
+.yr-s[hidden]{display:none}
+.yr-in{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:flex-start}
+.yr-k{margin:0 0 10px;font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.yr-h{margin:0 0 12px;font-size:clamp(38px, 11vw, 60px);line-height:1.02;font-weight:800;letter-spacing:-.02em}
+.yr-big{display:block;font-size:clamp(76px, 26vw, 136px);line-height:.95;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.yr-big.yr-mid{font-size:clamp(44px, 14vw, 76px);margin:2px 0 8px}
+.yr-l{margin:6px 0 0;font-size:20px;font-weight:700}
+.yr-p{margin:14px 0 0;font-size:18px;line-height:1.4;font-weight:600;opacity:.88}
+.yr-hint{margin:44px 0 0;font-size:15px;font-weight:700;opacity:.6}
+.yr-sub{margin-top:18px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.12);display:flex;flex-direction:column;gap:2px;width:100%}
+.yr-sub b{font-size:24px;font-weight:800}
+.yr-sub span{font-size:15px;font-weight:600;opacity:.85}
+.yr-ic{width:76px;height:76px;border-radius:38px;display:grid;place-items:center;background:rgba(255,255,255,.16);margin-bottom:16px}
+.yr-ic svg{width:40px;height:40px}
+.yr-bars{list-style:none;margin:22px 0 0;padding:0;width:100%;display:flex;flex-direction:column;gap:10px}
+.yr-bars li{display:grid;grid-template-columns:minmax(80px, 34%) 1fr 34px;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.yr-bars b{text-align:right}
+.yr-bar{height:12px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
+.yr-bar i{display:block;height:100%;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);transform-origin:left}
+.yr-months{margin-top:26px;width:100%;height:150px;display:grid;grid-template-columns:repeat(12, 1fr);gap:5px;align-items:end}
+.yr-months span{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.yr-months i{width:100%;border-radius:5px 5px 2px 2px;background:rgba(255,255,255,.3);transform-origin:bottom}
+.yr-months span.on i{background:#FFFFFF}
+.yr-months small{font-size:12px;font-weight:700;opacity:.7}
+.yr-months span.on small{opacity:1}
+.yr-end .shpick button{color:rgba(255,255,255,.8)}
+.yr-end .shpick button[aria-checked="true"]{border-color:#FFFFFF;color:#FFFFFF}
+.yr-end .shpicklbl{color:rgba(255,255,255,.8)}
+.yr-end .shpick, .yr-end .cta, .yr-end .btn{width:100%}
+.yr-end .cta{background:#FFFFFF;color:#0E1B33}
+.yr-end .btn{margin-top:10px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#FFFFFF}
+.yr-nav{position:absolute;z-index:3;inset:auto 0 calc(12px + env(safe-area-inset-bottom,0px)) 0;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}
+.yr-nav button{pointer-events:auto;width:48px;height:48px;border-radius:24px;border:0;background:rgba(255,255,255,.14);color:#FFFFFF;font-size:28px;line-height:1;display:none}
+@media (hover:hover) and (pointer:fine){.yr-nav button{display:grid;place-items:center}}
+.yr.first .yr-prev, .yr.last .yr-next{visibility:hidden}
+/* Hreyfing: hver skjár rís inn, stólpar vaxa */
+.yr-s:not([hidden]) .yr-in > *{animation:rise .55s var(--e-out) both}
+.yr-s:not([hidden]) .yr-in > :nth-child(2){animation-delay:.08s}
+.yr-s:not([hidden]) .yr-in > :nth-child(3){animation-delay:.16s}
+.yr-s:not([hidden]) .yr-in > :nth-child(4){animation-delay:.26s}
+.yr-s:not([hidden]) .yr-in > :nth-child(n+5){animation-delay:.36s}
+.yr-s:not([hidden]) .yr-bar i{animation:growx .8s var(--e-out) both;animation-delay:calc(.35s + var(--d) * .08s)}
+.yr-s:not([hidden]) .yr-months i{animation:yrgrow .7s var(--e-out) both;animation-delay:calc(.3s + var(--d) * .05s)}
+@keyframes yrgrow{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion: reduce){
+  .yr .confetti{display:none !important}
+  .yr-s .yr-in > *, .yr-s .yr-bar i, .yr-s .yr-months i{animation:none !important}
 }
 </style>
 </head>

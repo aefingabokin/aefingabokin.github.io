@@ -3101,7 +3101,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.12.2';
+const APP_VERSION = '3.13';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3533,21 +3533,76 @@ function weekMuscleSets(days, pid){
     .forEach(s => (s.exercises || []).forEach(e => { const m = muscleOf(e.exId); if (m) sets[m] += (e.sets || []).filter(st => st.type !== 'warm').length; }));
   return sets;
 }
-/* Einföld mynd af líkamanum, framan og aftan; litur eftir fjölda setta (12 sett = fullur litur) */
-function muscleMap(sets){
-  const f = m => { const p = Math.min(100, Math.round((sets[m] || 0) / 12 * 100)); return p ? `color-mix(in srgb, var(--c-lift) ${Math.max(28, p)}%, var(--hair))` : 'var(--hair)'; };
-  const R = (x, y, w, h, m, r = 6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" style="fill:${m ? f(m) : 'var(--hair)'}"><title>${m ? `${GROUPS[m].name}: ${sets[m]} sett` : ''}</title></rect>`;
-  const C = (x, y, r, m) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:${m ? f(m) : 'var(--hair)'}"><title>${m ? `${GROUPS[m].name}: ${sets[m]} sett` : ''}</title></circle>`;
-  const fig = (cx, back) => [C(cx, 13, 9, null), R(cx - 4, 21, 8, 6, null, 2),
-    C(cx - 17, 34, 7, 'shoulders'), C(cx + 17, 34, 7, 'shoulders'),
-    back ? R(cx - 14, 28, 28, 16, 'back') + R(cx - 16, 45, 32, 20, 'back') + R(cx - 8, 66, 16, 10, 'back', 4)
-         : R(cx - 14, 29, 13, 17, 'chest') + R(cx + 1, 29, 13, 17, 'chest') + R(cx - 10, 48, 20, 28, 'core'),
-    R(cx - 27, 41, 8, 30, 'arms'), R(cx + 19, 41, 8, 30, 'arms'), R(cx - 28, 73, 7, 22, null, 4), R(cx + 21, 73, 7, 22, null, 4),
-    back ? R(cx - 12, 78, 11, 15, 'glutes') + R(cx + 1, 78, 11, 15, 'glutes') + R(cx - 12, 95, 11, 30, 'glutes') + R(cx + 1, 95, 11, 30, 'glutes')
-         : R(cx - 12, 79, 11, 46, 'legs') + R(cx + 1, 79, 11, 46, 'legs'),
-    R(cx - 11, 128, 9, 28, 'legs'), R(cx + 2, 128, 9, 28, 'legs')].join('');
-  return `<svg class="mmap" viewBox="0 0 200 170" role="img" aria-label="Vöðvakort vikunnar">${fig(50, false)}${fig(150, true)}
-    <text x="50" y="168" text-anchor="middle">Framan</text><text x="150" y="168" text-anchor="middle">Aftan</text></svg>`;
+/* ---------- Vöðvakort (3.13) ----------
+   Mynd af vöðvum líkamans, framan og aftan, teiknuð í Blender úr Z-Anatomy (CC BY-SA 4.0, sjá dev/vodvakort/).
+   img/vodvakort.png er ógegnsæ og geymir í hverjum punkti: R = skygging, G = vöðvahópur × 32, B = gegnsæi.
+   Appið litar hvern hóp eftir „hita“: kaldur blár (óæft í 7+ daga) → fjólublár (hvíld, 3–6 dagar) →
+   appelsínugulur (æft síðustu 48 klst., lítið) → rauður (æft síðustu 48 klst., mikið). Litaðar myndir eru geymdar eftir lykli. */
+const MMAP_SRC = 'img/vodvakort.png';
+const MMAP_CODE = [null, 'chest', 'back', 'shoulders', 'arms', 'legs', 'glutes', 'core'];
+const HEAT_STOPS = [[0, '#0A3F7E'], [0.25, '#1F8FD6'], [0.26, '#1B8A9E'], [0.5, '#7B3FE4'], [0.51, '#E8B53A'], [0.75, '#FFA000'], [0.76, '#FF5722'], [1, '#D50000']];
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function heatRgb(t){
+  t = Math.max(0, Math.min(1, t));
+  for (let i = 1; i < HEAT_STOPS.length; i++){ const [b, cb] = HEAT_STOPS[i], [a, ca] = HEAT_STOPS[i - 1];
+    if (t <= b){ const u = b > a ? (t - a) / (b - a) : 0; return mixRgb(hexRgb(ca), hexRgb(cb), u); } }
+  return hexRgb('#D50000');
+}
+/* Hiti hvers vöðvahóps miðað við dag `ref`: dagar frá síðustu æfingu ráða bilinu, fjöldi setta staðsetningu innan þess */
+function muscleHeat(pid, ref){
+  const R = parseYmd(ref), last = {}, s3 = {}, s7 = {};
+  state.sessions.filter(s => s.profileId === pid && s.date <= ref && s.date >= ymd(addDays(R, -21))).forEach(s => (s.exercises || []).forEach(e => {
+    const m = muscleOf(e.exId), n = (e.sets || []).filter(st => st.type !== 'warm').length; if (!m || !n) return;
+    const d = Math.round((R - parseYmd(s.date)) / 864e5);
+    if (last[m] == null || d < last[m]) last[m] = d;
+    if (d <= 2) s3[m] = (s3[m] || 0) + n;
+    if (d <= 6) s7[m] = (s7[m] || 0) + n;
+  }));
+  return Object.fromEntries(MUSCLE_ORDER.map(m => {
+    const d = last[m];
+    if (d == null) return [m, 0];
+    if (d <= 2) return [m, (s3[m] || 0) >= 4 ? 0.76 + 0.24 * Math.min(1, (s3[m] - 4) / 8) : 0.51 + 0.24 * Math.min(1, (s3[m] || 0) / 4)];
+    if (d <= 6) return [m, 0.26 + 0.24 * Math.min(1, (s7[m] || 0) / 12)];
+    return [m, 0.25 * Math.max(0, 1 - (d - 7) / 14)];
+  }));
+}
+let mmapBase = null, mmapLoad = null;
+const mmapCache = new Map();
+function mmapPixels(){
+  if (mmapBase) return Promise.resolve(mmapBase);
+  return mmapLoad = mmapLoad || new Promise((ok, no) => {
+    const img = new Image(); img.decoding = 'async';
+    img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); mmapBase = g.getImageData(0, 0, c.width, c.height); ok(mmapBase); } catch(e){ no(e); } };
+    img.onerror = no; img.src = MMAP_SRC;
+  }).catch(e => { mmapLoad = null; throw e; });
+}
+async function paintMuscleMap(key, heat){
+  if (mmapCache.has(key)) return mmapCache.get(key);
+  const base = await mmapPixels(), { width: w, height: h, data: src } = base;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), out = g.createImageData(w, h), o = out.data;
+  const cols = MMAP_CODE.map(m => m ? heatRgb(heat[m] || 0) : heatRgb(0.12));
+  for (let i = 0; i < src.length; i += 4){
+    const a = src[i + 2]; if (!a) continue;
+    const s = src[i] / 255, col = cols[Math.min(7, Math.round(src[i + 1] / 32))];
+    const k = 0.18 + 1.1 * s, spec = Math.max(0, s - 0.78) * 1.6;
+    for (let j = 0; j < 3; j++){ const v = col[j] * k; o[i + j] = Math.min(255, v + (255 - Math.min(255, v)) * spec); }
+    o[i + 3] = a;
+  }
+  g.putImageData(out, 0, 0);
+  const url = await new Promise(r => c.toBlob(b => r(b ? URL.createObjectURL(b) : c.toDataURL()), 'image/png'));
+  if (mmapCache.size > 12){ const [k0, u0] = mmapCache.entries().next().value; mmapCache.delete(k0); if (u0.startsWith('blob:')) URL.revokeObjectURL(u0); }
+  mmapCache.set(key, url); return url;
+}
+const HEAT_LBL = t => t >= 0.76 ? 'heitt, æft síðustu 48 klst.' : t >= 0.51 ? 'æft síðustu 48 klst.' : t >= 0.26 ? 'í hvíld, æft fyrir 3–6 dögum' : 'kalt, óæft í viku eða lengur';
+function muscleMap(days, pid){
+  const ref = days[6] < today() ? days[6] : today(), heat = muscleHeat(pid, ref);
+  const key = MUSCLE_ORDER.map(m => Math.round(heat[m] * 40)).join('.');
+  const alt = 'Vöðvakort: ' + MUSCLE_ORDER.map(m => `${GROUPS[m].name} ${HEAT_LBL(heat[m])}`).join('; ');
+  const cached = mmapCache.get(key);
+  if (!cached) paintMuscleMap(key, heat).then(url => document.querySelectorAll(`img[data-mkey="${key}"]`).forEach(im => { im.src = url; im.classList.add('on'); })).catch(e => console.warn('vöðvakort', e));
+  return `<figure class="mfig"><img class="mmap${cached ? ' on' : ''}" data-mkey="${key}" ${cached ? `src="${cached}"` : ''} width="560" height="642" alt="${esc(alt)}">
+    <figcaption class="mleg" aria-hidden="true"><span class="mleg-bar"></span><span class="mleg-l"><span>Kalt</span><span>Hvíld</span><span>Heitt</span></span></figcaption></figure>`;
 }
 function musclesCard(days){
   const sets = weekMuscleSets(days, state.active), total = Object.values(sets).reduce((a, b) => a + b, 0);
@@ -3559,7 +3614,7 @@ function musclesCard(days){
   if (sets.legs + sets.glutes === 0 && total >= 10) tips.push('Engar fótaæfingar í vikunni. Fætur og rass eru stærstu vöðvar líkamans.');
   if (Object.values(sets).some(v => v > 22)) tips.push('Yfir 20 sett á viku á einn vöðvahóp skila litlu meiru. Dreifðu frekar álaginu.');
   return `<section class="glass mcard"><div class="mhead"><b>Vöðvar vikunnar</b><span class="tiny">${total} sett · ráðlagt 10–20 sett á viku á hvern vöðvahóp</span></div>
-    <div class="mbody">${muscleMap(sets)}
+    <div class="mbody">${muscleMap(days, state.active)}
       <ul class="mlist">${MUSCLE_ORDER.filter(m => m !== 'core' || sets.core).map(m => { const v = sets[m], st = !v ? '' : v < 10 ? 'low' : v <= 20 ? 'ok' : 'high';
         return `<li><span>${GROUPS[m].name}</span><span class="mbar"><i style="width:${Math.min(100, v / 20 * 100)}%"></i><em></em></span><b class="${st}">${v}</b></li>`; }).join('')}</ul></div>
     ${tips.length ? `<p class="mtip">${esc(tips[0])}</p>` : ''}</section>`;
@@ -3620,13 +3675,11 @@ function openSummary(){
 }
 const barsList = types => { const max = types[0][1]; return `<ul class="sumbars">${types.slice(0, 5).map(([k, n]) => `<li><span>${TYPES[k].name}</span><span class="mbar"><i style="width:${n / max * 100}%;background:${tc(k)}"></i></span><b>${n}</b></li>`).join('')}</ul>`; };
 function openYear(year){
-  const y = year || new Date().getFullYear(), d = periodData(`${y}-01-01`, `${y}-12-31`);
+  const Y = yearStats(year || new Date().getFullYear()), { y, d, months, bestM, capM } = Y;
   if (!d.n) return toast(`Engar æfingar skráðar ${y}`);
-  const months = Array(12).fill(0); d.ss.forEach(s => months[+s.date.slice(5, 7) - 1]++);
-  const bestM = months.indexOf(Math.max(...months));
-  const capM = MONFULL[bestM].charAt(0).toUpperCase() + MONFULL[bestM].slice(1);
-  ui.share = { kind: 'year', title: `Árið mitt ${y}`, sub: y < new Date().getFullYear() ? 'janúar – desember' : `1. jan. – ${fmtDate(today())}`, from: `${y}-01-01`, to: `${y}-12-31`, d, best: capM, streak: weekStreak() };
-  openSheet(`Árið þitt ${y}`, `<div class="kv">
+  ui.share = Y.S;
+  openSheet(`Árið þitt ${y}`, `<button class="glass yrplay" data-act="yrplay" data-y="${y}"><span class="yrplay-ic" aria-hidden="true">▶</span><span><b>Spila uppgjör ársins</b><span class="tiny">Árið þitt í nokkrum skjám</span></span>${ICON.r}</button>
+    <div class="kv">
       <div class="glass"><div class="v">${d.n}</div><div class="l">Æfingar</div></div>
       <div class="glass"><div class="v">${nf(d.mins / 60, 0)}</div><div class="l">Klukkustundir</div></div>
       ${d.km ? `<div class="glass"><div class="v">${nf(d.km, 0)}</div><div class="l">Kílómetrar</div><div class="tiny">${d.km >= 1322 ? 'Lengra en hringvegurinn!' : `${Math.round(d.km / 1322 * 100)}% af hringveginum`}</div></div>` : ''}
@@ -3640,6 +3693,145 @@ function openYear(year){
     <h2>Íþróttirnar</h2>${barsList(d.types)}
     ${sharePicker()}<button class="cta" data-act="sharecard">Deila sem mynd</button>`);
   paintSharePicks();
+}
+/* ---------- Uppgjör ársins (3.13) ----------
+   Röð af skjám á fullum skjá, í anda „story“: notandinn ýtir hægra megin til að halda áfram og vinstra megin til að fara til baka
+   (eða örvatakkar, Esc lokar). Birtist sjálfkrafa einu sinni 24.–31. desember hjá þeim sem hafa skráð minnst YR_MIN æfingar
+   á árinu; séð ár vistast í stillingum (yearSeen) svo það komi ekki aftur á öðru tæki. Hægt að spila hvenær sem er úr „Árið þitt“.
+   Með „minnka hreyfingu“ birtast sömu skjáir án hreyfinga og talna sem telja upp. */
+const YR_MIN = 5;
+const DAYSDAT = ['sunnudögum', 'mánudögum', 'þriðjudögum', 'miðvikudögum', 'fimmtudögum', 'föstudögum', 'laugardögum'];
+const yrWindow = (now = new Date()) => now.getMonth() === 11 && now.getDate() >= 24;
+function maybeShowYear(){
+  if (gate !== 'app' || !me || state.active !== me.uid) return;
+  const now = new Date(), y = now.getFullYear();
+  if (!yrWindow(now) || settings.yearSeen === String(y)) return;
+  if (sheetOpen() || document.querySelector('.celebrate, .yr')) return setTimeout(maybeShowYear, 4000);
+  if (periodData(`${y}-01-01`, `${y}-12-31`).n < YR_MIN) return;
+  setSettingQuiet('yearSeen', String(y));
+  openYearReview(y);
+}
+function yearStats(y){
+  const from = `${y}-01-01`, to = `${y}-12-31`, d = periodData(from, to);
+  const months = Array(12).fill(0); d.ss.forEach(s => months[+s.date.slice(5, 7) - 1]++);
+  const bestM = months.indexOf(Math.max(...months));
+  const capM = MONFULL[bestM].charAt(0).toUpperCase() + MONFULL[bestM].slice(1);
+  const wk = [...new Set(d.ss.map(s => ymd(weekStart(parseYmd(s.date)))))].sort();
+  let run = 0, bestRun = 0, prev = null;
+  wk.forEach(w => { run = prev && ymd(addDays(parseYmd(prev), 7)) === w ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = w; });
+  const now = new Date(), totWeeks = y < now.getFullYear() ? 52 : Math.max(1, Math.min(52, Math.ceil(((now - new Date(y, 0, 1)) / 864e5 + 1) / 7)));
+  const dow = Array(7).fill(0); new Set(d.ss.map(s => s.date)).forEach(ds => dow[parseYmd(ds).getDay()]++);
+  const bestD = dow.indexOf(Math.max(...dow));
+  const S = { kind: 'year', title: `Árið mitt ${y}`, sub: y < now.getFullYear() ? 'janúar – desember' : `1. jan. – ${fmtDate(today())}`, from, to, d, best: capM, streak: weekStreak() };
+  return { y, d, months, bestM, capM, weeks: wk.length, totWeeks, bestRun, dow, bestD, S };
+}
+/* Mínúturnar settar í samhengi */
+function yrTimeCmp(mins){
+  if (mins >= 1440){ const v = mins / 1440; return `Það jafngildir ${nf(v, v < 10 ? 1 : 0)} ${v >= 0.95 && v < 1.05 ? 'sólarhring' : 'sólarhringum'} á hreyfingu.`; }
+  const m = Math.round(mins / 120); return m >= 1 ? `Jafn langt og ${nf(m)} ${plural(m, 'bíómynd', 'bíómyndir')} í röð.` : '';
+}
+function yrSlides(Y){
+  const { d, S, y } = Y, top = d.types.length ? d.types[0][0] : 'other', hours = d.mins / 60;
+  const cnt = (v, dec = 0, suf = '') => `<b class="yr-big" data-count="${v}" data-dec="${dec}" data-suf="${esc(suf)}">${nf(v, dec)}${esc(suf)}</b>`;
+  const out = [];
+  out.push({ type: top, cls: 'yr-intro', html: `<p class="yr-k">Uppgjör ársins</p><h2 class="yr-h">Árið þitt<br>${y}</h2>
+    <p class="yr-p">Þú æfðir ${d.n} ${plural(d.n, 'sinni', 'sinnum')} á ${d.days} ${plural(d.days, 'degi', 'dögum')}. Kíkjum á hvernig árið var.</p>
+    <p class="yr-hint" aria-hidden="true">Ýttu til að halda áfram ›</p>` });
+  const H = shareHero(S);
+  out.push({ type: top, html: `<p class="yr-k">Tíminn</p>${cnt(Math.round(hours), 0)}<p class="yr-l">${plural(Math.round(hours), 'klukkustund', 'klukkustundir')} á hreyfingu</p>
+    <p class="yr-p">${yrTimeCmp(d.mins)}</p>
+    ${H.key !== 'mins' ? `<div class="yr-sub"><b>${esc(H.val)}</b><span>${esc(H.cap)}</span></div>` : ''}` });
+  const max = d.types[0] ? d.types[0][1] : 1;
+  out.push({ type: top, html: `<p class="yr-k">Uppáhaldsíþróttin</p><div class="yr-ic">${sportIcon(top, 44)}</div>
+    <h2 class="yr-h">${esc((TYPES[top] || TYPES.other).name)}</h2><p class="yr-p">${d.types[0][1]} af ${d.n} ${plural(d.n, 'æfingu', 'æfingum')} ársins.</p>
+    ${d.types.length > 1 ? `<ul class="yr-bars">${d.types.slice(0, 5).map(([k, n], i) => `<li style="--d:${i}"><span>${esc(TYPES[k].name)}</span><span class="yr-bar"><i style="width:${n / max * 100}%;background:${tc(k)}"></i></span><b>${n}</b></li>`).join('')}</ul>` : ''}` });
+  const mmax = Math.max(1, ...Y.months);
+  out.push({ type: domType(d.ss.filter(s => +s.date.slice(5, 7) === Y.bestM + 1)) || top, html: `<p class="yr-k">Besti mánuðurinn</p><h2 class="yr-h">${esc(Y.capM)}</h2>
+    <p class="yr-p">${Y.months[Y.bestM]} ${plural(Y.months[Y.bestM], 'æfing', 'æfingar')}, fleiri en í nokkrum öðrum mánuði.</p>
+    <div class="yr-months" aria-hidden="true">${Y.months.map((n, i) => `<span class="${i === Y.bestM ? 'on' : ''}" style="--d:${i}"><i style="height:${Math.max(4, n / mmax * 100)}%"></i><small>${'JFMAMJJÁSOND'[i]}</small></span>`).join('')}</div>` });
+  const hl = shareHighlight(S);
+  if (hl){
+    const recs = hl.tag === 'NÝTT MET' ? hl.more + 1 : 0;
+    out.push({ type: top, html: `<p class="yr-k">${recs ? 'Met ársins' : 'Lengsta æfing ársins'}</p><div class="yr-ic yr-tro">${TROPHY}</div>
+      <p class="yr-l">${esc(hl.title)}</p><b class="yr-big yr-mid">${esc(hl.val)}</b><p class="yr-p">${esc(hl.sub)}</p>
+      ${recs > 1 ? `<div class="yr-sub"><b>${recs}</b><span>met slegin á árinu</span></div>` : ''}` });
+  }
+  out.push({ type: top, html: `<p class="yr-k">Seiglan</p>${cnt(Y.bestRun)}<p class="yr-l">${plural(Y.bestRun, 'vika', 'vikur')} í röð með æfingu</p>
+    <p class="yr-p">Þú æfðir í ${Y.weeks} af ${Y.totWeeks} vikum ársins.</p>
+    <div class="yr-sub"><b>${esc(DAYSFULL[Y.bestD])}</b><span>uppáhaldsdagurinn þinn, æft á ${Y.dow[Y.bestD]} ${DAYSDAT[Y.bestD]}</span></div>
+    ${d.topPool ? `<div class="yr-sub"><b>${esc(d.topPool[0])}</b><span>uppáhaldslaugin: ${d.topPool[1]} ${plural(d.topPool[1], 'ferð', 'ferðir')}</span></div>` : ''}` });
+  out.push({ type: top, cls: 'yr-end', html: `<p class="yr-k">Takk fyrir árið</p><h2 class="yr-h">Deildu árinu þínu</h2>
+    ${sharePicker()}<button class="cta" data-act="sharecard">Deila sem mynd</button>
+    <button class="btn block yr-close2" data-yr="x">Loka</button>` });
+  return out;
+}
+let yrState = null;
+function openYearReview(year){
+  const Y = yearStats(year || new Date().getFullYear());
+  if (!Y.d.n) return toast(`Engar æfingar skráðar ${Y.y}`);
+  closeSheet(); closeYearReview();
+  ui.share = Y.S;
+  const slides = yrSlides(Y), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const colors = ['var(--c-lift)', 'var(--c-run)', 'var(--c-walk)', 'var(--c-swim)', 'var(--c-bike)', 'var(--c-other)'];
+  const el = document.createElement('div'); el.className = 'yr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', `Uppgjör ársins ${Y.y}`); el.tabIndex = -1;
+  el.innerHTML = `<div class="yr-bg"></div><div class="confetti" aria-hidden="true">${Array.from({ length: 36 }, (_, i) => `<span style="left:${(i * 37) % 100}%;background:${colors[i % colors.length]};animation-delay:${(i % 9) * 0.08}s;animation-duration:${1.6 + (i % 5) * 0.25}s;transform:rotate(${i * 23}deg)"></span>`).join('')}</div>
+    <div class="yr-top"><div class="yr-prog" aria-hidden="true">${slides.map(() => '<i></i>').join('')}</div>
+      <button class="yr-x" data-yr="x" aria-label="Loka uppgjörinu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="yr-stage" aria-live="polite">${slides.map((s, i) => `<section class="yr-s ${s.cls || ''}" data-i="${i}" aria-label="Skjár ${i + 1} af ${slides.length}" hidden><div class="yr-in">${s.html}</div></section>`).join('')}</div>
+    <div class="yr-nav"><button class="yr-prev" data-yr="prev" aria-label="Fyrri skjár">‹</button><button class="yr-next" data-yr="next" aria-label="Næsti skjár">›</button></div>`;
+  yrState = { el, i: -1, n: slides.length, slides, still, ret: document.activeElement };
+  el.addEventListener('click', yrClick); el.addEventListener('keydown', yrKey);
+  document.body.appendChild(el); document.documentElement.classList.add('yr-open');
+  yrGo(0);
+  try { el.focus({ preventScroll: true }); } catch(_){}
+  paintSharePicks();
+}
+function closeYearReview(){
+  if (!yrState) return;
+  const { el, ret } = yrState; yrState = null; el.remove(); document.documentElement.classList.remove('yr-open');
+  if (ret && ret.isConnected) try { ret.focus({ preventScroll: true }); } catch(_){}
+}
+function yrGo(i){
+  const st = yrState; if (!st) return;
+  i = Math.max(0, Math.min(st.n - 1, i)); if (i === st.i) return;
+  const fwd = i > st.i; st.i = i;
+  st.el.querySelectorAll('.yr-s').forEach((s, k) => { s.hidden = k !== i; s.classList.toggle('back', !fwd); });
+  st.el.querySelectorAll('.yr-prog i').forEach((b, k) => b.className = k < i ? 'yr-pd' : k === i ? 'yr-pc' : '');
+  const rgb = deepRgb(shareRgb(st.slides[i].type), 0.3);
+  st.el.style.setProperty('--yc', rgbCss(rgb)); st.el.style.setProperty('--yc2', rgbCss(deepRgb(shareRgb(st.slides[i].type), 0.16)));
+  st.el.classList.toggle('first', i === 0); st.el.classList.toggle('last', i === st.n - 1);
+  const s = st.el.querySelector(`.yr-s[data-i="${i}"]`);
+  if (!st.still) s.querySelectorAll('[data-count]').forEach(yrCount);
+}
+function yrCount(b){
+  const v = +b.dataset.count, dec = +b.dataset.dec || 0, suf = b.dataset.suf || '', t0 = performance.now(), dur = 900;
+  const step = t => { if (!b.isConnected) return; const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); b.textContent = nf(v * e, dec) + suf; if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function yrClick(e){
+  const st = yrState; if (!st) return;
+  const b = e.target.closest('button');
+  if (b){
+    const a = b.dataset.yr;
+    if (a === 'x'){ e.stopPropagation(); closeYearReview(); }
+    else if (a === 'next') yrGo(st.i + 1);
+    else if (a === 'prev') yrGo(st.i - 1);
+    return;   /* aðrir hnappar (deila, útlit) fara í venjulega meðhöndlun */
+  }
+  const r = st.el.getBoundingClientRect();
+  yrGo(e.clientX < r.left + r.width / 3 ? st.i - 1 : st.i + 1);
+}
+function yrKey(e){
+  const st = yrState; if (!st) return;
+  if (e.key === 'Escape'){ e.preventDefault(); e.stopPropagation(); closeYearReview(); }
+  else if (e.key === 'ArrowRight' || e.key === 'PageDown'){ e.preventDefault(); yrGo(st.i + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); yrGo(st.i - 1); }
+  else if (e.key === 'Tab'){
+    const f = [...st.el.querySelectorAll('button')].filter(x => x.offsetParent !== null);
+    if (!f.length) return; const a = document.activeElement, first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (a === first || a === st.el)){ e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last){ e.preventDefault(); first.focus(); }
+  }
 }
 /* Mynd fyrir Instagram Story (1080 × 1920) teiknuð á canvas, í þremur útlitum sem notandinn velur á milli:
    days = dagarnir (eða mánuðirnir) og stærsta talan sett í samhengi, best = hringur og met vikunnar, poster = ein risatala á lit íþróttarinnar */
@@ -4188,7 +4380,7 @@ function renderSettings(){
 
     <div class="sec-h">Hjálp og ábendingar</div>
     <div class="glass sgroup">
-      <button class="srow fbrow" data-act="newsopen"><span class="fbic" aria-hidden="true">✨</span><span>Nýjungar í útgáfu ${NEWS}<div class="tiny">Talnaborð appsins og plötur á stöng</div></span>${ICON.r}</button>
+      <button class="srow fbrow" data-act="newsopen"><span class="fbic" aria-hidden="true">✨</span><span>Nýjungar í útgáfu ${NEWS}<div class="tiny">Nýtt vöðvakort og uppgjör ársins</div></span>${ICON.r}</button>
       <button class="srow fbrow" data-act="fbopen" data-v="idea"><span class="fbic" aria-hidden="true">💡</span><span>Senda hugmynd<div class="tiny">Viðbót eða breyting sem væri gaman að sjá</div></span>${ICON.r}</button>
       <button class="srow fbrow" data-act="fbopen" data-v="bug"><span class="fbic" aria-hidden="true">🐞</span><span>Tilkynna villu<div class="tiny">Eitthvað virkar ekki eins og það á að gera</div></span>${ICON.r}</button>
       <button class="srow fbrow" data-act="fbopen" data-v="other"><span class="fbic" aria-hidden="true">💬</span><span>Annað<div class="tiny">Hrós, spurning eða annað</div></span>${ICON.r}</button>
@@ -4208,7 +4400,7 @@ function renderSettings(){
       <div class="srow"><span>Innskráð${me.email ? `<div class="tiny">${esc(me.email)}</div>` : ''}</span><button class="btn danger" data-act="signout">Skrá út</button></div>
     </div>
     <button class="btn ghost block kbonly" style="margin-top:12px" data-act="kbhelp">Flýtilyklar á lyklaborði</button>
-    <div class="soon">Fleiri stillingar bætast hér við eftir því sem appið stækkar.<br>${state.sessions.length} æfingar skráðar. Útgáfa ${APP_VERSION}</div>`;
+    <div class="soon">Fleiri stillingar bætast hér við eftir því sem appið stækkar.<br>${state.sessions.length} æfingar skráðar. Útgáfa ${APP_VERSION}<br><span class="tiny">Vöðvakortið byggir á <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0).</span></div>`;
   const f = $('#importFile'); if (f) f.addEventListener('change', importFile);
   if (ui.reorder) setupReorder($('#homeorder'));
 }
@@ -4365,7 +4557,7 @@ function attach(){
     refreshSharedSubs(); scheduleSync();
     if (gate !== 'app'){ gate = 'app'; render();
       if (friendParam){ const c = friendParam; friendParam = null; clearParam('vinur'); setTimeout(() => openFriendInvite(c), 300); }
-      else setTimeout(maybeShowNews, 900);
+      else setTimeout(() => { maybeShowNews(); setTimeout(maybeShowYear, 600); }, 900);
     } else softRender();
   }, err => { console.error(err); if (gate !== 'app'){ gate = 'error'; gateMsg = 'Náði ekki í gögnin. Athugaðu netsambandið.'; render(); } else toast('Samstilling rofnaði'); });
 }
@@ -4471,6 +4663,7 @@ document.addEventListener('click', async e => {
     case 'langtoggle': setSetting('lang', curLang === 'en' ? 'is' : 'en'); render(); break;
     case 'sumopen': openSummary(); break;
     case 'yearopen': openYear(); break;
+    case 'yrplay': openYearReview(+d.y); break;
     case 'sharecard': shareCard(); break;
     case 'sharestyle': ui.shareStyle = d.k; try { localStorage.setItem(SHARE_KEY, d.k); } catch(e){}
       document.querySelectorAll('[data-act="sharestyle"]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === d.k))); break;
@@ -4850,7 +5043,7 @@ function openShortcuts(){
 /* ---------- Nýtt í appinu ----------
    Birtist einu sinni eftir uppfærslu hjá þeim sem hafa notað appið áður (ekki nýjum notendum).
    Séð útgáfa vistast í stillingum notandans, svo kynningin kemur ekki aftur á öðru tæki. */
-const NEWS = '3.9';
+const NEWS = '3.13';
 const NW_FOLD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/></svg>';
 const NW_GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 function maybeShowNews(){
@@ -4862,22 +5055,20 @@ function maybeShowNews(){
 }
 function openNews(){
   const row = (ic, t, d) => `<li><span class="nwi" aria-hidden="true">${ic}</span><span><b>${t}</b><span class="tiny">${d}</span></span></li>`;
+  const y = new Date().getFullYear();
   openSheet('Nýtt í Æfingabókinni', `<div class="news">
-    <div class="nwhero nw39" aria-hidden="true">
-      <div class="tmring" style="--p:62"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="53"/><circle class="tp" cx="60" cy="60" r="53" pathLength="100"/></svg>
-        <div class="tmv"><span>Eftir</span><b>0:17</b></div></div>
-      <div class="nwbw"><span>80 kg</span><span>− 20 kg létting</span><b>60 kg</b></div></div>
+    <div class="nwhero nw313" aria-hidden="true"><img class="mmap nwmm" data-mkey="news" width="560" height="642" alt=""></div>
     <p class="nwver">Útgáfa ${APP_VERSION}</p>
-    <h3 class="nwh">Planki, upphífingar og teygjur</h3>
-    <p class="nwlead">Nú er hægt að skrá æfingar sem eru haldnar í tíma, og upphífingar og dýfur með eigin þyngd, aukaþyngd eða léttingu.</p>
+    <h3 class="nwh">Nýtt vöðvakort og uppgjör ársins</h3>
+    <p class="nwlead">Vöðvar vikunnar sýna nú alvöru vöðva líkamans, og í jólavikunni bíður þín samantekt á árinu.</p>
     <ul class="nwlist">
-      ${row(PLAYI, 'Planki með niðurtalningu', 'Veldu tíma og ýttu á „Telja niður“. Þú færð 5 sekúndur til að koma þér í stöðu, píp síðustu þrjár sekúndurnar og settið skráist sjálft. Líka hliðarplanki, dauðahang og veggseta.')}
-      ${row(SWI, 'Eða skráðu tímann sjálf(ur)', '„Skrá sett“ skráir tímann í reitnum án tímatöku. Í „Til þrots“ verður niðurtalningin að skeiðklukku sem þú stöðvar þegar þú hættir.')}
-      ${row('±', 'Upphífingar og dýfur', 'Veldu Eigin þyngd, + Aukaþyngd eða − Létting. Appið reiknar heildarþyngdina út frá líkamsþyngdinni: 80 kg með 20 kg léttingu eru 60 kg.')}
-      ${row(`<i class="pdot" style="background:${STRETCH_C}"></i>`, 'Teygjur eftir æfingar', 'Merktu við teygjur í lok æfingar, þar sem gufan og pottarnir eru. Undir Framfarir sérðu eftir hve stórum hluta æfinga þú teygir.')}
-      ${row(NW_GEAR, 'Framfarir og eigin æfingar', 'Heildarþyngdin fer í línuritið, svo þú sérð leiðina frá léttingu yfir í aukaþyngd. Eigin æfingu má skrá sem tíma eða eigin þyngd.')}
+      ${row('<i class="pdot" style="background:#D50000"></i>', 'Heitt og kalt', 'Vöðvar sem þú æfðir síðustu 48 klst. verða rauðir eða appelsínugulir, þeir sem eru í hvíld fjólubláir og þeir sem hafa ekki verið æfðir í viku eða lengur bláir. Þú sérð strax hvað er óhvílt og hvað hefur gleymst.')}
+      ${row('<i class="pdot" style="background:#7B3FE4"></i>', 'Raunveruleg mynd', 'Kortið er teiknað í þrívíddarforriti úr líffæralíkani, framan og aftan. Þú finnur það á forsíðunni undir Vöðvar vikunnar.')}
+      ${new Date().getMonth() !== 11 ? '' : row(TROPHY, `Árið þitt ${y}`, 'Frá 24. desember birtist uppgjör ársins þegar þú opnar appið: tíminn, uppáhaldsíþróttin, besti mánuðurinn, met og lengsta vikuröðin, og mynd til að deila. Þú getur líka spilað það strax undir Framfarir → Merki → Árið þitt.')}
     </ul>
     <button class="btn primary block nwok" data-act="newsok">Í lagi</button></div>`);
+  paintMuscleMap('news', { chest: 0.92, shoulders: 0.82, arms: 0.62, back: 0.4, core: 0.3, legs: 0.12, glutes: 0.05 })
+    .then(url => document.querySelectorAll('img[data-mkey="news"]').forEach(im => { im.src = url; im.classList.add('on'); })).catch(() => {});
 }
 
 kp = createKeypad({

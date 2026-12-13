@@ -7,6 +7,8 @@ i18n = open('./js/i18n.js').read().replace('export const ', 'const ').replace('e
 importers = open('./js/importers.js').read().replace('export function ', 'function ').replace('export async function ', 'async function ')
 keypad = open('./js/keypad.js').read().replace('export const ', 'const ').replace('export function ', 'function ')
 ui = open('./js/ui.js').read()
+import base64
+ui = ui.replace("const MMAP_SRC = 'img/vodvakort.png';", "const MMAP_SRC = 'data:image/png;base64," + base64.b64encode(open('./img/vodvakort.png', 'rb').read()).decode() + "';")
 ui = re.sub(r"^import \{[^}]*\} from '\./[a-z0-9]+\.js';\n", '', ui, flags=re.M)
 ui = ui.replace('export function startApp(Store){', 'function startApp(Store){')
 anchor = "return { stop(){"
