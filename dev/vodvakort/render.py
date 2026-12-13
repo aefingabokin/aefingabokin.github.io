@@ -29,6 +29,44 @@ bm.to_mesh(me); bm.free()
 for p_ in me.polygons: p_.use_smooth = True
 head = bpy.data.objects.new('YrHead.x', me); head.location = (0, 0.006, 1.585)
 sc.collection.objects.link(head); keep.append(head); bpy.context.view_layer.update()
+FEMALE = len(argv) > 2 and argv[2] == 'kona'
+if FEMALE:
+    # Kvenlíkami: hlutföllum karllíkansins breytt (mjórri axlir og mitti, breiðari mjaðmir, meiri rass) og brjóst bætt við.
+    # Allt er samhverft um x = 0, svo vinstri og hægri hlið haldast eins og hendur lenda ekki inni í búknum.
+    import bisect
+    ZK = [0.00, 0.40, 0.55, 0.72, 0.84, 0.93, 1.02, 1.10, 1.20, 1.32, 1.42, 1.52, 1.70]
+    SX = [0.94, 0.94, 0.97, 1.05, 1.09, 1.07, 0.92, 0.84, 0.86, 0.87, 0.85, 0.88, 0.94]
+    def lerp(zk, v, z):
+        if z <= zk[0]: return v[0]
+        if z >= zk[-1]: return v[-1]
+        i = bisect.bisect_right(zk, z) - 1; t = (z - zk[i]) / (zk[i + 1] - zk[i]); t = t * t * (3 - 2 * t)
+        return v[i] + (v[i + 1] - v[i]) * t
+    def bump(z, c, w): return math.exp(-((z - c) / w) ** 2)
+    def deform(p):
+        x, y, z = p
+        sx = lerp(ZK, SX, z)
+        sy = 1.0 - 0.07 * bump(z, 1.08, 0.10)                       # grennra mitti á dýptina
+        if y > 0: sy += 0.22 * bump(z, 0.88, 0.09)                   # rassinn aftur
+        if y > 0: sy -= 0.08 * bump(z, 1.28, 0.12)                   # minna bak
+        return mathutils.Vector((x * sx, y * sy, z))
+    done = set()
+    for o in keep:
+        if o.data in done or o.data.users > 1: o.data = o.data.copy()
+        done.add(o.data)
+        M = o.matrix_world; Mi = M.inverted()
+        for v in o.data.vertices: v.co = Mi @ deform(M @ v.co)
+    for side in (-1, 1):
+        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=48, v_segments=32, radius=1.0)
+        for v in bm.verts:
+            x, y, z = v.co
+            fy = (1.0 - 0.62 * max(0.0, z)) if y < 0 else 0.5          # efri hlutinn hallar inn í brjóstvöðvann
+            v.co = mathutils.Vector((x * 0.056, y * 0.050 * fy, z * (0.062 if z > 0 else 0.050)))
+        me2 = bpy.data.meshes.new('YrBreast'); bm.to_mesh(me2); bm.free()
+        for p_ in me2.polygons: p_.use_smooth = True
+        br = bpy.data.objects.new(f'Sternocostal head of pectoralis major muscle.yb{side}', me2)
+        br.location = (side * 0.088, -0.098, 1.25); sc.collection.objects.link(br); keep.append(br)
+    head.scale = (0.94, 0.94, 0.95)
+    bpy.context.view_layer.update()
 keepset = set(keep)
 for o in sc.objects: o.hide_render = o not in keepset
 print('KEEP', len(keep))

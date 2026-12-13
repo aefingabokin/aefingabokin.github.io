@@ -3101,7 +3101,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.13';
+const APP_VERSION = '3.13.1';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3539,6 +3539,8 @@ function weekMuscleSets(days, pid){
    Appið litar hvern hóp eftir „hita“: kaldur blár (óæft í 7+ daga) → fjólublár (hvíld, 3–6 dagar) →
    appelsínugulur (æft síðustu 48 klst., lítið) → rauður (æft síðustu 48 klst., mikið). Litaðar myndir eru geymdar eftir lykli. */
 const MMAP_SRC = 'img/vodvakort.png';
+const MMAP_SRC_F = 'img/vodvakort-kona.png';   /* kvenlíkami: sömu vöðvar, hlutföllum breytt í Blender (render.py … kona) */
+const mmapFemale = pid => !!(me && pid === me.uid && about && about.sex === 'female');
 const MMAP_CODE = [null, 'chest', 'back', 'shoulders', 'arms', 'legs', 'glutes', 'core'];
 const HEAT_STOPS = [[0, '#0A3F7E'], [0.25, '#1F8FD6'], [0.26, '#1B8A9E'], [0.5, '#7B3FE4'], [0.51, '#E8B53A'], [0.75, '#FFA000'], [0.76, '#FF5722'], [1, '#D50000']];
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
@@ -3566,20 +3568,20 @@ function muscleHeat(pid, ref){
     return [m, 0.25 * Math.max(0, 1 - (d - 7) / 14)];
   }));
 }
-let mmapBase = null, mmapLoad = null;
+const mmapBase = {}, mmapLoad = {};
 const mmapCache = new Map();
-function mmapPixels(){
-  if (mmapBase) return Promise.resolve(mmapBase);
-  return mmapLoad = mmapLoad || new Promise((ok, no) => {
+function mmapPixels(src){
+  if (mmapBase[src]) return Promise.resolve(mmapBase[src]);
+  return mmapLoad[src] = mmapLoad[src] || new Promise((ok, no) => {
     const img = new Image(); img.decoding = 'async';
     img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); mmapBase = g.getImageData(0, 0, c.width, c.height); ok(mmapBase); } catch(e){ no(e); } };
-    img.onerror = no; img.src = MMAP_SRC;
-  }).catch(e => { mmapLoad = null; throw e; });
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); ok(mmapBase[src] = g.getImageData(0, 0, c.width, c.height)); } catch(e){ no(e); } };
+    img.onerror = no; img.src = src;
+  }).catch(e => { mmapLoad[src] = null; throw e; });
 }
-async function paintMuscleMap(key, heat){
+async function paintMuscleMap(key, heat, female){
   if (mmapCache.has(key)) return mmapCache.get(key);
-  const base = await mmapPixels(), { width: w, height: h, data: src } = base;
+  const base = await mmapPixels(female ? MMAP_SRC_F : MMAP_SRC), { width: w, height: h, data: src } = base;
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), out = g.createImageData(w, h), o = out.data;
   const cols = MMAP_CODE.map(m => m ? heatRgb(heat[m] || 0) : heatRgb(0.12));
   for (let i = 0; i < src.length; i += 4){
@@ -3597,10 +3599,10 @@ async function paintMuscleMap(key, heat){
 const HEAT_LBL = t => t >= 0.76 ? 'heitt, æft síðustu 48 klst.' : t >= 0.51 ? 'æft síðustu 48 klst.' : t >= 0.26 ? 'í hvíld, æft fyrir 3–6 dögum' : 'kalt, óæft í viku eða lengur';
 function muscleMap(days, pid){
   const ref = days[6] < today() ? days[6] : today(), heat = muscleHeat(pid, ref);
-  const key = MUSCLE_ORDER.map(m => Math.round(heat[m] * 40)).join('.');
+  const fem = mmapFemale(pid), key = (fem ? 'f' : 'm') + MUSCLE_ORDER.map(m => Math.round(heat[m] * 40)).join('.');
   const alt = 'Vöðvakort: ' + MUSCLE_ORDER.map(m => `${GROUPS[m].name} ${HEAT_LBL(heat[m])}`).join('; ');
   const cached = mmapCache.get(key);
-  if (!cached) paintMuscleMap(key, heat).then(url => document.querySelectorAll(`img[data-mkey="${key}"]`).forEach(im => { im.src = url; im.classList.add('on'); })).catch(e => console.warn('vöðvakort', e));
+  if (!cached) paintMuscleMap(key, heat, fem).then(url => document.querySelectorAll(`img[data-mkey="${key}"]`).forEach(im => { im.src = url; im.classList.add('on'); })).catch(e => console.warn('vöðvakort', e));
   return `<figure class="mfig"><img class="mmap${cached ? ' on' : ''}" data-mkey="${key}" ${cached ? `src="${cached}"` : ''} width="560" height="642" alt="${esc(alt)}">
     <figcaption class="mleg" aria-hidden="true"><span class="mleg-bar"></span><span class="mleg-l"><span>Kalt</span><span>Hvíld</span><span>Heitt</span></span></figcaption></figure>`;
 }
@@ -5057,7 +5059,7 @@ function openNews(){
   const row = (ic, t, d) => `<li><span class="nwi" aria-hidden="true">${ic}</span><span><b>${t}</b><span class="tiny">${d}</span></span></li>`;
   const y = new Date().getFullYear();
   openSheet('Nýtt í Æfingabókinni', `<div class="news">
-    <div class="nwhero nw313" aria-hidden="true"><img class="mmap nwmm" data-mkey="news" width="560" height="642" alt=""></div>
+    <div class="nwhero nw313" aria-hidden="true"><img class="mmap nwmm" data-mkey="news-${mmapFemale(me && me.uid) ? 'f' : 'm'}" width="560" height="642" alt=""></div>
     <p class="nwver">Útgáfa ${APP_VERSION}</p>
     <h3 class="nwh">Nýtt vöðvakort og uppgjör ársins</h3>
     <p class="nwlead">Vöðvar vikunnar sýna nú alvöru vöðva líkamans, og í jólavikunni bíður þín samantekt á árinu.</p>
@@ -5067,8 +5069,9 @@ function openNews(){
       ${new Date().getMonth() !== 11 ? '' : row(TROPHY, `Árið þitt ${y}`, 'Frá 24. desember birtist uppgjör ársins þegar þú opnar appið: tíminn, uppáhaldsíþróttin, besti mánuðurinn, met og lengsta vikuröðin, og mynd til að deila. Þú getur líka spilað það strax undir Framfarir → Merki → Árið þitt.')}
     </ul>
     <button class="btn primary block nwok" data-act="newsok">Í lagi</button></div>`);
-  paintMuscleMap('news', { chest: 0.92, shoulders: 0.82, arms: 0.62, back: 0.4, core: 0.3, legs: 0.12, glutes: 0.05 })
-    .then(url => document.querySelectorAll('img[data-mkey="news"]').forEach(im => { im.src = url; im.classList.add('on'); })).catch(() => {});
+  const nk = `news-${mmapFemale(me && me.uid) ? 'f' : 'm'}`;
+  paintMuscleMap(nk, { chest: 0.92, shoulders: 0.82, arms: 0.62, back: 0.4, core: 0.3, legs: 0.12, glutes: 0.05 }, nk.endsWith('f'))
+    .then(url => document.querySelectorAll(`img[data-mkey="${nk}"]`).forEach(im => { im.src = url; im.classList.add('on'); })).catch(() => {});
 }
 
 kp = createKeypad({

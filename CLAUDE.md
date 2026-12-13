@@ -36,12 +36,16 @@ lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar me�
 Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að standast kóðann. Nafn Arons á ekki að vera á síðunni.
 Þjónustuvinnsla appsins (sw.js) nær líka yfir síðuna: net fyrst, svo hún er alltaf ný þegar net er.
 
-## Staða (útgáfa 3.13, CACHE v73)
+## Staða (útgáfa 3.13.1, CACHE v74)
+3.13.1: kvenlíkami á vöðvakortinu (img/vodvakort-kona.png, `render.py … kona`: sama Z-Anatomy-líkan, mjórri axlir og mitti,
+breiðari mjaðmir, meiri rass og brjóst sem falla að brjóstvöðvanum). Sýndur þegar `about.sex === 'female'` og spjaldið er fyrir
+notandann sjálfan (`mmapFemale`); kyn maka/annarra prófíla er ekki vitað (persónuupplýsingar eru einkamál), þeir fá karllíkamann.
+Kvenmyndin er ekki í SHELL (sótt þegar þarf og fer svo í afrit).
 3.13 (líka): vöðvakortið á „Vöðvar vikunnar“ er raunveruleg mynd úr Blender (Z-Anatomy, CC BY-SA 4.0; sjá dev/vodvakort/LESTU.md).
 `muscleHeat` reiknar hita hvers vöðvahóps: 0–2 dagar frá æfingu = appelsínugult (1–3 sett) eða rautt (4+), 3–6 dagar = hvíld
 (blágrænt → fjólublátt eftir settum), 7+ dagar = kalt blátt sem dofnar á 14 dögum. `paintMuscleMap` litar img/vodvakort.png á canvas
 og geymir myndirnar eftir lykli. Myndin er í SHELL í sw.js; sýnishornið setur hana inn sem data-URL (build_demo.py). Tilvísun í Stillingum.
-„Nýtt í Æfingabókinni“ (`NEWS = '3.13'`) kynnir vöðvakortið og uppgjörið (uppgjörslínan aðeins í desember). Kvenlíkami ekki til enn (Z-Anatomy er karl).
+„Nýtt í Æfingabókinni“ (`NEWS = '3.13'`) kynnir vöðvakortið og uppgjörið (uppgjörslínan aðeins í desember).
 3.13: uppgjör ársins (`openYearReview`, `yearStats`, `yrSlides` í ui.js; stílar „Uppgjör ársins (3.13)“ neðst í index.html).
 Sjö skjáir á fullum skjá í anda „story“: inngangur, tíminn (+ km/tonn úr `shareHero`), uppáhaldsíþróttin, besti mánuðurinn,
 met ársins (`shareHighlight`), seiglan (lengsta vikuröð innan ársins, uppáhaldsvikudagur, uppáhaldslaug) og deiling (`sharePicker`/`sharecard`).
