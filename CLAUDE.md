@@ -36,7 +36,12 @@ lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar me�
 Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að standast kóðann. Nafn Arons á ekki að vera á síðunni.
 Þjónustuvinnsla appsins (sw.js) nær líka yfir síðuna: net fyrst, svo hún er alltaf ný þegar net er.
 
-## Staða (útgáfa 3.13.1, CACHE v74)
+## Staða (útgáfa 3.14, CACHE v75)
+3.14: leiðbeiningar með hreyfimynd (prufa). ⓘ við heiti æfingar við skráningu (`guideBtn`, `EX_GUIDE`, `openExGuide` í ui.js) opnar glugga
+með myndbandi sem endurtekur sig, vöðvum og 4 lykilatriðum. Í byrjun: Hnébeygja og Réttstöðulyfta. Myndböndin (img/aefingar/*.mp4 + .jpg plakat)
+eru gerð úr GIF-myndum sem Aron bjó til í Gemini, með `swift dev/leidbeiningar/tomp4.swift <in.gif> <out.mp4> <pingpong 0|1> <plakat.jpg>`
+(réttstöðulyftan fram og til baka svo hún endurtaki sig mjúkt). Service workerinn sleppir .mp4 og Range-beiðnum (hlutasvör mega ekki í afrit).
+Ný æfing: bæta færslu í EX_GUIDE og skrám í img/aefingar/.
 3.13.1: kvenlíkami á vöðvakortinu (img/vodvakort-kona.png, `render.py … kona`: sama Z-Anatomy-líkan, mjórri axlir og mitti,
 breiðari mjaðmir, meiri rass og brjóst sem falla að brjóstvöðvanum). Sýndur þegar `about.sex === 'female'` og spjaldið er fyrir
 notandann sjálfan (`mmapFemale`); kyn maka/annarra prófíla er ekki vitað (persónuupplýsingar eru einkamál), þeir fá karllíkamann.

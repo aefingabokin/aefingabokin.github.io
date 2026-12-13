@@ -7,6 +7,7 @@ i18n = open('./js/i18n.js').read().replace('export const ', 'const ').replace('e
 importers = open('./js/importers.js').read().replace('export function ', 'function ').replace('export async function ', 'async function ')
 keypad = open('./js/keypad.js').read().replace('export const ', 'const ').replace('export function ', 'function ')
 ui = open('./js/ui.js').read()
+ui = ui.replace("const GUIDE_DIR = 'img/aefingar/';", "const GUIDE_DIR = '../../img/aefingar/';")
 import base64
 ui = ui.replace("const MMAP_SRC = 'img/vodvakort.png';", "const MMAP_SRC = 'data:image/png;base64," + base64.b64encode(open('./img/vodvakort.png', 'rb').read()).decode() + "';")
 ui = ui.replace("const MMAP_SRC_F = 'img/vodvakort-kona.png';", "const MMAP_SRC_F = 'data:image/png;base64," + base64.b64encode(open('./img/vodvakort-kona.png', 'rb').read()).decode() + "';")

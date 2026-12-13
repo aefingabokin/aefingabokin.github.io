@@ -869,7 +869,7 @@ function renderLift(){
       ${draft.plan ? `<div class="planbar"><span class="pill">${esc(draft.plan.name)}</span><span class="pill">${GOALS[draft.plan.goal] ? GOALS[draft.plan.goal].name : ''}</span></div>` : ''}
       <div class="exhead">
         <div class="k ${g ? 'ssk' : ''}">${g ? `${LINKI} Súpersett ${g.letter} · umferð ${round}` : `Æfing ${draft.cur + 1} af ${exs.length}`}</div>
-        <div class="nm">${g ? `<span class="ssb">${g.letter}${gi + 1}</span>` : ''}${esc(ex.name || exName(ex.exId))}</div>
+        <div class="nm">${g ? `<span class="ssb">${g.letter}${gi + 1}</span>` : ''}${esc(ex.name || exName(ex.exId))}${guideBtn(ex.exId)}</div>
         <div class="last">${lp ? `Síðast ${fmtDate(lp.date)}: ${lp.sets.map(setTxtFull).join(', ')}` : 'Fyrsta skiptið, engar fyrri tölur'}</div>
         ${g ? `<div class="ssrow">${g.idx.map((i, k) => `<button class="ssmini ${i === draft.cur ? 'on' : ''}" data-act="curex" data-ei="${i}"><b>${g.letter}${k + 1}</b> ${esc(exs[i].name || exName(exs[i].exId))}</button>`).join(`<span aria-hidden="true">${LINKI}</span>`)}
             <button class="linkbtn" data-act="ssunpair">Losa</button></div>`
@@ -3101,7 +3101,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.13.1';
+const APP_VERSION = '3.14';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3532,6 +3532,34 @@ function weekMuscleSets(days, pid){
   state.sessions.filter(s => s.profileId === pid && s.date >= days[0] && s.date <= days[6])
     .forEach(s => (s.exercises || []).forEach(e => { const m = muscleOf(e.exId); if (m) sets[m] += (e.sets || []).filter(st => st.type !== 'warm').length; }));
   return sets;
+}
+/* ---------- Leiðbeiningar með hreyfimynd (ⓘ við æfingu) ----------
+   Stutt myndband sem endurtekur sig (búið til úr GIF frá Aroni, sjá img/aefingar/) og lykilatriði tækninnar.
+   Myndböndin eru aðeins sótt þegar glugginn opnast og fara ekki í afrit service workersins. */
+const GUIDE_DIR = 'img/aefingar/';
+const EX_GUIDE = {
+  [libId('Hnébeygja')]: { v: 'hnebeygja', muscles: 'Framanverð læri, rass, aftanlæri og bolurinn sem heldur við', cues: [
+    'Stöngin hvílir á efri hluta baksins, ekki á hálsinum. Fætur í um axlabreidd og tærnar vísa aðeins út.',
+    'Andaðu djúpt og spenntu kviðinn áður en þú ferð niður. Haltu brjóstinu uppi.',
+    'Sestu aftur og niður. Hnén fylgja tánum og hælarnir haldast í gólfinu.',
+    'Farðu eins djúpt og þú getur með beint bak, helst þar til lærin eru lárétt. Ýttu þér svo upp í gegnum allan fótinn.'] },
+  [libId('Réttstöðulyfta')]: { v: 'rettstodulyfta', muscles: 'Rass, aftanlæri, mjóbak og efra bak, auk gripsins', cues: [
+    'Stöngin yfir miðjum fæti og fætur í mjaðmabreidd. Gríptu rétt utan við sköflungana.',
+    'Beint bak og brjóstið upp. Spenntu bakið með því að „draga axlirnar niður í vasana“ áður en þú lyftir.',
+    'Ýttu gólfinu frá þér með fótunum og haltu stönginni þétt við líkamann alla leið upp.',
+    'Réttu úr mjöðmunum efst án þess að halla þér aftur. Láttu stöngina síga sömu leið niður, mjaðmirnar fyrst aftur.'] }
+};
+const guideBtn = id => EX_GUIDE[id] ? `<button class="exinfo" data-act="exguide" data-id="${esc(id)}" aria-label="Leiðbeiningar: sjá æfinguna">i</button>` : '';
+function openExGuide(id){
+  const G = EX_GUIDE[id]; if (!G) return;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  openSheet(exName(id), `<div class="exg">
+    <video class="exg-v" src="${GUIDE_DIR}${G.v}.mp4" poster="${GUIDE_DIR}${G.v}.jpg" ${still ? 'controls' : 'autoplay'} loop muted playsinline preload="auto" aria-label="Hreyfimynd: ${esc(exName(id))}"></video>
+    <p class="tiny exg-m"><b>Vöðvar:</b> ${esc(G.muscles)}</p>
+    <ol class="exg-c">${G.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+    <p class="tiny exg-n">Byrjaðu létt og náðu tækninni áður en þú þyngir. Leitaðu ráða hjá þjálfara ef þú finnur til.</p>
+  </div>`);
+  const v = document.querySelector('.exg-v'); if (v && !still) v.play().catch(() => {});
 }
 /* ---------- Vöðvakort (3.13) ----------
    Mynd af vöðvum líkamans, framan og aftan, teiknuð í Blender úr Z-Anatomy (CC BY-SA 4.0, sjá dev/vodvakort/).
@@ -4666,6 +4694,7 @@ document.addEventListener('click', async e => {
     case 'sumopen': openSummary(); break;
     case 'yearopen': openYear(); break;
     case 'yrplay': openYearReview(+d.y); break;
+    case 'exguide': openExGuide(d.id); break;
     case 'sharecard': shareCard(); break;
     case 'sharestyle': ui.shareStyle = d.k; try { localStorage.setItem(SHARE_KEY, d.k); } catch(e){}
       document.querySelectorAll('[data-act="sharestyle"]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.k === d.k))); break;
