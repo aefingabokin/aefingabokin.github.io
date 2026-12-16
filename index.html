@@ -137,6 +137,17 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 .ii{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;border:1.3px solid currentColor;font:italic 700 10px/1 Georgia,serif;vertical-align:-3px}
 @media (max-width:900px){ .gp{aspect-ratio:3/4} .gp .float{left:14px;right:14px;bottom:14px;width:auto} .gym{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -24px;padding:0 24px 4px;scroll-padding:0 24px} .gym::-webkit-scrollbar{display:none} .gp{scroll-snap-align:start} }
 
+/* Útlit: fimm þemu hlið við hlið */
+.looks{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.looks figure{margin:0}
+.looks .phone{border-radius:34px;padding:7px}
+.looks .phone img{border-radius:28px;height:auto}
+.looks figcaption{text-align:center;margin-top:14px;line-height:1.3}
+.looks figcaption b{display:block;font-weight:600}
+.looks figcaption span{font-size:14px;color:var(--stone)}
+@media (max-width:900px){ .looks{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -24px;padding:0 24px 8px;scroll-padding:0 24px} .looks::-webkit-scrollbar{display:none} .looks figure{scroll-snap-align:start} }
+@media (max-width:520px){ .looks{grid-auto-columns:62%} }
+
 /* Staðreyndir */
 .facts{margin:24px 0 0;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--mist);border-bottom:1px solid var(--mist);background:var(--white)}
 .facts div{padding:24px 16px;text-align:center;border-left:1px solid var(--mist)}
@@ -514,6 +525,20 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <figure><img src="myndir/deila-days.jpg" alt="Deilimynd: dagar vikunnar og 14,5 tonn lyft" loading="lazy"><figcaption>Dagarnir</figcaption></figure>
     <figure><img src="myndir/deila-best.jpg" alt="Deilimynd: hringur með vikumarkmiði og nýju meti" loading="lazy"><figcaption>Hápunktur</figcaption></figure>
     <figure><img src="myndir/deila-poster.jpg" alt="Deilimynd: plakat með fjölda æfinga" loading="lazy"><figcaption>Plakat</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="utlit" style="padding-top:24px"><div class="wrap">
+  <div class="shead rise">
+    <h2>Þitt útlit.</h2>
+    <p class="lead muted">Veldu ljóst eða dökkt, eða láttu símann ráða. Fimm litaþemu, fjórar gerðir af vikuriti og stærra letur ef þú vilt. Þú finnur það allt undir Stillingar → Útlit.</p>
+  </div>
+  <div class="looks rise">
+    <figure><div class="phone"><img src="myndir/utlit-jokull.jpg" alt="Heimaskjárinn í Jökul-þema, ljóst útlit og vikurit með punktum" loading="lazy" width="560" height="1216"></div><figcaption><b>Jökull</b><span>Ljóst · punktar</span></figcaption></figure>
+    <figure><div class="phone"><img src="myndir/utlit-nordurljos.jpg" alt="Heimaskjárinn í Norðurljósa-þema, dökkt útlit og vikurit með hringjum" loading="lazy" width="560" height="1216"></div><figcaption><b>Norðurljós</b><span>Dökkt · hringir</span></figcaption></figure>
+    <figure><div class="phone"><img src="myndir/utlit-solsetur.jpg" alt="Heimaskjárinn í Sólseturs-þema, ljóst útlit og vikurit sem súlurit" loading="lazy" width="560" height="1216"></div><figcaption><b>Sólsetur</b><span>Ljóst · súlurit</span></figcaption></figure>
+    <figure><div class="phone"><img src="myndir/utlit-hraun.jpg" alt="Heimaskjárinn í Hraun-þema, dökkt útlit og vikurit með flísum" loading="lazy" width="560" height="1216"></div><figcaption><b>Hraun</b><span>Dökkt · flísar</span></figcaption></figure>
+    <figure><div class="phone"><img src="myndir/utlit-hreint.jpg" alt="Heimaskjárinn í hreinu þema án lita, ljóst útlit" loading="lazy" width="560" height="1216"></div><figcaption><b>Hreint</b><span>Ljóst · punktar</span></figcaption></figure>
   </div>
 </div></section>
 
