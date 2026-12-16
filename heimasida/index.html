@@ -77,7 +77,7 @@ nav.main a:hover{color:var(--violet)}
 .hero .copy{display:flex;flex-direction:column;gap:24px}
 .hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
 .hero .fine{font-size:14px;color:var(--stone)}
-.stage{position:relative;border-radius:28px;overflow:hidden;min-height:640px;isolation:isolate;background:#3a2a1e url(myndir/raekt-hetja.webp) 56% 50%/cover no-repeat}
+.stage{position:relative;border-radius:28px;overflow:hidden;min-height:640px;isolation:isolate;background:#3a2a1e url(myndir/raekt-curl.jpg) 62% 40%/cover no-repeat}
 .stage::after{content:"";position:absolute;inset:0;z-index:-1;
   background:linear-gradient(180deg,rgba(255,214,170,.10) 0%,rgba(40,24,14,0) 40%,rgba(30,18,10,.35) 100%)}
 .stage .phone{position:absolute;left:28px;top:48px;width:280px}
@@ -96,16 +96,16 @@ nav.main a:hover{color:var(--violet)}
 @media (max-width:980px){ .hero .grid{grid-template-columns:1fr} .stage{min-height:600px} }
 @media (max-width:520px){ .stage .phone{width:250px;top:36px;left:50%;transform:translateX(-50%)} .stage{background-position:62% 50%} .stage{min-height:540px} .f1{left:10px;right:auto;top:70px;width:180px} .f2{right:10px;top:250px;width:170px} .f3{left:12px;bottom:24px;width:200px} .float .big{font-size:22px} }
 
-/* Ljósmynd úr ræktinni */
+/* Ljósmyndir úr ræktinni: þrjár myndir af fólki að skrá í símann */
 .photo{padding:72px 0 0}
-.pic{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1376/640;background:#2a2622 url(myndir/raekt-rettstada.webp) center 60%/cover no-repeat}
-.pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(16,11,8,.82) 0%,rgba(16,11,8,.55) 35%,rgba(16,11,8,0) 62%)}
-.pic .cap{position:absolute;left:48px;top:56px;z-index:2;color:#fff;max-width:500px}
-.pic .cap h2{color:#fff}
-.pic .cap p{color:rgba(255,255,255,.82);margin-top:14px;font-size:18px}
-.pic .float.p1{left:auto;right:28%;top:auto;bottom:40px;width:230px}
-.pic .float.p2{right:32px;top:40px;width:210px}
-@media (max-width:900px){ .pic{aspect-ratio:auto;height:600px;background-position:72% 50%} .pic::after{background:linear-gradient(180deg,rgba(16,11,8,.85) 0%,rgba(16,11,8,.6) 38%,rgba(16,11,8,0) 62%)} .pic .cap{left:24px;top:28px;right:24px} .pic .float.p1{right:auto;left:20px;bottom:24px} .pic .float.p2{top:auto;bottom:150px;right:20px} }
+.gym{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.gp{position:relative;margin:0;border-radius:28px;overflow:hidden;aspect-ratio:5/6;background:#2a2622;isolation:isolate}
+.gp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.gp::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(16,11,8,0) 58%,rgba(16,11,8,.42) 100%)}
+.gp .float{left:20px;bottom:20px;width:280px}
+.gp .float .big{font-size:24px}
+.ii{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;border:1.3px solid currentColor;font:italic 700 10px/1 Georgia,serif;vertical-align:-3px}
+@media (max-width:900px){ .gp{aspect-ratio:3/4} .gp .float{left:14px;right:14px;bottom:14px;width:auto} .gym{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:84%;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -24px;padding:0 24px 4px;scroll-padding:0 24px} .gym::-webkit-scrollbar{display:none} .gp{scroll-snap-align:start} }
 
 /* Staðreyndir */
 .facts{margin:24px 0 0;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--mist);border-bottom:1px solid var(--mist);background:var(--white)}
@@ -316,10 +316,15 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 </section>
 
 <section class="photo"><div class="wrap">
-  <div class="pic rise" role="img" aria-label="Maður að taka réttstöðulyftu í líkamsræktarsal">
-    <div class="cap"><h2>Símann í vasann. Hugann við stöngina.</h2><p>Þú skráir settið á nokkrum sekúndum og hvíldarklukkan fer sjálf af stað.</p></div>
-    <div class="float p2"><span class="k">Réttstöðulyfta · sett 3</span><span class="big">140 kg × 5</span><span class="k" style="margin:2px 0 0">Síðast 137,5 kg × 5 <span class="up">↑</span></span></div>
-    <div class="float p1"><span class="k">Hvíld eftir sett 3</span><span class="big">1:42</span><span class="k" style="margin:2px 0 0">af 2:00</span></div>
+  <div class="shead rise">
+    <h2>Símann í vasann. Hugann við stöngina.</h2>
+    <p class="lead muted">Þú skráir settið á nokkrum sekúndum og hvíldarklukkan fer sjálf af stað. Svo er síminn kominn aftur á bekkinn.</p>
+  </div>
+  <div class="gym rise">
+    <figure class="gp"><img src="myndir/raekt-simi-1.jpg" alt="Kona í líkamsræktarsal skráir hnébeygju í Æfingabókinni í símanum" loading="lazy" width="750" height="1000" style="object-position:50% 62%">
+      <div class="float"><span class="k">Hnébeygja · sett 1</span><span class="big">102,5 kg × 6</span><span class="k" style="margin:2px 0 0">Síðast 100 kg × 6 <span class="up">↑</span></span></div></figure>
+    <figure class="gp"><img src="myndir/raekt-ketilbjalla.jpg" alt="Kona sveiflar ketilbjöllu í líkamsræktarsal og síminn með Æfingabókinni liggur á bekknum" loading="lazy" width="975" height="1300" style="object-position:50% 60%">
+      <div class="float"><span class="k">Ketilbjöllusveifla · sett 3</span><span class="big">16 kg × 15</span><span class="k" style="margin:2px 0 0">Síminn bíður á bekknum</span></div></figure>
   </div>
 </div></section>
 
