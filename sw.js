@@ -1,9 +1,13 @@
 /* Service worker: appið opnast án nets og bíður ekki eftir lélegu neti.
    Eigin skrár: net fyrst, en afritið tekur við ef netið svarar ekki innan NET_WAIT (ræktin í kjallara) eða er úti.
    Firebase-kóðinn, Excel-hlutinn og letrið: afrit fyrst (útgáfurnar eru festar) og fylgja með milli útgáfa. */
-const CACHE = 'aefingabokin-v75';
-const SHELL = ['./', './index.html', './js/main.js', './js/ui.js', './js/store.js', './js/settings.js', './js/importers.js', './js/pools.js', './js/coach.js', './js/keypad.js', './js/i18n.js', './js/firebase-config.js',
-  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './img/vodvakort.png'];
+const CACHE = 'aefingabokin-v76';
+/* Appið er í app/ en service workerinn liggur í rótinni svo hann nái líka yfir forsíðuna (./). Eldri uppsetningar á heimaskjá
+   opna ./ og forsíðan sendir þá áfram í appið, líka án nets (forsíðan er í afritinu). */
+const SHELL = ['./', './index.html', './app/', './app/index.html', './app/js/main.js', './app/js/ui.js', './app/js/store.js', './app/js/settings.js',
+  './app/js/importers.js', './app/js/pools.js', './app/js/coach.js', './app/js/keypad.js', './app/js/i18n.js', './app/js/firebase-config.js',
+  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './app/img/vodvakort.png'];
+const ROOT = new URL('./', self.location).pathname, APP = ROOT + 'app/';
 
 const NET_WAIT = 3000;
 let cacheModeUntil = 0;   /* síðan sjálf kom úr afriti: skrárnar hennar koma þá líka úr afriti, svo útgáfur blandist ekki */
@@ -48,7 +52,12 @@ self.addEventListener('fetch', e => {
   if (req.headers.has('range') || url.pathname.endsWith('.mp4')) return;   /* myndbönd (leiðbeiningar) fara beint á netið: hlutasvör (206) mega ekki fara í afrit */
   e.respondWith((async () => {
     const nav = req.mode === 'navigate';
-    const cached = () => caches.match(req, { ignoreSearch: true }).then(hit => hit || (nav ? caches.match('./index.html') : undefined));
+    const cached = () => caches.match(req, { ignoreSearch: true }).then(hit => hit || (nav ? caches.match(url.pathname.startsWith(APP) ? './app/index.html' : './index.html') : undefined));
+    /* Forsíðan: afritið strax (hún sendir notendur appsins áfram í app/), netið uppfærir hana í bakgrunni */
+    if (nav && (url.pathname === ROOT || url.pathname === ROOT + 'index.html')){
+      const hit = await caches.match('./index.html');
+      if (hit){ e.waitUntil(fromNet(new Request('./index.html')).catch(() => {})); return hit; }
+    }
     if (!nav && Date.now() < cacheModeUntil){
       const hit = await cached();
       if (hit){ e.waitUntil(fromNet(req).catch(() => {})); return hit; }   /* afritið strax, netið uppfærir það í bakgrunni */

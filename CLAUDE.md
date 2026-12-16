@@ -2,16 +2,18 @@
 
 Íslenskt æfingaapp (PWA) fyrir Aron og konuna hans og vinahópa. Allt viðmót og allur texti er á íslensku.
 Vefslóð: https://aefingabokin.github.io (GitHub Pages, stofnunin `aefingabokin`, gagnasafnið `aefingabokin.github.io`, grein `main`).
+Forsíðan (kynningarsíðan) er í rótinni og appið sjálft í `app/` (síðan 3.14.1). Allar slóðir hér að neðan undir `js/` og `img/` eru í `app/`.
 
 ## Uppbygging
-- `index.html` – allir stílar (CSS) og grunnskel. Engin byggingarskref: hreint ES-module JavaScript.
+- `app/index.html` – allir stílar (CSS) og grunnskel appsins. Engin byggingarskref: hreint ES-module JavaScript.
 - `js/ui.js` – allt viðmót og rökfræði (stór skrá). `js/store.js` – Firebase (Auth + Firestore). `js/settings.js` – stillingar.
 - `js/coach.js` – æfingaplan/einkaþjálfari (vöðvaflokkar, plön, markmið, tvöföld framvinda).
 - `js/importers.js` – innlestur úr úrum (Garmin, Strava, Apple Health, GPX/TCX). `js/pools.js` – 128 sundlaugar.
 - `js/keypad.js` – talnaborð appsins (3.7) og plötureikningur. `ui.js` sér um samhengið (`kpCtx`) og aðgerðirnar (`kpAct`).
-- `admin/` + `js/admin.js`, `js/admin-view.js` – stjórnborð (aðeins nafnlausar samtölur í `metrics/`).
+- `admin/` + `app/js/admin.js`, `app/js/admin-view.js` – stjórnborð (aðeins nafnlausar samtölur í `metrics/`).
 - `firestore.rules` – öryggisreglur. Í opna kóðanum stendur `NETFANG_STJORNANDA`; raunverulega netfangið er aðeins í reglunum sem eru birtar í Firebase. Aldrei setja raunverulegt netfang í gagnasafnið.
-- `sw.js` – service worker. **Hækka `CACHE` (aefingabokin-vNN) í hverri útgáfu** svo símar sæki nýjar skrár, og bæta nýjum js-skrám í `SHELL`.
+- `sw.js` – service worker, liggur í rótinni og nær yfir bæði forsíðuna og `app/`. **Hækka `CACHE` (aefingabokin-vNN) í hverri útgáfu** svo símar sæki nýjar skrár, og bæta nýjum js-skrám í `SHELL` (sem `./app/js/…`).
+- `manifest.webmanifest` – í rótinni: `id` "/" (sama auðkenni og fyrir flutninginn), `start_url` "./app/", `scope` "./".
 
 ## Firebase
 Verkefni `aefingabokin` (Spark, ókeypis). Firestore í eur3, innskráning með netfangi og Google. Engin Firebase Storage
@@ -21,8 +23,9 @@ Verkefni `aefingabokin` (Spark, ókeypis). Firestore í eur3, innskráning með 
 - `python3 dev/build_demo.py` býr til sjálfstætt sýnishorn með tilbúnum gögnum (`dev/demo_store.js` kemur í stað Firebase,
   `dev/demo_nav.js` er „Skoða skjái“-valmyndin). Úttak: `dev/out/aefingabokin-synishorn.html`. Ný js-eining þarf líka að
   fara inn í `build_demo.py` (eins og `keypad.js`).
-- `node dev/test-*.js` / `.mjs` – jsdom-prófanir á sýnishorninu (þarf `npm i jsdom`). Slóðir voru færðar úr eldra umhverfi
-  og gætu þurft smá lagfæringar. Prófanirnar eiga að enda á `errors []`.
+- `node dev/test-*.js` / `.mjs` – jsdom-prófanir (þarf `npm i --no-save jsdom xlsx`). Þær gera ráð fyrir appinu í rótinni, svo þær eru keyrðar í
+  flötu afriti: `rsync -a app/ T/ && rsync -a dev T/` og afrit af `js`, `img`, `index.html` í `T/gh/` og `T/dev/gh/`, svo `python3 dev/build_demo.py`
+  (finnur sjálft `app/`). Prófanirnar eiga að enda á `errors []`; test-import, test-admin og test-fb falla vegna gagna sem vantar.
 
 ## Venjur
 - Íslenska alls staðar í viðmóti, gæsalappir „ “ og bandstrik – í bilum (4–6). Engin emoji í viðmóti nema í hrósum og merkjum.
@@ -30,13 +33,20 @@ Verkefni `aefingabokin` (Spark, ókeypis). Firestore í eur3, innskráning með 
 - Útlit vikurits: `dots` (sjálfgefið), `bars`, `tiles`, `rings`. „Litir íþrótta“ er falið í stillingum í bili.
 - Allt þarf að virka í síma (412 px), á opnum Galaxy Fold (≥700 px), með valmynd vinstra megin (≥840 px) og á breiðum skjá (≥1000 px).
 
-## Heimasíða (`heimasida/`)
-Kynningarsíða á aefingabokin.github.io/heimasida/, ein sjálfstæð `index.html` í Superhuman-stíl (pappír #F2F0EB, vín #421D24, lilla #D4C7FF,
-lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar með gervigreind, Aron má nota þær) eru í `heimasida/myndir/`.
+## Forsíða / kynningarsíða (`index.html` í rótinni)
+Kynningarsíða á aefingabokin.github.io, ein sjálfstæð `index.html` í Superhuman-stíl (pappír #F2F0EB, vín #421D24, lilla #D4C7FF,
+lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar með gervigreind, Aron má nota þær) eru í `myndir/`.
 Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að standast kóðann. Nafn Arons á ekki að vera á síðunni.
-Þjónustuvinnsla appsins (sw.js) nær líka yfir síðuna: net fyrst, svo hún er alltaf ný þegar net er.
+- Skriftan efst í `<head>` sendir notendur appsins beint í `app/`: opnað af heimaskjá (standalone), einhver `aefingabokin.*`-lykill í
+  localStorage (appið setur `aefingabokin.app` við hverja ræsingu), eða `?join=`/`?vinur=` (gamlir boðshlekkir). `?kynning` sýnir síðuna samt
+  (hlekkurinn „Um Æfingabókina“ neðst í stillingum appsins).
+- „Setja upp“ í horninu: kerfisgluggi vafrans ef hann býðst (beforeinstallprompt), annars leiðbeiningar eftir vafra. „Opna appið“ fer í `app/`.
+- `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
+- Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.14, CACHE v75)
+## Staða (útgáfa 3.14.1, CACHE v76)
+3.14.1: kynningarsíðan flutt á aðalslóðina og appið í `app/` (sjá „Forsíða“ að ofan). Prófað: notandi með v75 fær forsíðuna, fer
+beint í appið og SW uppfærist í v76; án nets opnar `/` appið úr afriti; nýr gestur sér forsíðuna; standalone og ?join= fara í appið.
 3.14: leiðbeiningar með hreyfimynd (prufa). ⓘ við heiti æfingar við skráningu (`guideBtn`, `EX_GUIDE`, `openExGuide` í ui.js) opnar glugga
 með myndbandi sem endurtekur sig, vöðvum og 4 lykilatriðum. Í byrjun: Hnébeygja og Réttstöðulyfta. Myndböndin (img/aefingar/*.mp4 + .jpg plakat)
 eru gerð úr GIF-myndum sem Aron bjó til í Gemini, með `swift dev/leidbeiningar/tomp4.swift <in.gif> <out.mp4> <pingpong 0|1> <plakat.jpg>`

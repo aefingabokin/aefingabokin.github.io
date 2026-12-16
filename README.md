@@ -14,7 +14,7 @@ Uppsetningin tekur um 20 mínútur og er gerð einu sinni.
 
 1. Farðu á https://console.firebase.google.com og veldu **Add project** (t.d. `aefingabokin`). Google Analytics er óþarft.
 2. Á forsíðu verkefnisins: smelltu á **</>** (Web) til að bæta við vefappi. Gefðu því nafn, sleppa Hosting.
-3. Afritaðu `firebaseConfig` sem birtist og settu gildin í `js/firebase-config.js` í stað `SETTU_INN…`.
+3. Afritaðu `firebaseConfig` sem birtist og settu gildin í `app/js/firebase-config.js` í stað `SETTU_INN…`.
    Þessi gildi eru ekki leyndarmál, aðgangi stýra reglurnar í skrefi 4.
 
 ## 2. Innskráning
@@ -356,7 +356,7 @@ Vinayfirlitið sækir aðeins æfingar síðustu sex vikna til að halda lestrum
 | `js/importers.js` | Lestur á skrám úr Garmin, Apple Watch og Strava |
 | `admin/index.html`, `js/admin.js`, `js/admin-view.js` | Stjórnborðið á /admin |
 | `js/settings.js` | Stillingar notanda: sjálfgefin gildi, litaþemu og listi yfir stillingar |
-| `js/firebase-config.js` | Stillingar úr ykkar Firebase-verkefni |
+| `app/js/firebase-config.js` | Stillingar úr ykkar Firebase-verkefni |
 | `firestore.rules` | Öryggisreglur fyrir gagnagrunninn |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Svo appið opnist án nets og fari á heimaskjá |
 

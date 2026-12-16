@@ -1,4 +1,6 @@
 import { readLocal, applyAppearance } from './settings.js';
+/* Merki um að appið hafi verið opnað í þessum vafra: forsíðan (kynningarsíðan) sendir þá beint hingað */
+try { localStorage.setItem('aefingabokin.app', '1'); } catch(e){}
 // Útlitið sett strax úr símanum, áður en Firebase hleðst, svo skjárinn blikki ekki
 applyAppearance(readLocal());
 
@@ -16,5 +18,6 @@ createFirebaseStore()
   });
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register('../sw.js')   /* liggur í rótinni og nær yfir bæði appið og forsíðuna */
+.catch(() => {}));
 }
