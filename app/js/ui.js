@@ -3101,7 +3101,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.14.1';
+const APP_VERSION = '3.14.2';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3142,7 +3142,7 @@ function poolCounts(pid){
 let poolQuery = '';
 function openPoolPicker(){
   poolQuery = '';
-  openSheet('Veldu sundlaug', `<input class="in" id="poolq" placeholder="Leita, t.d. Vesturbæjarlaug eða Akureyri" autocomplete="off" aria-label="Leita að sundlaug"><div id="poollist"></div>`);
+  openSheet('Veldu sundlaug', `<input class="in" id="poolq" placeholder="Leita, t.d. Vesturbæjarlaug eða Akureyri" autocomplete="off" enterkeyhint="search" aria-label="Leita að sundlaug"><div id="poollist" class="flist"></div>`, { find: true });
   const q = $('#poolq'); q.addEventListener('input', () => { poolQuery = q.value; drawPools(); }); drawPools();
 }
 function drawPools(){
@@ -3155,10 +3155,12 @@ function drawPools(){
   const exact = [...POOLS, ...custom].some(p => fold(p[0]) === term);
   const row = (p, n) => `<li><button data-pool="${esc(p[0])}" aria-pressed="${draft.pool === p[0]}"><span><b>${esc(p[0])}</b><span class="tiny">${esc(p[1])}</span></span>
     ${n ? `<span class="pcount">${n} ${n % 10 === 1 && n % 100 !== 11 ? 'ferð' : 'ferðir'}</span>` : ''}</button></li>`;
-  el.innerHTML = (term && !exact ? `<button class="btn primary block" style="margin-top:12px" data-pool="${esc(poolQuery.trim())}">Nota „${esc(poolQuery.trim())}“</button>` : '') +
-    (draft.pool ? `<button class="btn ghost block" style="margin-top:8px" data-pool="">Engin laug valin</button>` : '') +
+  const hits = mine.length + all.length, use = term && !exact ? `<button class="btn ${hits ? '' : 'primary '}block" style="margin-top:12px" data-pool="${esc(poolQuery.trim())}">Nota „${esc(poolQuery.trim())}“</button>` : '';
+  el.innerHTML = (hits ? '' : use) +
+    (draft.pool && !term ? `<button class="btn ghost block" style="margin-top:8px" data-pool="">Engin laug valin</button>` : '') +
     (mine.length ? `<div class="grp">Laugarnar þínar</div><ul class="pick pools">${mine.map(p => row(p, counts[p[0]])).join('')}</ul>` : '') +
-    (all.length ? `<div class="grp">${mine.length ? 'Allar laugar' : 'Sundlaugar og baðlón'}</div><ul class="pick pools">${all.map(p => row(p, 0)).join('')}</ul>` : (term && !mine.length ? '<p class="tiny">Engin laug fannst. Notaðu heitið sem þú skrifaðir hér að ofan.</p>' : ''));
+    (all.length ? `<div class="grp">${mine.length ? 'Allar laugar' : 'Sundlaugar og baðlón'}</div><ul class="pick pools">${all.map(p => row(p, 0)).join('')}</ul>` : (term && !mine.length ? '<p class="tiny">Engin laug fannst. Notaðu heitið sem þú skrifaðir hér að ofan.</p>' : '')) + (hits ? use : '');
+  el.scrollTop = 0;
 }
 function poolStats(){
   const counts = poolCounts(state.active), names = Object.keys(counts); if (!names.length) return '';
@@ -3288,7 +3290,7 @@ const pbBest = list => list.length ? list.reduce((m, p) => pbScore(p) > pbScore(
 let pbQuery = '', pbPick = null;
 function openPbPicker(){
   pbQuery = ''; pbPick = null;
-  openSheet('Personal best', `<input class="in" id="pbq" placeholder="Leita, t.d. snatch eða Fran" autocomplete="off" aria-label="Leita"><div id="pblist"></div>`);
+  openSheet('Personal best', `<input class="in" id="pbq" placeholder="Leita, t.d. snatch eða Fran" autocomplete="off" enterkeyhint="search" aria-label="Leita"><div id="pblist" class="flist"></div>`, { find: true });
   const q = $('#pbq'); q.addEventListener('input', () => { pbQuery = q.value; drawPbList(); }); drawPbList();
 }
 function drawPbList(){
@@ -3299,6 +3301,7 @@ function drawPbList(){
   el.innerHTML = `<ul class="pick pblist">${items.map(x => { const b = pbBest(pbHistory(draft.profileId, x.key, draft.id));
     return `<li><button data-pbk="${esc(x.key)}"><span><b>${esc(x.name)}</b><span class="tiny">${PB_KIND[x.kind]}${b ? `, þitt besta: ${esc(pbText(b))}` : ''}</span></span>${ICON.r}</button></li>`; }).join('')}</ul>
     <button class="btn block" style="margin-top:10px" data-act="pbcustom">+ Annað PB${term ? `: „${esc(pbQuery.trim())}“` : ''}</button>`;
+  el.scrollTop = 0;
 }
 function openPbEntry(key, custom){
   const def = custom ? { key: 'c:' + fold(custom.name).replace(/[^a-z0-9]+/g, '-'), name: custom.name, kind: custom.kind } : pbDef(key) || (() => { const h = pbHistory(draft.profileId, key)[0]; return h ? { key, name: h.name, kind: h.kind } : null; })();
@@ -3500,9 +3503,12 @@ function planReplace(i, id){
 function openPlanAdd(){
   const P = ui.planPreview, have = new Set(P.items.map(x => x.exId));
   const byG = Object.keys(GROUPS).map(g => [g, Object.keys(EXMETA).filter(id => EXMETA[id].m === g && !have.has(id))]);
-  openSheet('Bæta við æfingu', `<input class="in" id="paq" placeholder="Leita á íslensku eða ensku" autocomplete="off">` + byG.map(([g, ids]) => ids.length ? `<div class="grp">${GROUPS[g].name}</div><ul class="pick">${ids.map(id => { const lib = allEx().find(e => e.id === id) || {};
-    return `<li data-s="${esc(fold(EXMETA[id].name + ' ' + (lib.alias || '')))}"><button data-act="planaddpick" data-id="${esc(id)}"><span><b>${esc(EXMETA[id].name)}</b></span>${ICON.r}</button></li>`; }).join('')}</ul>` : '').join(''));
-  const q = $('#paq'); if (q) q.addEventListener('input', () => { const t = fold(q.value.trim()); document.querySelectorAll('#sheetBody li[data-s]').forEach(li => { li.hidden = !!t && !li.dataset.s.includes(t); }); });
+  openSheet('Bæta við æfingu', `<input class="in" id="paq" placeholder="Leita á íslensku eða ensku" autocomplete="off" enterkeyhint="search" aria-label="Leita að æfingu"><div class="flist" id="palist">` + byG.map(([g, ids]) => ids.length ? `<div class="grp">${GROUPS[g].name}</div><ul class="pick">${ids.map(id => { const lib = allEx().find(e => e.id === id) || {};
+    return `<li data-s="${esc(fold(EXMETA[id].name + ' ' + (lib.alias || '')))}"><button data-act="planaddpick" data-id="${esc(id)}"><span><b>${esc(EXMETA[id].name)}</b></span>${ICON.r}</button></li>`; }).join('')}</ul>` : '').join('') + '<p class="tiny" id="panone" style="margin-top:16px" hidden>Engin æfing fannst.</p></div>', { find: true });
+  const q = $('#paq'); if (q) q.addEventListener('input', () => {
+    const t = fold(q.value.trim()); document.querySelectorAll('#palist li[data-s]').forEach(li => { li.hidden = !!t && !li.dataset.s.includes(t); });
+    let any = false; document.querySelectorAll('#palist .pick').forEach(ul => { const on = !!ul.querySelector('li:not([hidden])'); any = any || on; ul.hidden = !on; ul.previousElementSibling.hidden = !on; });
+    $('#panone').hidden = any; $('#palist').scrollTop = 0; });
 }
 function startPlan(){
   const P = ui.planPreview; if (!P) return;
@@ -4231,14 +4237,17 @@ function barChart(data, color, dec, label){
 /* Gluggar: fókus færist inn í gluggann þegar hann opnast (án þess að lyklaborð símans opnist) og aftur á hnappinn sem opnaði hann */
 let sheetReturn = null;
 const sheetOpen = () => $('#sheet').classList.contains('open');
-function openSheet(title, html){
+/* o.find: leitargluggi. Leitarreiturinn er fastur efst, listinn (.flist) skrunar undir honum og hæðin breytist ekki með fjölda niðurstaðna */
+function openSheet(title, html, o = {}){
+  $('#sheet').classList.toggle('find', !!o.find);
   if (!sheetOpen()) sheetReturn = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
   $('#sheetTitle').textContent = title; $('#sheetBody').innerHTML = html; $('#sheet').classList.add('open'); $('#sheetBg').classList.add('open');
   const sh = $('#sheet'); if (!sh.hasAttribute('tabindex')) sh.setAttribute('tabindex', '-1');
   if (!sh.contains(document.activeElement)) try { sh.focus({ preventScroll: true }); } catch(_){}
 }
 function closeSheet(){
-  const was = sheetOpen();
+  const was = sheetOpen(), a = document.activeElement;
+  if (was && a && a.matches('input, textarea') && $('#sheet').contains(a)) a.blur();   /* lyklaborðið lokast með glugganum */
   stopComments(); $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open'); if (pendingRender) softRender();
   if (was && sheetReturn && sheetReturn.isConnected) try { sheetReturn.focus({ preventScroll: true }); } catch(_){}
   sheetReturn = null;
@@ -4253,6 +4262,28 @@ document.addEventListener('keydown', e => {
   else if (!e.shiftKey && (a === last || !$('#sheet').contains(a))){ e.preventDefault(); first.focus(); }
 });
 $('#sheetClose').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
+/* Lyklaborð símans leggst yfir síðuna án þess að minnka hana (iPhone og Android). --kb er hæðin sem það hylur og --vvh það sem sést,
+   svo opinn gluggi situr ofan á lyklaborðinu en ekki á bak við það (sjá html.kbd í index.html) */
+function measureKb(){
+  const v = window.visualViewport, h = document.documentElement; if (!v) return;
+  const kb = v.scale > 1.05 ? 0 : Math.round(window.innerHeight - v.height - v.offsetTop), on = v.scale <= 1.05 && window.innerHeight - v.height > 120, was = h.classList.contains('kbd');
+  h.classList.toggle('kbd', on); h.classList.toggle('kbdlow', on && v.height < 380);
+  if (!on) return;
+  h.style.setProperty('--kb', `${Math.max(0, kb)}px`); h.style.setProperty('--vvh', `${Math.round(v.height)}px`); h.style.setProperty('--vvt', `${Math.round(v.offsetTop)}px`);
+  const a = document.activeElement;
+  if (!was && sheetOpen() && a && a.closest('#sheet') && !a.closest('.sheet.find')) a.scrollIntoView({ block: 'nearest' });
+}
+if (window.visualViewport){ window.visualViewport.addEventListener('resize', measureKb); window.visualViewport.addEventListener('scroll', measureKb); }
+/* Leitargluggi: lyklaborðið víkur þegar listanum er skrunað eða ýtt á leitartakkann, svo allur listinn sjáist */
+(() => {
+  const sh = $('#sheet'); let y0 = null;
+  const typing = () => { const a = document.activeElement; return sh.classList.contains('find') && a && a.matches('input') && sh.contains(a) ? a : null; };
+  sh.addEventListener('touchstart', e => { y0 = e.target.closest('.flist') && typing() ? e.touches[0].clientY : null; }, { passive: true });
+  sh.addEventListener('touchmove', e => { if (y0 == null || Math.abs(e.touches[0].clientY - y0) < 12) return; y0 = null; const a = typing(); if (a) a.blur(); }, { passive: true });
+  /* reiturinn heldur fókus á meðan ýtt er á niðurstöðu: annars lokast lyklaborðið, listinn færist og snertingin missir marks */
+  sh.addEventListener('mousedown', e => { if (typing() && e.target.closest('.flist button')) e.preventDefault(); });
+  sh.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.isComposing) return; const a = typing(); if (a && a === e.target){ e.preventDefault(); a.blur(); } });
+})();
 /* Dregið niður í handfanginu eða fyrirsögninni: glugginn fylgir fingrinum og lokast ef dregið er nógu langt eða hratt */
 (() => {
   const sh = $('#sheet'); let y0 = null, dy = 0, t0 = 0;
@@ -4275,9 +4306,13 @@ $('#sheetClose').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
 })();
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (document.getElementById('reactPop')) return closeReact(); closeSheet(); } });
 
-function openExPicker(){
+/* swapAt: verið er að skipta þeirri æfingu út, annars bætist ný við lotuna */
+let exSwapAt = null;
+function openExPicker(swapAt = null){
+  exSwapAt = swapAt;
   const warmFirst = draft && draft.type === 'lift' && !(draft.exercises || []).length && !(draft.cardio || []).some(x => x.when === 'pre');
-  openSheet('Veldu æfingu', `${warmFirst ? `<button class="cdfirst" data-act="cdfirst"><i class="cdi">${sportIcon('bike', 20)}</i><span>Byrja á upphitun á þrektæki</span><svg class="cdchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>` : ''}<input class="in" id="exq" placeholder="Leita á íslensku eða ensku, t.d. lat pulldown" autocomplete="off"><div id="exlist"></div>`);
+  const warmBtn = warmFirst ? `<button class="cdfirst" data-act="cdfirst"><i class="cdi">${sportIcon('bike', 20)}</i><span>Byrja á upphitun á þrektæki</span><svg class="cdchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>` : '';
+  openSheet(swapAt != null ? `Skipta út: ${exLabel(draft.exercises[swapAt])}` : 'Veldu æfingu', `<input class="in" id="exq" placeholder="Leita á íslensku eða ensku, t.d. lat pulldown" autocomplete="off" enterkeyhint="search" aria-label="Leita að æfingu"><div id="exlist" class="flist"></div>`, { find: true });
   const q = $('#exq');
   const draw = () => {
     const term = q.value.trim().toLowerCase(), pid = draft ? draft.profileId : state.active;
@@ -4287,13 +4322,52 @@ function openExPicker(){
     if (!term && recentIds.length) groups['Nýlega teknar'] = recentIds.map(id => allEx().find(e => e.id === id)).filter(Boolean);
     allEx().filter(e => !term || fold(e.name + ' ' + (e.alias || '')).includes(fold(term))).forEach(e => (groups[e.g || 'Mínar æfingar'] = groups[e.g || 'Mínar æfingar'] || []).push(e));
     const exact = allEx().some(e => e.name.toLowerCase() === term);
-    $('#exlist').innerHTML = (term && !exact ? `<button class="btn primary block" style="margin-top:12px" data-newex="${esc(q.value.trim())}">Búa til „${esc(q.value.trim())}“</button>` : '') +
+    /* „Búa til“ er efst þegar ekkert finnst, annars neðst svo niðurstöðurnar fari ekki niður fyrir */
+    const hits = Object.keys(groups).length, make = term && !exact ? `<button class="btn ${hits ? '' : 'primary '}block" style="margin-top:12px" data-newex="${esc(q.value.trim())}">Búa til „${esc(q.value.trim())}“</button>` : '';
+    $('#exlist').innerHTML = (term ? '' : warmBtn) + (hits ? '' : make) +
       Object.entries(groups).map(([g, list]) => `<div class="grp">${esc(g)}</div><ul class="pick">${list.map(e => { const lp = lastPerformance(e.id, draft && draft.id, pid);
         const en = term && e.alias && !fold(e.name).includes(fold(term)) ? e.alias.split(' ').slice(0, 4).join(' ') : '';
-        return `<li><button data-pickex="${esc(e.id)}">${esc(e.name)}${en ? `<em class="exen">${esc(en)}</em>` : ''}<span>${inSession.has(e.id) ? 'Í lotunni' : lp ? `Síðast ${setTxt(lp.sets[lp.sets.length - 1])}` : (e.custom ? 'Þín æfing' : '')}</span></button></li>`; }).join('')}</ul>`).join('');
+        return `<li><button data-pickex="${esc(e.id)}">${esc(e.name)}${en ? `<em class="exen">${esc(en)}</em>` : ''}<span>${inSession.has(e.id) ? 'Í lotunni' : lp ? `Síðast ${setTxt(lp.sets[lp.sets.length - 1])}` : (e.custom ? 'Þín æfing' : '')}</span></button></li>`; }).join('')}</ul>`).join('') + (hits ? make : '');
+    $('#exlist').scrollTop = 0;
   };
   q.addEventListener('input', draw); draw();
 }
+const exLabel = ex => ex.name || exName(ex.exId);
+/* Haldið inni á æfingu í flipunum efst: skipta henni út eða fjarlægja úr lotunni */
+function openExMenu(ei){
+  const ex = draft && draft.exercises && draft.exercises[ei]; if (!ex) return;
+  const n = ex.sets.length;
+  openSheet(exLabel(ex), `<p class="muted" style="margin-top:0">${n ? `${n} skráð sett í þessari lotu` : 'Ekkert sett skráð enn'}</p>
+    <button class="btn block" data-act="exswap" data-ei="${ei}">Skipta út fyrir aðra æfingu</button>
+    <button class="btn block danger" style="margin-top:10px" data-act="exremove" data-ei="${ei}">Fjarlægja úr lotunni</button>`);
+}
+function resetSetEdit(){ draft.editSet = null; draft.editPrev = null; draft.dropOf = null; draft.setType = 'normal'; }
+function removeExercise(ei){
+  const exs = draft.exercises, ex = exs[ei]; if (!ex) return;
+  if (ex.sets.length && !confirm(`Fjarlægja ${exLabel(ex)} og ${ex.sets.length} skráð sett?`)) return;
+  /* niðurtalning sem er í gangi þarf að fylgja sinni æfingu þegar röðin breytist */
+  if (draft.timed){ if (draft.timed.ei === ei){ draft.timed = null; timedHalt(); } else if (draft.timed.ei > ei) draft.timed.ei--; }
+  if (ei === draft.cur){ resetSetEdit(); draft.cur = Math.max(0, ei - 1); } else if (ei < draft.cur) draft.cur--;
+  exs.splice(ei, 1); justLogged = null;
+  /* Súpersett með einni æfingu eftir er ekki lengur súpersett */
+  const cnt = {}; exs.forEach(e => { if (e.ss) cnt[e.ss] = (cnt[e.ss] || 0) + 1; }); exs.forEach(e => { if (e.ss && cnt[e.ss] < 2) delete e.ss; });
+  saveDraft(); closeSheet(); render(); toast(`Fjarlægt úr lotunni: ${exLabel(ex)}`);
+}
+/* Ný æfing á sama stað. Skráð sett fylgja með ef þau eru mæld eins (þyngd, eigin þyngd eða tími) */
+function swapExercise(ei, id){
+  const exs = draft.exercises, old = exs[ei], e = allEx().find(x => x.id === id); if (!old || !e) return;
+  if (old.exId === id) return closeSheet();
+  if (exs.some(x => x.exId === id)) return toast(`${e.name} er þegar í lotunni`);
+  const same = exKind(old) === exKind({ exId: id });
+  if (!same && old.sets.length && !confirm(`Æfingin ${e.name} er mæld á annan hátt, svo ${old.sets.length} skráð sett eyðast. Skipta samt?`)) return;
+  if (draft.timed && draft.timed.ei === ei){ draft.timed = null; timedHalt(); }
+  const ex = { exId: id, name: e.name, sets: same ? old.sets : [] };
+  if (old.ss) ex.ss = old.ss;
+  if (old.t && same) ex.t = { sets: old.t.sets, lo: old.t.lo, hi: old.t.hi, rest: old.t.rest, role: old.t.role, slot: old.t.slot };   /* markmið plansins haldast, en ekki þyngdin sem átti við hina æfinguna */
+  ex.cur = suggestion(ex); exs[ei] = ex; resetSetEdit(); draft.cur = ei; justLogged = null;
+  saveDraft(); closeSheet(); render(); window.scrollTo(0, 0); toast(`Ný æfing: ${e.name}`);
+}
+function pickExercise(id){ if (exSwapAt != null) swapExercise(exSwapAt, id); else addExercise(id); }
 function addExercise(id){
   const e = allEx().find(x => x.id === id); if (!e || !draft) return;
   draft.exercises = draft.exercises || [];
@@ -4628,6 +4702,21 @@ document.addEventListener('pointerdown', e => {
 window.addEventListener('blur', holdStop);
 document.addEventListener('visibilitychange', holdStop);
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('button[data-act]') && HOLD_ACTS.has(e.target.closest('button[data-act]').dataset.act)) e.preventDefault(); });
+/* Haldið inni á æfingu í flipunum (eða hægri smellur): valmynd til að skipta út eða fjarlægja. Skrun til hliðar hættir við. */
+(() => {
+  let t = null, x0 = 0, y0 = 0;
+  const chipOf = e => e.target.closest && e.target.closest('.chip[data-act="curex"], .ssmini[data-act="curex"]');
+  const stop = () => { clearTimeout(t); t = null; };
+  document.addEventListener('pointerdown', e => {
+    stop(); const b = chipOf(e); if (!b || e.button) return;
+    x0 = e.clientX; y0 = e.clientY;
+    const ei = +b.dataset.ei, at = i => draft && draft.exercises && draft.exercises[i], ex = at(ei);
+    t = setTimeout(() => { t = null; if (!ex || at(ei) !== ex || sheetOpen()) return;   /* skjárinn má endurteiknast á meðan haldið er inni */ holdFired = true; if (navigator.vibrate) try { navigator.vibrate(12); } catch(_){} openExMenu(ei); }, 480);
+  });
+  document.addEventListener('pointermove', e => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, stop, true)); window.addEventListener('blur', stop);
+  document.addEventListener('contextmenu', e => { const b = chipOf(e); if (!b) return; e.preventDefault(); if (t) holdFired = true; stop(); if (!sheetOpen()) openExMenu(+b.dataset.ei); });
+})();
 /* Smellurinn sem kemur þegar fingri er sleppt eftir að hafa haldið inni telur ekki aukalega */
 document.addEventListener('click', e => { if (holdFired && e.isTrusted){ holdFired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 document.addEventListener('click', async e => {
@@ -4641,11 +4730,11 @@ document.addEventListener('click', async e => {
   if (d.newtype){ ui.moreOpen = false; startDraft(d.newtype); return; }
   if (d.edit){ const s = state.sessions.find(x => x.id === d.edit); if (s){ if (!okToDrop()) return; closeSheet(); if (s.profileId !== state.active) setActive(s.profileId); startDraft(s.type, s); } return; }
   if (d.wday){ const [pid, day] = d.wday.split('|'); openDay(pid, day); return; }
-  if (d.pickex){ addExercise(d.pickex); return; }
+  if (d.pickex){ pickExercise(d.pickex); return; }
   if (d.newex){ const name = d.newex.trim(); if (!name) return; const ex = {id: 'c_' + uid(), name, g: 'Mínar æfingar', custom: true};
     const kind = guessKind(name); if (kind !== 'reps') ex.kind = kind;   /* t.d. „Hollow hold“ í tíma, „Upphífingar með teygju“ með eigin þyngd */
     state.customExercises.push(ex); Store.putExercise(hid, ex).catch(fail('Vistun æfingar'));
-    bump('custom', { names: { [name.toLowerCase().slice(0, 40)]: 1 } }); addExercise(ex.id); return; }
+    bump('custom', { names: { [name.toLowerCase().slice(0, 40)]: 1 } }); pickExercise(ex.id); return; }
   if (d.hf){ ui.histFilter = d.hf; render(); return; }
   if (d.pm){ ui.progMode = d.pm; render(); return; }
   if (d.pt){ ui.progType = d.pt; render(); return; }
@@ -4842,13 +4931,9 @@ document.addEventListener('click', async e => {
     case 'editdropstop': break;
     case 'rmset': { const ex = curEx(); ex.sets.splice(+d.si, 1); if (draft.editSet != null) ex.cur = draft.editPrev || ex.cur;
       draft.editSet = null; draft.editPrev = null; draft.dropOf = null; draft.setType = 'normal'; if (!ex.cur) ex.cur = suggestion(ex); saveDraft(); render(); break; }
-    case 'rmex': { const ex = curEx(); if (!ex) break;
-      if (ex.sets.length && !confirm(`Fjarlægja ${ex.name || exName(ex.exId)} og ${ex.sets.length} skráð sett?`)) break;
-      draft.exercises.splice(draft.cur, 1); draft.cur = Math.max(0, draft.cur - 1);
-      draft.editSet = null; draft.editPrev = null; draft.dropOf = null; draft.setType = 'normal';
-      /* Súpersett með einni æfingu eftir er ekki lengur súpersett */
-      { const cnt = {}; draft.exercises.forEach(e => { if (e.ss) cnt[e.ss] = (cnt[e.ss] || 0) + 1; }); draft.exercises.forEach(e => { if (e.ss && cnt[e.ss] < 2) delete e.ss; }); }
-      saveDraft(); render(); break; }
+    case 'rmex': removeExercise(draft.cur); break;
+    case 'exremove': removeExercise(+d.ei); break;
+    case 'exswap': openExPicker(+d.ei); break;
     case 'setsport': draft.type = d.t; if (!subsOf(d.t) || !(draft.sub in subsOf(d.t))) draft.sub = firstSub(d.t); saveDraft(); render(); break;
     case 'setsub': draft.sub = d.s || null; saveDraft(); render(); break;
     case 'pbopen': openPbPicker(); break;

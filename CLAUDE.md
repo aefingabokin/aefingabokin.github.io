@@ -44,7 +44,13 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.14.1, CACHE v76)
+## Staða (útgáfa 3.14.2, CACHE v77)
+3.14.2: leitargluggar og lyklaborð símans. Lyklaborðið leggst yfir síðuna (visualViewport minnkar, ekki innerHeight), svo gluggar sem sitja við
+neðri brún lentu á bak við það. `measureKb` í ui.js setur `html.kbd`, `--kb`, `--vvh` og `--vvt`; allir gluggar sitja nú ofan á lyklaborðinu.
+Leitargluggar (`openSheet(…, { find: true })`: æfing, sundlaug, PB, bæta við plan) hafa fasta hæð, reitinn fastan efst og listann í `.flist`.
+Lyklaborðið víkur þegar listanum er skrunað eða ýtt á leitartakkann. „Búa til“/„Nota“ er neðst í listanum nema ekkert finnist.
+Líka: haldið inni á æfingu í flipunum efst í lyftingum (eða hægri smellur) opnar `openExMenu`: skipta út (`swapExercise`, sett fylgja ef
+mæliaðferðin er sú sama) eða fjarlægja (`removeExercise`, spyr aðeins ef sett eru skráð). `exSwapAt` segir leitinni að verið sé að skipta út.
 3.14.1: kynningarsíðan flutt á aðalslóðina og appið í `app/` (sjá „Forsíða“ að ofan). Prófað: notandi með v75 fær forsíðuna, fer
 beint í appið og SW uppfærist í v76; án nets opnar `/` appið úr afriti; nýr gestur sér forsíðuna; standalone og ?join= fara í appið.
 3.14: leiðbeiningar með hreyfimynd (prufa). ⓘ við heiti æfingar við skráningu (`guideBtn`, `EX_GUIDE`, `openExGuide` í ui.js) opnar glugga

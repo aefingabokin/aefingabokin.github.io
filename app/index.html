@@ -1106,6 +1106,7 @@ button.wbtn.wc-dots, button.wbtn.wc-tiles, button.wbtn.wc-rings{border:0;padding
 .cdfirst:active{transform:scale(.98)}
 
 /* + og − má halda inni: ekkert val á texta eða valmynd við langa snertingu */
+.chip[data-act="curex"], .ssmini{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button[data-act="step"], button[data-act="diststep"], button[data-act="spastep"]{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 
 /* Staðfesting þegar sett er skráð */
@@ -1343,6 +1344,32 @@ button, a, summary, label, input, select, textarea{-webkit-tap-highlight-color:t
 @media (min-width: 700px){
   .sheet{translate:0 20px;opacity:0;transition:translate .18s var(--e-in), opacity .18s ease, visibility 0s linear .18s}
   .sheet.open{opacity:1;transition:translate .32s var(--e-out), opacity .2s ease, visibility 0s}
+}
+
+/* Leitargluggar (.find): föst hæð, leitarreitur fastur efst og listinn skrunar undir honum */
+.sheet.find{height:calc(100vh - 12px - env(safe-area-inset-top,0px));height:calc(100dvh - 12px - env(safe-area-inset-top,0px));max-height:none}
+.sheet.find .sheet-body{flex:1;min-height:0;overflow:hidden;display:flex;padding-bottom:0}
+.sheet.find #sheetBody{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding-top:4px}
+.sheet.find #sheetBody > .in{flex:none}
+.flist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:6px -6px 0;padding:0 6px 24px}
+.flist .cdfirst{margin-top:8px}
+.flist [hidden]{display:none}
+/* Lyklaborð símans opið (html.kbd, --kb og --vvh frá measureKb): glugginn situr ofan á því */
+.kbd .sheet{bottom:var(--kb);max-height:calc(var(--vvh) - 12px - env(safe-area-inset-top,0px));padding-bottom:0}
+.kbd .sheet.find{height:calc(var(--vvh) - 12px - env(safe-area-inset-top,0px))}
+.kbdlow .sheet.find .sheet-h{display:none}
+/* mjög lítið pláss (sími á hlið): aðeins leitarreiturinn og listinn */
+.kbdlow .sheet.find .grab{display:none}
+.kbdlow .sheet.find{padding-top:8px}
+.kbdlow .flist{margin-top:0}
+.kbdlow .flist .grp{margin-top:6px}
+@media (min-width: 700px){
+  /* fest að ofan svo glugginn hoppi ekki undan fingrinum þegar lyklaborðið opnast eða lokast */
+  .sheet.find, .kbd .sheet.find{top:12px;bottom:auto}
+  .sheet.find{height:min(820px, calc(100vh - 24px));height:min(820px, calc(100dvh - 24px))}
+  .kbd .sheet{bottom:calc(var(--kb) + 12px);max-height:min(820px, calc(var(--vvh) - 24px))}
+  .kbd .sheet.find{top:calc(var(--vvt, 0px) + 12px);height:min(820px, calc(var(--vvh) - 24px))}
+  .kbdlow .sheet.find, .kbdlow.kbd .sheet.find{top:calc(var(--vvt, 0px) + 4px);height:calc(var(--vvh) - 8px)}
 }
 
 /* Tilkynningar */
