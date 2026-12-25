@@ -46,7 +46,8 @@ export const PALETTES = [
   { id: 'aurora',  name: 'Norðurljós', light: ['#DCEBE6', '#9FE0C4', '#B5D3EE', '#CDB9EC'], dark: ['#0B1A1F', '#138A6A', '#1E5E8C', '#4B2B7F'] },
   { id: 'sunset',  name: 'Sólsetur',   light: ['#F2E4DE', '#F5B99A', '#E9A9C6', '#C9B6EE'], dark: ['#1E1830', '#C2572F', '#6B2F5E', '#3B2F7A'] },
   { id: 'lava',    name: 'Hraun',      light: ['#E6E3E1', '#DCC3B4', '#C9CED6', '#E3B9A8'], dark: ['#141313', '#5A2A1E', '#2B2F36', '#3A1C14'] },
-  { id: 'mono',    name: 'Hreint',     light: ['#EEF0F3', '#EEF0F3', '#EEF0F3', '#EEF0F3'], dark: ['#101418', '#101418', '#101418', '#101418'] }
+  { id: 'mono',    name: 'Hreint',     light: ['#EEF0F3', '#EEF0F3', '#EEF0F3', '#EEF0F3'], dark: ['#101418', '#101418', '#101418', '#101418'] },
+  { id: 'wc',      name: 'WC',         light: ['#F5F5F4', '#F2BDB8', '#DEDEE1', '#EBCFCC'], dark: ['#0A0A0B', '#6A0A0C', '#1C1C1E', '#2A0005'] }
 ];
 
 export const HOME_CARDS = [

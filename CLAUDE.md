@@ -44,7 +44,9 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.14.2, CACHE v77)
+## Staða (útgáfa 3.14.3, CACHE v78)
+3.14.3: sjötta litaþemað, `wc` („WC“): rautt, svart og hvítt. Engin vörumerki eða nöfn fyrirtækja í þemum.
+Það litar líka takkana (`--solid`), svo `--ink*`, `--hair` og `--glass*` eru stillt í þemanu sjálfu, bæði í ljósu og dökku.
 3.14.2: leitargluggar og lyklaborð símans. Lyklaborðið leggst yfir síðuna (visualViewport minnkar, ekki innerHeight), svo gluggar sem sitja við
 neðri brún lentu á bak við það. `measureKb` í ui.js setur `html.kbd`, `--kb`, `--vvh` og `--vvt`; allir gluggar sitja nú ofan á lyklaborðinu.
 Leitargluggar (`openSheet(…, { find: true })`: æfing, sundlaug, PB, bæta við plan) hafa fasta hæð, reitinn fastan efst og listann í `.flist`.

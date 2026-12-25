@@ -276,7 +276,7 @@ Tannhjólið efst í horninu opnar stillingar hvers notanda. Þær vistast á a�
 
 - **Prófílmynd:** valin úr myndasafni símans, staðsett og þysjuð í hring. Án myndar birtist upphafsstafurinn í lit.
   Myndin er smækkuð í 256×256 og geymd á prófílnum í Firestore, svo ekki þarf Firebase Storage (sem krefst Blaze-áskriftar).
-- **Útlit:** ljóst, dökkt eða eins og síminn, fimm litaþemu, textastærð og hvort glerjáferðin er á.
+- **Útlit:** ljóst, dökkt eða eins og síminn, sex litaþemu, textastærð og hvort glerjáferðin er á.
 - **Forsíðan:** hvaða spjöld birtast og í hvaða röð.
 - **Flipar:** fela Vini, Sögu eða Framfarir ef þeir eru ekki notaðir.
 - **Skráning:** þyngdarskref á + og − hnöppunum og hvort appið opnast á Vikunni eða Skrá.
