@@ -44,7 +44,8 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.14.3, CACHE v78)
+## Staða (útgáfa 3.14.4, CACHE v79)
+3.14.4: hnappurinn „Árið þitt 2026“ efst á forsíðu appsins 24.–31. desember (`yearChip`, sömu skilyrði og sjálfvirka uppgjörið en óháð `yearSeen`).
 3.14.3: sjötta litaþemað, `wc` („WC“): rautt, svart og hvítt. Engin vörumerki eða nöfn fyrirtækja í þemum.
 Það litar líka takkana (`--solid`), svo `--ink*`, `--hair` og `--glass*` eru stillt í þemanu sjálfu, bæði í ljósu og dökku.
 3.14.2: leitargluggar og lyklaborð símans. Lyklaborðið leggst yfir síðuna (visualViewport minnkar, ekki innerHeight), svo gluggar sem sitja við

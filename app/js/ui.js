@@ -778,7 +778,7 @@ function renderHome(){
   view.innerHTML = `
     ${verifyBanner()}
     <div class="hhead"><div class="eyebrow">${DAYSFULL[now.getDay()]} ${now.getDate()}. ${MONFULL[now.getMonth()]}</div>
-    <h1>${title}</h1></div>
+    <h1>${title}</h1>${yearChip(now)}</div>
     <div class="homegrid"><div class="hmain">
     ${state.profiles.length < 2 ? `<div class="hpart hp-invite" style="order:-1"><div class="glass" style="padding:16px;margin-bottom:12px"><b>Bjóddu maka að vera með.</b>
       <p class="muted" style="margin:4px 0 10px">Makinn sér allt og getur skráð fyrir ykkur bæði. Vinum bætirðu við í Vinir-flipanum.</p>
@@ -3101,7 +3101,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.14.3';
+const APP_VERSION = '3.14.4';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3738,6 +3738,12 @@ function openYear(year){
 const YR_MIN = 5;
 const DAYSDAT = ['sunnudögum', 'mánudögum', 'þriðjudögum', 'miðvikudögum', 'fimmtudögum', 'föstudögum', 'laugardögum'];
 const yrWindow = (now = new Date()) => now.getMonth() === 11 && now.getDate() >= 24;
+/* Lítill hnappur efst á forsíðunni á sama tíma (24.–31. desember), líka eftir að uppgjörið hefur birst sjálfkrafa */
+function yearChip(now){
+  const y = now.getFullYear();
+  if (!yrWindow(now) || !me || state.active !== me.uid || periodData(`${y}-01-01`, `${y}-12-31`).n < YR_MIN) return '';
+  return `<button class="chip yrchip" data-act="yrplay" data-y="${y}" aria-label="Spila uppgjör ársins"><span aria-hidden="true">▶</span>Árið þitt ${y}</button>`;
+}
 function maybeShowYear(){
   if (gate !== 'app' || !me || state.active !== me.uid) return;
   const now = new Date(), y = now.getFullYear();
@@ -3807,7 +3813,7 @@ function openYearReview(year){
   if (!Y.d.n) return toast(`Engar æfingar skráðar ${Y.y}`);
   closeSheet(); closeYearReview();
   ui.share = Y.S;
-  const slides = yrSlides(Y), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slides = yrSlides(Y), still = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const colors = ['var(--c-lift)', 'var(--c-run)', 'var(--c-walk)', 'var(--c-swim)', 'var(--c-bike)', 'var(--c-other)'];
   const el = document.createElement('div'); el.className = 'yr'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', `Uppgjör ársins ${Y.y}`); el.tabIndex = -1;
