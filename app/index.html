@@ -177,6 +177,7 @@ textarea.in{min-height:80px;resize:vertical}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .cell{padding:14px 16px;border-radius:22px}
 .cell input{width:100%;border:0;background:none;font-size:30px;font-weight:800;padding:0}
+.bigdist label + .diststep, .bigdist label + input{margin-top:6px}
 .dur3{display:flex;gap:6px;margin-top:6px}
 .dur3 label{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
 .dur3 input{font-size:26px;min-width:0;text-align:center;background:rgba(127,127,127,.13);border-radius:12px;padding:5px 0}
@@ -1228,6 +1229,7 @@ body[data-editing="1"] #who{display:none}
 .kpk.cm{font-size:30px;line-height:1}
 .kpk.go{background:var(--solid);color:var(--solid-ink);font-size:15px;font-weight:800;box-shadow:none;gap:3px;letter-spacing:-.2px}
 .kpk.go svg{width:17px;height:17px}
+.kpk.tall svg{width:22px;height:22px}
 .kpk.press{background-image:linear-gradient(rgba(127,127,127,.28),rgba(127,127,127,.28));transform:scale(.97)}
 .kpk svg{width:22px;height:22px;flex:none}
 .kpk small{font-size:12px;font-weight:800;opacity:.7}
@@ -1235,16 +1237,27 @@ body[data-editing="1"] #who{display:none}
 .kpk[disabled]{opacity:.4}
 .kpk.same{flex-direction:column;gap:0;line-height:1.1}
 .kpk.same small{font-size:11.5px}
+.kpk.w2{grid-column:span 2}.kpk.w3{grid-column:span 3}
+.kpk.tall{grid-row:span 2;height:auto;flex-direction:column}
 /* Reiturinn sem talnaborðið skrifar í */
 body.kp-on input.kp-target{border-radius:14px;box-shadow:inset 0 0 0 2px var(--c-lift);background:var(--field)}
 /* Sími: síðan fær pláss fyrir talnaborðið, stikan neðst hverfur á meðan */
 body.kp-sheet main.wrap{padding-bottom:calc(var(--kph, 380px) + 40px)}
 body.kp-sheet .tabs{visibility:hidden}
+body.kp-flex main.wrap{padding-bottom:calc(var(--kph, 50vh) + 40px)}
+/* Opinn gluggi (markmið, mælingar, PB ...): talnaborðið er ofan á og glugginn lyftist (sími, sjá html.kbd) eða færist til hliðar (breiður skjár) */
+body.kp-in .kp{z-index:22}
+@media (min-width: 700px){body.kp-in{--kpw:clamp(272px, 37vw, 340px)}
+  html:not(.kbd) body.kp-in .sheet{left:calc((100vw - var(--kpw) - 16px) / 2);width:min(620px, calc(100vw - var(--kpw) - 48px))}}
+/* Lágur skjár í símaútgáfu (lítill sími á hlið) */
+@media (max-height: 480px){.kp[data-l="sheet"] .kpk{height:38px;font-size:20px}.kp[data-l="sheet"] .kpk.tall{height:auto}.kp[data-l="sheet"] .kphead{min-height:26px;padding-bottom:4px}}
 body.kp-sheet .toast{bottom:calc(var(--kph, 380px) + 14px)}
 /* Breiður skjár: fast spjald hægra megin, ekkert hylur settin */
 .kp[data-l="dock"]{--kpw:clamp(272px, 37vw, 340px);left:auto;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:var(--kpw);max-height:calc(100dvh - 32px);overflow:auto;
   border:1px solid var(--glass-line);border-radius:26px;padding:12px;box-shadow:0 14px 44px rgba(4,12,24,.28);animation:none}
 .kp[data-l="dock"] .kpk{height:60px;padding:0 2px}
+.kp[data-l="dock"] .kpk.tall{height:auto}
+body.kp-left .kp[data-l="dock"]{left:16px;right:auto}
 .kp[data-l="dock"] .kpk.go{font-size:14px}
 .kp[data-l="dock"] .kpk.go span + svg{display:none}
 body.kp-dock{--kpw:clamp(272px, 37vw, 340px);padding-right:calc(var(--kpw) + 22px)}
@@ -1263,6 +1276,7 @@ body.kp-dock .toast{left:calc((100vw - var(--kpw) - 32px) / 2)}
   .kp[data-l="dock"] .kpbarbtn{min-height:26px}
   .kp[data-l="dock"] .kpkeys{gap:5px}
   .kp[data-l="dock"] .kpk{height:42px;font-size:21px}
+  .kp[data-l="dock"] .kpk.tall{height:auto}
 }
 /* Flex-hamur (Fold hálfopinn á hlið): settið efst, talnaborðið neðst við brotið */
 .kp[data-l="flex"]{top:env(viewport-segment-top 0 1, 50vh);border-radius:0;border-top:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;animation:none;box-shadow:none}

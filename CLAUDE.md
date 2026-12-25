@@ -44,7 +44,12 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.14.4, CACHE v79)
+## Staða (útgáfa 3.14.5, CACHE v80)
+3.14.5: talnaborð appsins í öllum talnareitum (vegalengd, tími, púls, kaloríur, gufa, markmið, mælingar, PB, stillingar).
+- Nýr talnareitur: nota `kpf(tegund, einkvæmt id, hámark stafa)` í ui.js í stað þess að skrifa `inputmode`. Tegundir: `kg` (með −/+),
+  `km`/`dec` (komma), `int`, `dur`/`sec` („:“). Aðeins `kg` og `reps` hafa skref. „Næsta“ finnur næsta talnareit í sama spjaldi (`kpFieldNext`).
+- `keypad.js` sendir `change` þegar farið er úr reit (vafrinn gerir það ekki þegar gildi er sett úr kóða).
+- Í opnum glugga (`#sheet`): `body.kp-in`, og `cover` lætur `measureKb` lyfta glugganum. Breiður skjár án fasta spjaldsins: `dockSide`.
 3.14.4: hnappurinn „Árið þitt 2026“ efst á forsíðu appsins 24.–31. desember (`yearChip`, sömu skilyrði og sjálfvirka uppgjörið en óháð `yearSeen`).
 3.14.3: sjötta litaþemað, `wc` („WC“): rautt, svart og hvítt. Engin vörumerki eða nöfn fyrirtækja í þemum.
 Það litar líka takkana (`--solid`), svo `--ink*`, `--hair` og `--glass*` eru stillt í þemanu sjálfu, bæði í ljósu og dökku.
@@ -124,7 +129,7 @@ Próf: dev/test-share.mjs.
 - `realSet` (reps eða sek, ekki upphitun) kemur í stað `num(st.reps)` í talningu, sögu og „Síðast“. Drop er ekki í boði í
   tímaæfingum og eigin þyngd. Útflutningur setta fékk dálkana Tími (sek), Auka-/létting og Líkamsþyngd aftast.
 - „Nýtt í Æfingabókinni“ (`NEWS = '3.9'`) kynnir þetta. Prófanir: 36 af 39 (`dev/test-timed.mjs` nýtt, 41 atriði).
-- Ekki gert: tímaæfingar í CrossFit-styrktarhluta (`strengthEditor` er enn kg/reps); talnaborð appsins í tímareit (bíður, sjá Hugmyndir).
+- Ekki gert: tímaæfingar í CrossFit-styrktarhluta (`strengthEditor` er enn kg/reps).
 
 3.8: yfirferð á fagmennsku, hreyfing og talnasnið.
 - Hreyfing (kaflinn „Hreyfing (3.8)“ neðst í stílunum, breytur `--e-out`, `--e-io`, `--e-in`, `--e-spring`): gluggar renna
@@ -214,6 +219,6 @@ drop sett og súpersett, og sjö síðna kynningarbæklingur.
 ## Hugmyndir sem bíða (ekki byrja án samþykkis Arons)
 Hóp- og vinnustaðakeppnir (í anda Lífshlaupsins), Android-app með Health Connect, tilkynningum og Now Bar á Samsung
 (Android 16 Live Updates: æfing í gangi, næsta sett, hvíldartími niðurtalning, „Skrá sett“ af lásskjá; krefst Android-kóða,
-ekki hægt í PWA), talnaborð appsins í fleiri reiti (tími, vegalengd, kaloríur; þarf „:“), lengri
+ekki hægt í PWA), lengri
 æfingaprógrömm (4–12 vikur), sex útlitstillögur að „Vöðvum vikunnar“ (A–F), val á merki appsins, sjálfvirk afritun
 og prófunarumhverfi.

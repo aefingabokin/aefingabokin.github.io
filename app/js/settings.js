@@ -79,7 +79,7 @@ export const SCHEMA = {
   logging: [
     { key: 'kgStep', label: 'Þyngdarskref á + og −', hint: 'Sjálfvirkt: 1 kg undir 20 kg, annars 2,5 kg', type: 'choice',
       options: [['auto', 'Sjálfvirkt'], ['2.5', '2,5 kg'], ['1.25', '1,25 kg'], ['1', '1 kg'], ['0.5', '0,5 kg']] },
-    { key: 'keypad', label: 'Talnaborð appsins', hint: 'Opnast í stað lyklaborðs símans þegar þú skráir þyngd og endurtekningar. Á snertiskjáum.', type: 'toggle', on: 'on', off: 'off' },
+    { key: 'keypad', label: 'Talnaborð appsins', hint: 'Opnast í stað lyklaborðs símans þegar þú skráir tölur, t.d. þyngd, vegalengd eða tíma. Á snertiskjáum.', type: 'toggle', on: 'on', off: 'off' },
     { key: 'barKg', label: 'Þyngd stangar', hint: 'Notuð til að reikna plöturnar. Á talnaborðinu getur þú valið aðra stöng fyrir hverja æfingu.', type: 'choice',
       options: [['20', '20 kg'], ['15', '15 kg'], ['10', '10 kg']] },
     { key: 'plates', label: 'Plötur í ræktinni', hint: 'Talnaborðið notar aðeins þessar plötur þegar það sýnir hvað fer á stöngina.', type: 'plates' },

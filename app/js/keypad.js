@@ -1,7 +1,8 @@
 /* =====================================================================
    Talnaborð appsins (frá útgáfu 3.7)
-   Kemur í stað lyklaborðs símans í þyngd og endurtekningum. Alltaf sama útlit, með kommu,
-   skrefum (−/+), „Næsta“, „Sama“ og plötum á stöng í litakóða platnanna.
+   Kemur í stað lyklaborðs símans í öllum talnareitum appsins (frá 3.14.5; áður aðeins þyngd og endurtekningar).
+   Þyngd og reps: komma, skref (−/+), „Næsta“, „Sama“ og plötur á stöng í litakóða platnanna.
+   Aðrar tölur (vegalengd, tími, kaloríur, púls ...): engin skref, stærri takkar og komma eða „:“ eftir því sem við á.
 
    Reitirnir eru áfram venjulegir <input> með inputmode="none": lyklaborð símans opnast ekki,
    en lyklaborð tengt við tækið, skjálesarar og gagnaflæðið (input-atburðir) virka eins og áður.
@@ -10,6 +11,7 @@
      sheet  sími: spjald neðst sem opnast þegar ýtt er á reit og lokast eins og lyklaborð,
      dock   breiður skjár (opinn Fold, spjaldtölva, sími á hlið): fast spjald hægra megin,
             ekkert hylur settin og spjaldið helst opið á meðan lyftingaæfing er skráð,
+            Á síðum án fasta spjaldsins (t.d. hlaup) leggst það yfir dálkinn sem ekki er verið að skrifa í, svo síðan hoppi ekki.
      flex   Flex-hamur (Fold hálfopinn á hlið, Viewport Segments): settið efst, talnaborðið neðst.
 
    ui.js sér um samhengið (ctx) og aðgerðirnar (act). Hér er aðeins viðmót talnaborðsins.
@@ -69,17 +71,20 @@ const ICO = {
 };
 const HOLD = new Set(['dn', 'up', 'bs']);
 
-/* o: { selector, enabled(), wideQuery, ctx(input), act(name, input, arg), rest() } */
+/* o: { selector, enabled(), wideQuery, ctx(input), act(name, input, arg), rest(), cover(px) }
+   cover: hæðin sem talnaborðið hylur á meðan skrifað er í opnum glugga (#sheet), annars 0 */
 export function createKeypad(o){
   const mm = q => { try { return window.matchMedia ? window.matchMedia(q) : null; } catch(e){ return null; } };
   const MQ = { coarse: mm('(pointer: coarse)'), wide: mm(o.wideQuery), flex: mm('(vertical-viewport-segments: 2)') };
   const on = q => !!(q && q.matches);
-  let el = null, topEl = null, target = null, targetId = '', want = '', hidden = false, quiet = false, holdT = null, keySig = '';
+  let el = null, topEl = null, target = null, targetId = '', want = '', hidden = false, quiet = false, holdT = null, keySig = '', dirty = null, side = '', covered = 0;
 
   const active = () => { try { return on(MQ.coarse) && !!o.enabled(); } catch(e){ return false; } };
   const layout = () => on(MQ.flex) ? 'flex' : on(MQ.wide) ? 'dock' : 'sheet';
   const byId = id => id ? document.querySelector(`${o.selector}[data-kpid="${id}"]`) : null;
   const isKp = n => !!(n && n.matches && n.matches(o.selector));
+  const dockOf = () => document.querySelector(`${o.selector}[data-kpdock]`);
+  const inSheet = n => !!(n && n.closest('#sheet'));
   const inside = n => !!(n && ((el && el.contains(n)) || (topEl && topEl.contains(n))));
 
   function build(){
@@ -108,24 +113,50 @@ export function createKeypad(o){
   }
   function show(){
     build();
-    const L = layout(), c = o.ctx(target), b = document.body;
+    const L = layout(), c = o.ctx(target), b = document.body, inS = inSheet(target);
     el.dataset.l = L; el.hidden = false;
     topEl.hidden = !(L === 'flex' && c.persistent);
-    b.classList.add('kp-on'); b.classList.toggle('kp-sheet', L === 'sheet'); b.classList.toggle('kp-dock', L === 'dock'); b.classList.toggle('kp-flex', L === 'flex');
+    side = L === 'dock' ? dockSide(inS) : '';
+    const y = target.getBoundingClientRect().top, shifted = b.classList.contains('kp-dock');
+    b.classList.add('kp-on'); b.classList.toggle('kp-sheet', L === 'sheet'); b.classList.toggle('kp-flex', L === 'flex');
+    b.classList.toggle('kp-dock', side === 'shift' || (side === 'in' && !!dockOf())); b.classList.toggle('kp-left', side === 'left'); b.classList.toggle('kp-in', inS);
     draw(c);
-    if (L === 'sheet') b.style.setProperty('--kph', el.offsetHeight + 'px');
+    if (L !== 'dock') b.style.setProperty('--kph', el.offsetHeight + 'px');
+    if (!inS && shifted !== b.classList.contains('kp-dock')) keepAt(target, y);
+    cover(inS && L !== 'dock' ? el.offsetHeight : 0);
   }
+  function cover(px){ if (px === covered) return; covered = px; if (o.cover) o.cover(px); }
+  /* Breiður skjár: hvar á spjaldið að vera?
+     'in' gluggi (hann færist til hliðar), 'shift' síðan mjókkar (lyftingar, eða ekkert laust pláss),
+     'right'/'left' yfir dálkinn sem ekki er verið að skrifa í */
+  function dockSide(inS){
+    if (inS) return 'in';
+    if (dockOf() || side === 'shift') return 'shift';
+    const w = el.offsetWidth + 24, col = target.closest('.lmain, .lside'), card = target.closest('.glass') || target;
+    const r = [col, card].filter(Boolean).map(x => x.getBoundingClientRect()).find(x => x.width > 0);
+    if (!r) return 'shift';
+    return window.innerWidth - r.right >= w ? 'right' : r.left >= w ? 'left' : 'shift';
+  }
+  /* Reiturinn helst á sama stað á skjánum þó síðan breytist í kringum hann */
+  function keepAt(t, y){ const d = t.isConnected ? t.getBoundingClientRect().top - y : 0; if (Math.abs(d) > 1) window.scrollBy(0, d); }
+  /* Vafrinn sendir ekki change þegar gildi er sett úr kóða, svo það er gert hér þegar farið er úr reitnum */
+  function flush(t){ if (!dirty || dirty !== t) return; dirty = null; if (t.isConnected) t.dispatchEvent(new Event('change', { bubbles: true })); }
   function close(){
     stopHold();
-    if (target) target.classList.remove('kp-target');
-    target = null; targetId = '';
+    const t = target, y = t && t.isConnected ? t.getBoundingClientRect().top : 0, shifted = document.body.classList.contains('kp-dock');
+    if (t) t.classList.remove('kp-target');
+    target = null; targetId = ''; side = '';
     if (el){ el.hidden = true; topEl.hidden = true; }
-    document.body.classList.remove('kp-on', 'kp-sheet', 'kp-dock', 'kp-flex');
+    document.body.classList.remove('kp-on', 'kp-sheet', 'kp-dock', 'kp-flex', 'kp-left', 'kp-in');
+    if (t && shifted && !inSheet(t)) keepAt(t, y);
+    cover(0);
   }
   function hideNow(){
     hidden = true; const t = target; close();
     if (t && document.activeElement === t) t.blur();
   }
+  /* „Lokið“: á skjám með fast talnaborð tekur lyftingaspjaldið aftur við, annars lokast það */
+  function finish(){ if (target && layout() === 'dock' && dockOf() && !target.hasAttribute('data-kpdock')) target.blur(); else hideNow(); }
   function focusQuiet(inp, keepSel){
     quiet = !!keepSel;
     try { inp.focus({ preventScroll: true }); } catch(e){ inp.focus(); }
@@ -140,23 +171,35 @@ export function createKeypad(o){
       const n = byId(targetId); target = null;
       if (n && (L !== 'sheet' || document.activeElement === n)) setTarget(n);
     }
-    if (!target && L !== 'sheet' && !hidden){ const d = document.querySelector(`${o.selector}[data-kpdock]`); if (d) setTarget(d); }
+    if (!target && L !== 'sheet' && !hidden){ const d = dockOf(); if (d) setTarget(d); }
     if (!target){ close(); return; }
     if (L === 'sheet' && document.activeElement !== target){ close(); return; }
     show();
   }
   /* Sími: reiturinn (og reitirnir með honum) sjást fyrir ofan talnaborðið */
   function reveal(t){
+    if (inSheet(t)){ const f = t.closest('.ff') || t; if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); return; }
     const card = t.closest('.setcard'), steps = card ? [...card.querySelectorAll('.stepper')] : [];
-    const first = steps[0] || t.closest('.strow') || t, last = steps[steps.length - 1] || first, head = card && card.querySelector('.row1');
+    const first = steps[0] || t.closest('.strow, .ff, .bigdist, .durcell, .sparows li, .bwrow, .srow') || t, last = steps[steps.length - 1] || first, head = card && card.querySelector('.row1');
     (window.requestAnimationFrame || setTimeout)(() => {
       if (!el || el.hidden) return;
-      const room = window.innerHeight - el.offsetHeight - 12, z = last.getBoundingClientRect();
+      const room = window.innerHeight - (layout() === 'dock' ? 0 : el.offsetHeight) - 12, z = last.getBoundingClientRect();
       /* Helst sést fyrirsögn settsins líka; annars byrjar svæðið á þyngdinni */
       let a = first.getBoundingClientRect();
       if (head){ const h = head.getBoundingClientRect(); if (z.bottom - h.top <= room - 64) a = h; }
+      if (z.bottom - a.top > room - 64){   /* spjaldið kemst ekki fyrir (lítill sími á hlið): þá aðeins reiturinn sjálfur */
+        const f = t.getBoundingClientRect();
+        if (f.bottom > room || f.top < 8) window.scrollBy({ top: f.top - Math.max(8, Math.min(64, room - f.height)), behavior: 'smooth' });
+        return;
+      }
       if (z.bottom > room || a.top < 64) window.scrollBy({ top: a.top - Math.max(64, Math.min(96, room - (z.bottom - a.top))), behavior: 'smooth' });
     });
+  }
+
+  /* Ef síðan breytist við innsláttinn (t.d. „Miðað við par“ birtist fyrir ofan) og reiturinn fer á bak við talnaborðið */
+  function follow(){
+    if (el.hidden || layout() === 'dock' || !topEl.hidden || document.activeElement !== target) return;
+    if (target.getBoundingClientRect().bottom > window.innerHeight - el.offsetHeight) reveal(target);
   }
 
   /* ---------- Teikning talnaborðsins ---------- */
@@ -176,7 +219,9 @@ export function createKeypad(o){
   function keysHtml(c, L){
     const b = (key, html, cls, aria, extra = '') => `<button type="button" class="kpk ${cls}" data-key="${key}"${aria ? ` aria-label="${esc(aria)}"` : ''}${extra}>${html}</button>`;
     const D = n => b(String(n), String(n), 'dg' + (L === 'flex' && n === 0 ? ' wide' : ''));
-    const inc = fmt(c.inc), kg = c.mode === 'kg', comma = c.comma ?? kg, arrow = c.arrow ?? kg;
+    const kg = c.mode === 'kg', arrow = c.arrow ?? kg;
+    if (c.steps === false) return plainKeys(c, L, b, arrow);
+    const inc = fmt(c.inc), comma = c.comma ?? kg;
     const dn = b('dn', `−${inc}`, 'fn st', `Minnka um ${inc}`), up = b('up', `+${inc}`, 'fn st', `Auka um ${inc}`);
     const bs = b('bs', ICO.bs, 'fn', 'Eyða'), hide = b('hide', ICO.hide, 'fn', 'Fela talnaborð');
     const x = comma ? b(',', ',', 'fn cm', 'Komma')
@@ -184,6 +229,15 @@ export function createKeypad(o){
     const go = b('next', arrow ? `<span>${esc(c.done.label)}</span>${ICO.next}` : `${ICO.check}<span>${esc(c.done.label)}</span>`, 'go' + (L === 'flex' ? ' big' : ''), c.done.aria);
     if (L === 'flex') return [D(7), D(8), D(9), dn, bs, D(4), D(5), D(6), up, x, D(1), D(2), D(3), go, D(0), hide].join('');
     return [D(7), D(8), D(9), bs, D(4), D(5), D(6), dn, D(1), D(2), D(3), up, x, D(0), hide, go].join('');
+  }
+  /* Tölur án skrefa: stórt núll, hár „Næsta“-takki og komma eða „:“ aðeins þar sem það á við */
+  function plainKeys(c, L, b, arrow){
+    const D = n => b(String(n), String(n), 'dg'), s = c.sep, flex = L === 'flex';
+    const sep = s ? b(s, s, 'fn cm', s === ':' ? 'Tvípunktur' : 'Komma') : '', zero = b('0', '0', `dg w${s && !flex ? 2 : 3}`);
+    const bs = b('bs', ICO.bs, 'fn' + (flex ? ' w2' : ''), 'Eyða'), hide = b('hide', ICO.hide, 'fn' + (flex && !s ? ' w2' : ''), 'Fela talnaborð');
+    const go = b('next', `${arrow ? '' : ICO.check}<span>${esc(c.done.label)}</span>${arrow ? ICO.next : ''}`, 'go' + (flex ? ' big' : ' tall'), c.done.aria);
+    if (flex) return [D(7), D(8), D(9), bs, D(4), D(5), D(6), sep, hide, D(1), D(2), D(3), go, zero].join('');
+    return [D(7), D(8), D(9), bs, D(4), D(5), D(6), hide, D(1), D(2), D(3), go, sep, zero].join('');
   }
   function topHtml(c){
     const kv = c.pair && c.pair.kg ? c.pair.kg.value : '', rv = c.pair && c.pair.reps ? c.pair.reps.value : '';
@@ -200,16 +254,16 @@ export function createKeypad(o){
     c = c || o.ctx(target);
     const L = el.dataset.l || layout(), top = L === 'flex' && c.persistent, q = s => el.querySelector(s);
     q('.kphead').innerHTML = top ? '' : `<div class="kpt"><b>${esc(c.title)}</b>${c.sub ? `<span class="kpsub">${esc(c.sub)}</span>` : ''}</div>${restHtml()}`;
-    q('.kpval').innerHTML = L === 'dock' ? `<b>${esc(target.value || '0')}</b><small>${esc(c.unit || (c.mode === 'kg' ? 'kg' : 'reps'))}</small>` : '';
+    q('.kpval').innerHTML = L === 'dock' ? `<b>${esc(target.value || '0')}</b><small>${esc(c.unit ?? (c.mode === 'kg' ? 'kg' : 'reps'))}</small>` : '';
     q('.kpinfo-w').innerHTML = top ? '' : infoHtml(c);
-    const sig = [L, c.mode, c.inc, c.same, c.done.label, c.done.aria, c.comma, c.arrow].join('|');
+    const sig = [L, c.mode, c.inc, c.same, c.done.label, c.done.aria, c.comma, c.arrow, c.steps, c.sep].join('|');
     if (sig !== keySig){ keySig = sig; q('.kpkeys').innerHTML = keysHtml(c, L); }
     if (top) topEl.innerHTML = topHtml(c);
   }
 
   /* ---------- Innsláttur ---------- */
   function setVal(inp, v, selAll, caret){
-    inp.value = v;
+    inp.value = v; dirty = inp;
     try { if (selAll) inp.setSelectionRange(0, v.length); else { const p = caret == null ? v.length : caret; inp.setSelectionRange(p, p); } } catch(e){}
     inp.dispatchEvent(new Event('input', { bubbles: true }));
   }
@@ -218,8 +272,12 @@ export function createKeypad(o){
     if (s == null){ s = e = v.length; }
     const head = v.slice(0, s), tail = v.slice(e);
     let nv = head + ch + tail;
-    if (inp.dataset.kp === 'reps'){ if (!/^\d{0,3}$/.test(nv)) return; }
-    else if (inp.dataset.kp === 'kcal' || inp.dataset.kp === 'm'){ if (!/^\d{0,5}$/.test(nv)) return; }
+    const kind = inp.dataset.kp;
+    if (kind === 'reps' || kind === 'int'){ if (!/^\d*$/.test(nv) || nv.length > (+inp.dataset.kpmax || (kind === 'reps' ? 3 : 5))) return; }
+    else if (kind === 'dur' || kind === 'sec'){                       /* „7“, „7:30“ og í lengri tímum „1:07:30“ */
+      if (ch === ':' && !head) nv = '0' + nv;
+      if (!(kind === 'sec' ? /^\d{0,4}(:\d{0,2})?$/ : /^\d{0,4}(:\d{0,2}){0,2}$/).test(nv) && !/^\d{0,4}[.,]\d{0,2}$/.test(nv)) return;
+    }
     else {
       if (ch === ',' && /[.,]/.test(head + tail)) return;            /* aðeins ein komma */
       if (ch === ',' && !head) nv = '0' + nv;                         /* „,5“ verður „0,5“ */
@@ -236,7 +294,7 @@ export function createKeypad(o){
   }
   function act(key, inp, btn, fresh){
     const c = o.ctx(inp);
-    if (/^\d$/.test(key) || key === ',') return insert(inp, key);
+    if (/^\d$/.test(key) || key === ',' || key === ':') return insert(inp, key);
     if (key === 'bs'){ if (fresh) try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch(e){} return backspace(inp); }
     if (key === 'dn' || key === 'up'){ o.act('step', inp, key === 'up' ? 1 : -1); try { inp.setSelectionRange(0, inp.value.length); } catch(e){} return; }
     if (key === 'same'){ if (c.same) setVal(inp, c.same, true); return; }
@@ -245,7 +303,7 @@ export function createKeypad(o){
     if (key === 'next'){
       const r = o.act('next', inp);
       if (r && r.nodeType === 1){ setTarget(r); focusQuiet(r); }
-      else if (r === 'close') hideNow();
+      else if (r === 'close') finish();
       want = '';
     }
   }
@@ -254,7 +312,7 @@ export function createKeypad(o){
     let inp = target && target.isConnected ? target : byId(targetId);
     if (!inp) return;
     if (key === 'tgt'){ const n = o.ctx(inp).pair; const t = n && n[btn.dataset.v]; if (t){ setTarget(t); focusQuiet(t); draw(); } return; }
-    const run = fresh => { act(key, inp, btn, fresh); if (target) draw(); };
+    const run = fresh => { act(key, inp, btn, fresh); if (target){ draw(); follow(); } };
     if (document.activeElement !== inp){ setTarget(inp); focusQuiet(inp); setTimeout(() => run(true), 0); }
     else run(false);
   }
@@ -278,17 +336,21 @@ export function createKeypad(o){
   document.addEventListener('focusin', e => {
     const t = e.target;
     if (!isKp(t) || !active()) return;
-    const L = layout(), was = !!(el && !el.hidden);
-    hidden = false; setTarget(t); show();
-    if (L === 'sheet' && !quiet && !was) reveal(t);
+    const L = layout();
+    /* Flex-hamur: lyftingaborðið fyllir skjáinn, svo það opnast ekki aftur af sjálfu sér þó skrifað sé í annan reit */
+    if (L !== 'flex' || t.hasAttribute('data-kpdock') || !dockOf()) hidden = false;
+    setTarget(t); show();
+    if (!quiet && !(L === 'dock' && t.hasAttribute('data-kpdock'))) reveal(t);
   });
   document.addEventListener('focusout', e => {
+    flush(e.target);
     if (!target || e.target !== target) return;
     setTimeout(() => {
       if (!target) return;
       const a = document.activeElement;
       if (isKp(a) || inside(a)) return;
       if (layout() !== 'sheet' && target.isConnected && target.hasAttribute('data-kpdock')){ draw(); return; }
+      if (layout() === 'dock' && dockOf() && !hidden){ target.classList.remove('kp-target'); target = null; targetId = ''; sync(); return; }
       close();
     }, 0);
   });

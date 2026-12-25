@@ -923,7 +923,7 @@ function renderLift(){
     <textarea class="in" id="notes" data-field="notes" placeholder="Hvernig gekk?">${esc(draft.notes ?? '')}</textarea>
     <div class="grid2">
       ${isNewDraft() ? `<div><label class="f" for="ddate">Dagsetning</label><input class="in" id="ddate" type="date" data-field="date" value="${esc(draft.date)}"></div>` : ''}
-      <div><label class="f" for="dur">Heildartími</label><input class="in" id="dur" data-field="dur" inputmode="decimal" placeholder="${draft.startedAt ? 'Reiknast sjálfur' : 't.d. 55'}" value="${esc(draft.durRaw ?? '')}"></div>
+      <div><label class="f" for="dur">Heildartími</label><input class="in" id="dur" data-field="dur" ${kpf('dur', 'f-dur')} placeholder="${draft.startedAt ? 'Reiknast sjálfur' : 't.d. 55'}" value="${esc(draft.durRaw ?? '')}"></div>
     </div>
     ${spaEditor()}
     ${ex ? `<button class="btn ghost block" style="margin-top:12px" data-act="rmex">Fjarlægja ${esc(ex.name || exName(ex.exId))} úr lotunni</button>` : ''}
@@ -947,7 +947,7 @@ function setInputs(kind, cur){
   if (kind === 'time'){ const v = parseSec(cur.sec);
     return `<div class="stepper">
           <button data-act="step" data-k="sec" data-d="-1" aria-label="Styttri tími">−</button>
-          <div class="val"><input data-cur="sec" inputmode="decimal" autocomplete="off" aria-label="Tími í mínútum og sekúndum" value="${esc(cur.sec)}" placeholder="0:30"><div class="u">mín:sek</div></div>
+          <div class="val"><input data-cur="sec" ${kpf('sec', 'c-sec')} aria-label="Tími í mínútum og sekúndum" value="${esc(cur.sec)}" placeholder="0:30"><div class="u">mín:sek</div></div>
           <button data-act="step" data-k="sec" data-d="1" aria-label="Lengri tími">+</button>
         </div>
         <div class="secpre" role="group" aria-label="Algengir tímar">${SEC_PRESETS.map(x => `<button data-act="secpre" data-v="${x}" aria-pressed="${v === x}">${secRaw(x)}</button>`).join('')}</div>`; }
@@ -959,7 +959,7 @@ function setInputs(kind, cur){
           <div class="val"><input data-cur="kg" data-kp="kg" data-kpid="c-kg" data-kpdock inputmode="${kpIm('decimal')}" autocomplete="off" aria-label="${as ? 'Létting í kg' : 'Aukaþyngd í kg'}" value="${esc(cur.kg)}" placeholder="0"><div class="u">${as ? 'kg létting' : 'kg aukalega'}</div></div>
           <button data-act="step" data-k="kg" data-d="1" aria-label="${as ? 'Meiri létting' : 'Meiri aukaþyngd'}">+</button>
         </div>` : ''}
-        <div class="bwrow"><label for="bwin">Líkamsþyngd</label><span class="unitwrap"><input class="in" id="bwin" data-field="bwRaw" inputmode="decimal" autocomplete="off" placeholder="t.d. 80" value="${esc(draft.bwRaw || '')}"><span class="unit">kg</span></span>
+        <div class="bwrow"><label for="bwin">Líkamsþyngd</label><span class="unitwrap"><input class="in" id="bwin" data-field="bwRaw" ${kpf('dec', 'f-bw')} placeholder="t.d. 80" value="${esc(draft.bwRaw || '')}"><span class="unit">kg</span></span>
           <span class="bwtot" data-bwtot aria-live="polite">${bwTotHtml()}</span></div>
         <div class="divider"></div>${reps}`; }
   return `<div class="stepper">
@@ -1093,7 +1093,7 @@ function renderCardio(){
   const has = k => f.includes(k);
   const others = Object.keys(TYPES).filter(k => k !== 'lift' && (sportOn(k) || k === draft.type));
   const subs = T.subs ? Object.keys(T.subs) : [];
-  const numF = (k, label, u, ph) => `<div class="ff"><label for="cf_${k}">${label}</label><div class="unitwrap"><input class="in" id="cf_${k}" data-field="${k}" inputmode="decimal" placeholder="${ph || ''}" value="${esc(draft[k] ?? '')}"><span class="unit">${u}</span></div></div>`;
+  const numF = (k, label, u, ph) => `<div class="ff"><label for="cf_${k}">${label}</label><div class="unitwrap"><input class="in" id="cf_${k}" data-field="${k}" ${kpf('int', `f-${k}`)} placeholder="${ph || ''}" value="${esc(draft[k] ?? '')}"><span class="unit">${u}</span></div></div>`;
   const txtF = (k, label, ph) => `<div class="ff"><label for="cf_${k}">${label}</label><input class="in" id="cf_${k}" data-field="${k}" placeholder="${ph || ''}" value="${esc(draft[k] ?? '')}"></div>`;
   const small = [];
   if (has('elev')) small.push(numF('elevation', 'Hækkun', 'm', 't.d. 600'));
@@ -1124,24 +1124,24 @@ function renderCardio(){
     ${has('par') && has('score') ? `<div class="golfrel" id="golfrel"></div>` : ''}
     ${has('distance') ? `<div class="glass bigdist" style="margin-top:10px"><label for="dist" class="muted" style="font-size:14px">Vegalengd í ${unit === 'm' ? 'metrum' : 'km'}${draft.type === 'golf' ? ' (valfrjálst)' : ''}</label>
       <div class="diststep"><button class="stepbtn" data-act="diststep" data-dir="-1" aria-label="Minnka um ${distStep()} ${unit}">−</button>
-      <input id="dist" data-field="distance" inputmode="decimal" placeholder="0" value="${esc(draft.distRaw ?? '')}">
+      <input id="dist" data-field="distance" ${unit === 'm' ? kpf('int', 'f-dist') : kpf('km', 'f-dist')} placeholder="0" value="${esc(draft.distRaw ?? '')}">
       <button class="stepbtn" data-act="diststep" data-dir="1" aria-label="Auka um ${distStep()} ${unit}">+</button></div>
       ${distPresets().length ? `<div class="distpre" role="group" aria-label="Algengar vegalengdir">${distPresets().map(([v, l]) => `<button class="chip" data-act="distpre" data-v="${v}" aria-pressed="${num(draft.distRaw) === v}">${l}</button>`).join('')}</div>` : ''}</div>` : ''}
     ${has('dur') ? (cfg.pace ? `<div class="grid2">
       <div class="cell glass durcell"><label for="dur" class="tiny">Tími</label>${(dp => `<div class="dur3">
-        <label><input id="durh" data-durp="h" inputmode="numeric" placeholder="0" aria-label="Klukkustundir" value="${esc(dp.h)}"><span>klst</span></label>
-        <label><input id="dur" data-durp="m" inputmode="numeric" placeholder="${draft.type === 'swim' ? '26' : '28'}" aria-label="Mínútur" value="${esc(dp.m)}"><span>mín</span></label>
-        <label><input id="durs" data-durp="s" inputmode="numeric" placeholder="${draft.type === 'swim' ? '30' : '30'}" aria-label="Sekúndur" value="${esc(dp.s)}"><span>sek</span></label></div>`)(durParts())}</div>
+        <label><input id="durh" data-durp="h" ${kpf('int', 'f-durh', 2)} placeholder="0" aria-label="Klukkustundir" value="${esc(dp.h)}"><span>klst</span></label>
+        <label><input id="dur" data-durp="m" ${kpf('int', 'f-durm', 3)} placeholder="${draft.type === 'swim' ? '26' : '28'}" aria-label="Mínútur" value="${esc(dp.m)}"><span>mín</span></label>
+        <label><input id="durs" data-durp="s" ${kpf('int', 'f-durs', 2)} placeholder="${draft.type === 'swim' ? '30' : '30'}" aria-label="Sekúndur" value="${esc(dp.s)}"><span>sek</span></label></div>`)(durParts())}</div>
       <div class="cell glass pacecell" id="pace"></div></div>`
       : `<div class="glass bigdist" style="margin-top:10px"><label for="dur" class="muted" style="font-size:14px">Tími${draft.type === 'golf' ? ' (valfrjálst)' : ''}</label>
-        <input id="dur" data-field="dur" inputmode="decimal" placeholder="${draft.type === 'golf' && draft.sub === 'h18' ? '4:10:00' : '60'}" value="${esc(draft.durRaw ?? '')}"><div class="tiny">mínútur, eða klst:mín:sek</div></div>`) : ''}
+        <input id="dur" data-field="dur" ${kpf('dur', 'f-dur')} placeholder="${draft.type === 'golf' && draft.sub === 'h18' ? '4:10:00' : '60'}" value="${esc(draft.durRaw ?? '')}"><div class="tiny">mínútur, eða klst:mín:sek</div></div>`) : ''}
     ${small.length ? `<div class="fgrid">${small.join('')}</div>` : ''}
     ${has('grade') ? txtF('grade', 'Erfiðasta leið', 't.d. 6a eða V4') : ''}
     ${has('result') ? txtF('result', 'Úrslit (valfrjálst)', 't.d. 6–4, 6–3 eða 3–2 sigur') : ''}
     ${has('intensity') ? `<div class="ff"><span class="flabel">Álag</span><div class="opts" style="padding:0">${Object.entries(INTENSITY).map(([k, l]) => `<button class="chip" data-act="setint" data-v="${k}" aria-pressed="${draft.intensity === k}">${l}</button>`).join('')}</div></div>` : ''}
     ${draft.type === 'run' ? `<div class="glass" style="margin-top:10px;padding:14px 0 0">
       <div class="srow" style="padding-top:0;min-height:0"><label for="hr"><b>Meðalpúls</b><div class="tiny">Valfrjálst, t.d. af úrinu</div></label>
-        <input class="in" id="hr" data-field="hr" inputmode="numeric" placeholder="slög/mín" value="${esc(draft.hrRaw ?? '')}" style="max-width:130px;text-align:center"></div>
+        <input class="in" id="hr" data-field="hr" ${kpf('int', 'f-hr', 3)} placeholder="slög/mín" value="${esc(draft.hrRaw ?? '')}" style="max-width:130px;text-align:center"></div>
       <div class="slabel" style="padding-top:6px">Álag</div><div class="opts" id="effchips" role="group" aria-label="Álag"></div></div>` : ''}
     </div><div class="lside">
     ${spaEditor()}
@@ -1205,14 +1205,14 @@ function spaEditor(){
     ${st ? `<ul class="sparows stretchrow"><li>
       <span class="spn"><i style="background:${STRETCH_C}"></i>Teygjur</span>
       <button class="mv" data-act="stretchstep" data-d="-1" aria-label="Styttri teygjur">−</button>
-      <span class="unitwrap"><input class="in" data-field="stretchRaw" inputmode="decimal" value="${esc(draft.stretchRaw || '')}" placeholder="–" aria-label="Tími í teygjum, má sleppa"><span class="unit">mín</span></span>
+      <span class="unitwrap"><input class="in" data-field="stretchRaw" ${kpf('dur', 'f-stretch')} value="${esc(draft.stretchRaw || '')}" placeholder="–" aria-label="Tími í teygjum, má sleppa"><span class="unit">mín</span></span>
       <button class="mv" data-act="stretchstep" data-d="1" aria-label="Lengri teygjur">+</button>
       <button class="xbtn" data-act="stretchoff" aria-label="Fjarlægja teygjur">${ICON.x}</button></li></ul>
       <div class="tiny sthint">${CHECK} Telst með í hve oft þú teygir eftir æfingar. Tíminn má vera tómur.</div>` : ''}
     ${list.length ? `<ul class="sparows">${list.map((x, i) => `<li>
       <span class="spn"><i style="background:${SPA[x.kind].color}"></i>${SPA[x.kind].name}</span>
       <button class="mv" data-act="spastep" data-i="${i}" data-d="-1" aria-label="Mínútu styttra">−</button>
-      <span class="unitwrap"><input class="in" data-spa="${i}" inputmode="decimal" value="${esc(x.raw)}" aria-label="Tími í ${SPA[x.kind].name}"><span class="unit">mín</span></span>
+      <span class="unitwrap"><input class="in" data-spa="${i}" ${kpf('dur', `spa-${i}`)} value="${esc(x.raw)}" aria-label="Tími í ${SPA[x.kind].name}"><span class="unit">mín</span></span>
       <button class="mv" data-act="spastep" data-i="${i}" data-d="1" aria-label="Mínútu lengra">+</button>
       <button class="xbtn" data-act="sparm" data-i="${i}" aria-label="Fjarlægja">${ICON.x}</button></li>`).join('')}</ul>
       <div class="tiny" id="spatotal" style="padding:0 16px 14px">${spaTotalText()}</div>` : ''}
@@ -1248,11 +1248,11 @@ function cardioEditor(when){
     <ul class="sparows">${rows.map(({ x, i }) => { const M = MACHINES[x.machine] || MACHINES.other; return `<li>
       <span class="spn"><i style="background:${M.color}"></i>${M.name}</span>
       <button class="mv" data-act="cdstep" data-i="${i}" data-d="-1" aria-label="Mínútu styttra">−</button>
-      <span class="unitwrap"><input class="in" data-cd="${i}" inputmode="decimal" value="${esc(x.raw)}" aria-label="Mínútur"><span class="unit">mín</span></span>
+      <span class="unitwrap"><input class="in" data-cd="${i}" ${kpf('dur', `cd-${i}-t`)} value="${esc(x.raw)}" aria-label="Mínútur"><span class="unit">mín</span></span>
       <button class="mv" data-act="cdstep" data-i="${i}" data-d="1" aria-label="Mínútu lengra">+</button>
       <button class="xbtn" data-act="cdrm" data-i="${i}" aria-label="Fjarlægja">${ICON.x}</button>
-      <div class="cdx">${M.unit ? `<span class="unitwrap"><input class="in" data-cdd="${i}" data-kp="${M.unit === 'm' ? 'm' : 'km'}" data-kpid="cd-${i}-d" inputmode="${kpIm('decimal')}" autocomplete="off" placeholder="Vegalengd" value="${esc(x.distRaw || '')}" aria-label="Vegalengd"><span class="unit">${M.unit}</span></span>` : '<span></span>'}
-        <span class="unitwrap"><input class="in" data-cdc="${i}" data-kp="kcal" data-kpid="cd-${i}-c" inputmode="${kpIm('numeric')}" autocomplete="off" placeholder="Kaloríur" value="${esc(x.kcalRaw || '')}" aria-label="Kaloríur"><span class="unit">kcal</span></span></div></li>`; }).join('')}</ul>
+      <div class="cdx">${M.unit ? `<span class="unitwrap"><input class="in" data-cdd="${i}" ${kpf(M.unit === 'm' ? 'int' : 'km', `cd-${i}-d`)} placeholder="Vegalengd" value="${esc(x.distRaw || '')}" aria-label="Vegalengd"><span class="unit">${M.unit}</span></span>` : '<span></span>'}
+        <span class="unitwrap"><input class="in" data-cdc="${i}" ${kpf('int', `cd-${i}-c`)} placeholder="Kaloríur" value="${esc(x.kcalRaw || '')}" aria-label="Kaloríur"><span class="unit">kcal</span></span></div></li>`; }).join('')}</ul>
     ${when === 'pre' ? `<div class="tiny cdlong" id="cdlong"${preCardioMin() > LONG_WARMUP ? '' : ' hidden'}>Löng upphitun. Ef þetta var sér æfing er betra að skrá hana sér, þá birtist hún sem sér æfing í vikunni.</div>` : ''}
     <div class="opts" style="padding:4px 16px 14px">${add}</div>
   </section>`;
@@ -1583,21 +1583,29 @@ function isBarbell(ex){
 }
 const barOf = ex => Number(settings.barEx[ex.exId] || settings.barKg) || 20;
 function kpExOf(inp){ return inp.dataset.cur ? curEx() : draft && (draft.exercises || [])[+inp.dataset.sei]; }
-/* Upphitun og niðurlag á þrektæki: vegalengd (km/m, með kommu) og kaloríur (heil tala) */
-function kpCardioCtx(inp){
-  const d = inp.dataset, i = +(d.cdd ?? d.cdc), x = (draft && draft.cardio || [])[i], M = x ? (MACHINES[x.machine] || MACHINES.other) : null;
-  const dist = d.cdd != null, nx = kpCardioNext(inp);
-  return { mode: d.kp, title: dist ? 'Vegalengd' : 'Kaloríur', sub: M ? M.name : '', exName: M ? M.name : '', unit: dist ? (M && M.unit) || 'km' : 'kcal',
-    inc: d.kp === 'm' ? 100 : dist ? 0.5 : 10, comma: d.kp === 'km', arrow: !!nx, done: nx ? { label: 'Næsta', aria: 'Næsti reitur' } : { label: 'Lokið', aria: 'Loka talnaborðinu' },
+/* Allir talnareitir nema þyngd og reps í lyftingum. Tegundir (data-kp):
+     kg    þyngd (með −/+ skrefum),  km | dec  tala með kommu,  int  heil tala (data-kpmax: mesti fjöldi stafa),
+     dur   tími, mín eða klst:mín:sek,  sec  tími í setti, mín:sek (báðir með „:“) */
+const KP_IM = { int: 'numeric', reps: 'numeric' };
+const kpf = (kind, id, max) => `data-kp="${kind}" data-kpid="${id}"${max ? ` data-kpmax="${max}"` : ''} inputmode="${kpIm(KP_IM[kind] || 'decimal')}" autocomplete="off"`;
+const kpPlain = d => d.cur !== 'kg' && d.cur !== 'reps' && d.sei == null;
+function kpFieldCtx(inp){
+  const d = inp.dataset, nx = kpFieldNext(inp), i = d.cd ?? d.cdd ?? d.cdc, x = i != null && draft ? (draft.cardio || [])[+i] : null;
+  const lab = inp.id ? document.querySelector(`label[for="${inp.id}"]`) : null, un = d.durp ? inp.nextElementSibling : inp.closest('.unitwrap') && inp.closest('.unitwrap').querySelector('.unit');
+  const name = inp.getAttribute('aria-label') || (lab && ((lab.querySelector('b') || lab).firstChild || lab).textContent.trim()) || '', kg = d.kp === 'kg';
+  return { mode: d.kp, title: name, sub: x ? (MACHINES[x.machine] || MACHINES.other).name : '', exName: name, unit: un ? un.textContent : '',
+    steps: kg, inc: kg ? kgIncOf(num(inp.value) || 0) : 1, comma: kg, sep: d.kp === 'dur' || d.kp === 'sec' ? ':' : d.kp === 'int' ? '' : ',',
+    arrow: !!nx, done: nx ? { label: 'Næsta', aria: 'Næsti reitur' } : { label: 'Lokið', aria: 'Loka talnaborðinu' },
     same: '', last: '', bar: null, plates: settings.plates, kgInput: null, kgVal: '', pair: null, persistent: false };
 }
-function kpCardioNext(inp){
-  const d = inp.dataset;
-  if (d.cdd != null) return view.querySelector(`input[data-cdc="${d.cdd}"]`);
-  return view.querySelector(`input[data-cdd="${+d.cdc + 1}"]`) || view.querySelector(`input[data-cdc="${+d.cdc + 1}"]`);
+/* Næsti talnareitur í sama spjaldi, dálki eða glugga */
+function kpFieldNext(inp){
+  const box = n => n.closest('.spaed, .lmain, .lside, #sheet, .sitem'), b = box(inp); if (!b) return null;
+  const list = [...b.querySelectorAll('input[data-kp]')].filter(x => box(x) === b && !x.closest('details:not([open])'));
+  return list[list.indexOf(inp) + 1] || null;
 }
 function kpCtx(inp){
-  if (inp.dataset.cdd != null || inp.dataset.cdc != null) return kpCardioCtx(inp);
+  if (kpPlain(inp.dataset)) return kpFieldCtx(inp);
   const d = inp.dataset, mode = d.kp, ex = kpExOf(inp);
   const kgInput = d.cur ? view.querySelector('input[data-cur="kg"]') : view.querySelector(`input[data-sei="${d.sei}"][data-ssi="${d.ssi}"][data-sk="kg"]`);
   let sub = '', same = '', last = '', done = { label: 'Næsta', aria: 'Næsti reitur' };
@@ -1612,9 +1620,9 @@ function kpCtx(inp){
 }
 function kpAct(name, inp, arg){
   const d = inp.dataset;
-  if (d.cdd != null || d.cdc != null){
-    if (name === 'step'){ const c = kpCardioCtx(inp), nv = snapStep(num(inp.value) || 0, c.inc, arg); inp.value = nv ? (d.kp === 'km' ? fmtIn(nv) : String(nv)) : ''; inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
-    if (name === 'next') return kpCardioNext(inp) || 'close';
+  if (kpPlain(d)){
+    if (name === 'step'){ const v = num(inp.value) || 0, nv = snapStep(v, kgIncOf(v), arg); inp.value = nv ? fmtIn(nv) : ''; inp.dispatchEvent(new Event('input', { bubbles: true })); return; }
+    if (name === 'next') return kpFieldNext(inp) || 'close';
     return;
   }
   if (name === 'step'){
@@ -2168,7 +2176,7 @@ function openNewChallenge(){
   openSheet('Ný áskorun', `
     <label class="f" for="chT">Heiti</label><input class="in" id="chT" placeholder="t.d. Desemberkílómetrar">
     <label class="f" for="chM">Mælt í</label><select class="in" id="chM">${Object.entries(METRICS).map(([k, m]) => `<option value="${k}">${m.name}</option>`).join('')}</select>
-    <label class="f" for="chG">Markmið (valfrjálst)</label><input class="in" id="chG" inputmode="decimal" placeholder="t.d. 100">
+    <label class="f" for="chG">Markmið (valfrjálst)</label><input class="in" id="chG" ${kpf('dec', 'chG')} placeholder="t.d. 100">
     <div class="grid2"><div><label class="f" for="chS">Frá</label><input class="in" type="date" id="chS" value="${today()}"></div>
       <div><label class="f" for="chE">Til</label><input class="in" type="date" id="chE" value="${ymd(addDays(new Date(), 30))}"></div></div>
     <div class="f">Hverjir taka þátt?</div>
@@ -2261,9 +2269,9 @@ const maxHrOf = () => settings.maxHr || (about && ageOf(about.birthDate) ? Math.
 const LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 const privacyNote = () => `<div class="privacy">${LOCK}<span>Aðeins þú sérð þetta. Hvorki maki né vinir hafa aðgang.</span></div>`;
 
-function numField(id, label, unit, value, hint){
+function numField(id, label, unit, value, hint, kind = 'dec'){
   return `<div class="ff"><label for="${id}">${label}${hint ? `<span class="tiny"> ${hint}</span>` : ''}</label>
-    <div class="unitwrap"><input class="in" id="${id}" inputmode="decimal" autocomplete="off" value="${value == null ? '' : esc(fmtIn(value))}"><span class="unit">${unit}</span></div></div>`;
+    <div class="unitwrap"><input class="in" id="${id}" ${kpf(kind, id)} value="${value == null ? '' : esc(fmtIn(value))}"><span class="unit">${unit}</span></div></div>`;
 }
 function aboutFields(a, withFirst){
   a = a || {};
@@ -2701,19 +2709,19 @@ function openGoalForm(){
     const unit = g.metric === 'sessions' ? (g.activity === 'all' ? 'æfingar' : 'skipti') : g.metric === 'minutes' ? 'mínútur' : distUnit(g.activity);
     body = `<div class="ff"><span class="flabel">Hvað?</span><div class="opts" style="padding:0">${Object.entries(actsList(g.activity)).map(([k, l]) => chip('activity', k, l)).join('')}</div></div>
       <div class="ff"><span class="flabel">Mælt í</span><div class="opts" style="padding:0">${chip('metric', 'sessions', 'Fjölda skipta')}${actHasDist(g.activity) ? chip('metric', 'distance', 'Vegalengd') : ''}${chip('metric', 'minutes', 'Mínútum')}</div></div>
-      ${numField('gf_target', g.type === 'weekly' ? 'Markmið á viku' : 'Markmið alls', unit, g.target)}
+      ${numField('gf_target', g.type === 'weekly' ? 'Markmið á viku' : 'Markmið alls', unit, g.target, '', /^(æfingar|skipti|mínútur)$/.test(unit) ? 'int' : 'dec')}
       ${g.type === 'total' ? `<div class="fgrid"><div class="ff"><label for="gf_start">Frá</label><input class="in" type="date" id="gf_start" value="${esc(g.start)}"></div>
         <div class="ff"><label for="gf_end">Til</label><input class="in" type="date" id="gf_end" value="${esc(g.end)}"></div></div>` : ''}`;
   } else if (g.type === 'strength'){
     const recent = [...new Set(mySessions(me.uid).filter(s => s.type === 'lift').flatMap(s => (s.exercises || []).map(e => e.exId)))];
     const opts = [...recent.map(id => allEx().find(e => e.id === id)).filter(Boolean), ...allEx().filter(e => !recent.includes(e.id))];
     body = `<div class="ff"><label for="gf_ex">Æfing</label><select class="in" id="gf_ex">${opts.map(e => `<option value="${esc(e.id)}" ${e.id === g.exId ? 'selected' : ''}>${esc(e.name)}</option>`).join('')}</select></div>
-      <div class="fgrid">${numField('gf_kg', 'Þyngd', 'kg', g.kg)}${numField('gf_reps', 'Endurtekningar', 'reps', g.reps || 1)}</div>
+      <div class="fgrid">${numField('gf_kg', 'Þyngd', 'kg', g.kg, '', 'kg')}${numField('gf_reps', 'Endurtekningar', 'reps', g.reps || 1, '', 'int')}</div>
       <div class="ff"><label for="gf_deadline">Lokadagur (valfrjálst)</label><input class="in" type="date" id="gf_deadline" value="${esc(g.deadline || '')}"></div>`;
   } else if (g.type === 'runtime'){
     body = `<div class="ff"><span class="flabel">Vegalengd</span><div class="opts" style="padding:0">${[[5, '5 km'], [10, '10 km'], [21.1, 'Hálfmaraþon'], [42.2, 'Maraþon']].map(([v, l]) => chip('distance', v, l)).join('')}</div></div>
       <div class="fgrid">${numField('gf_dist', 'Eða önnur vegalengd', 'km', g.distance)}
-        <div class="ff"><label for="gf_time">Á tíma undir</label><div class="unitwrap"><input class="in" id="gf_time" inputmode="decimal" placeholder="50:00" value="${g.timeMin ? fmtDur(g.timeMin) : ''}"><span class="unit">mm:ss</span></div></div></div>
+        <div class="ff"><label for="gf_time">Á tíma undir</label><div class="unitwrap"><input class="in" id="gf_time" ${kpf('dur', 'gf_time')} placeholder="50:00" value="${g.timeMin ? fmtDur(g.timeMin) : ''}"><span class="unit">mm:ss</span></div></div></div>
       <div class="ff"><label for="gf_deadline">Lokadagur (valfrjálst)</label><input class="in" type="date" id="gf_deadline" value="${esc(g.deadline || '')}"></div>`;
   }
   openSheet(T.name, `${body}
@@ -3101,7 +3109,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.14.4';
+const APP_VERSION = '3.14.5';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3224,10 +3232,10 @@ function wodEditor(){
   const prev = d.wod ? wodPrev({ ...d, wodFormat: fmt }) : [];
   const best = prev.length ? prev.reduce((m, x) => wodScore(x) > wodScore(m) ? x : m) : null;
   let res = '';
-  if (fmt === 'fortime') res = `<div class="ff"><label for="cf_resTime">Tími</label><div class="unitwrap"><input class="in" id="cf_resTime" data-field="resTime" inputmode="decimal" placeholder="t.d. 4:32" value="${esc(d.resTime ?? '')}"><span class="unit">mm:ss</span></div></div>`;
+  if (fmt === 'fortime') res = `<div class="ff"><label for="cf_resTime">Tími</label><div class="unitwrap"><input class="in" id="cf_resTime" data-field="resTime" ${kpf('dur', 'f-resTime')} placeholder="t.d. 4:32" value="${esc(d.resTime ?? '')}"><span class="unit">mm:ss</span></div></div>`;
   else if (fmt === 'amrap') res = `<div class="fgrid">
-      <div class="ff"><label for="cf_resRounds">Umferðir</label><div class="unitwrap"><input class="in" id="cf_resRounds" data-field="resRounds" inputmode="numeric" placeholder="t.d. 18" value="${esc(d.resRounds ?? '')}"><span class="unit">umf.</span></div></div>
-      <div class="ff"><label for="cf_resReps">Aukareps</label><div class="unitwrap"><input class="in" id="cf_resReps" data-field="resReps" inputmode="numeric" placeholder="t.d. 7" value="${esc(d.resReps ?? '')}"><span class="unit">reps</span></div></div></div>`;
+      <div class="ff"><label for="cf_resRounds">Umferðir</label><div class="unitwrap"><input class="in" id="cf_resRounds" data-field="resRounds" ${kpf('int', 'f-resRounds')} placeholder="t.d. 18" value="${esc(d.resRounds ?? '')}"><span class="unit">umf.</span></div></div>
+      <div class="ff"><label for="cf_resReps">Aukareps</label><div class="unitwrap"><input class="in" id="cf_resReps" data-field="resReps" ${kpf('int', 'f-resReps')} placeholder="t.d. 7" value="${esc(d.resReps ?? '')}"><span class="unit">reps</span></div></div></div>`;
   else res = `<div class="ff"><label for="cf_resScore">Árangur</label><input class="in" id="cf_resScore" data-field="resScore" placeholder="${fmt === 'emom' ? 't.d. 120 reps eða kláraði öll' : fmt === 'tabata' ? 't.d. 95 (lægsta umferð × 8)' : 't.d. 245 reps'}" value="${esc(d.resScore ?? '')}"></div>`;
   return `<section class="glass wodbox">
     <div class="wodh"><b>WOD</b><span class="tiny">Æfing dagsins</span></div>
@@ -3309,9 +3317,9 @@ function openPbEntry(key, custom){
   pbPick = def;
   const best = pbBest(pbHistory(draft.profileId, def.key, draft.id)), cur = (draft.prs || []).find(p => p.key === def.key);
   const inp = def.kind === 'rounds'
-    ? `<div class="fgrid"><div class="ff"><label for="pbr">Umferðir</label><input class="in big" id="pbr" inputmode="numeric" value="${cur ? cur.rounds : ''}"></div>
-       <div class="ff"><label for="pbx">Aukareps</label><input class="in big" id="pbx" inputmode="numeric" value="${cur && cur.reps ? cur.reps : ''}"></div></div>`
-    : `<div class="ff"><label for="pbv">${PB_KIND[def.kind]}</label><div class="unitwrap"><input class="in big" id="pbv" inputmode="decimal" placeholder="${def.kind === 'time' ? 't.d. 4:32' : def.kind === 'kg' ? 't.d. 70' : 't.d. 25'}" value="${cur ? (def.kind === 'time' ? fmtDur(cur.value) : fmtIn(cur.value)) : ''}">
+    ? `<div class="fgrid"><div class="ff"><label for="pbr">Umferðir</label><input class="in big" id="pbr" ${kpf('int', 'pbr')} value="${cur ? cur.rounds : ''}"></div>
+       <div class="ff"><label for="pbx">Aukareps</label><input class="in big" id="pbx" ${kpf('int', 'pbx')} value="${cur && cur.reps ? cur.reps : ''}"></div></div>`
+    : `<div class="ff"><label for="pbv">${PB_KIND[def.kind]}</label><div class="unitwrap"><input class="in big" id="pbv" ${kpf(def.kind === 'time' ? 'dur' : def.kind === 'kg' ? 'kg' : 'int', 'pbv')} placeholder="${def.kind === 'time' ? 't.d. 4:32' : def.kind === 'kg' ? 't.d. 70' : 't.d. 25'}" value="${cur ? (def.kind === 'time' ? fmtDur(cur.value) : fmtIn(cur.value)) : ''}">
        <span class="unit">${def.kind === 'kg' ? 'kg' : def.kind === 'time' ? 'mm:ss' : 'reps'}</span></div></div>`;
   openSheet(def.name, `<div class="pbhead">🏆</div>${inp}
     <p class="tiny" style="margin:8px 2px 0">${best ? `Fyrra besta: <b>${esc(pbText(best))}</b>, ${fmtDate(best.date)}` : 'Fyrsta skráða PB í þessu.'}</p>
@@ -4270,8 +4278,12 @@ document.addEventListener('keydown', e => {
 $('#sheetClose').onclick = closeSheet; $('#sheetBg').onclick = closeSheet;
 /* Lyklaborð símans leggst yfir síðuna án þess að minnka hana (iPhone og Android). --kb er hæðin sem það hylur og --vvh það sem sést,
    svo opinn gluggi situr ofan á lyklaborðinu en ekki á bak við það (sjá html.kbd í index.html) */
+let kpCover = 0;   /* talnaborð appsins í opnum glugga gerir það sama */
 function measureKb(){
-  const v = window.visualViewport, h = document.documentElement; if (!v) return;
+  const v = window.visualViewport, h = document.documentElement;
+  if (kpCover){ const free = window.innerHeight - kpCover; h.classList.add('kbd'); h.classList.toggle('kbdlow', free < 380);
+    h.style.setProperty('--kb', `${kpCover}px`); h.style.setProperty('--vvh', `${free}px`); h.style.setProperty('--vvt', '0px'); return; }
+  if (!v){ h.classList.remove('kbd', 'kbdlow'); return; }
   const kb = v.scale > 1.05 ? 0 : Math.round(window.innerHeight - v.height - v.offsetTop), on = v.scale <= 1.05 && window.innerHeight - v.height > 120, was = h.classList.contains('kbd');
   h.classList.toggle('kbd', on); h.classList.toggle('kbdlow', on && v.height < 380);
   if (!on) return;
@@ -4394,7 +4406,7 @@ function settingItem(it){
   if (it.type === 'toggle') return `<label class="srow"><span>${it.label}${hint}</span>
     <input type="checkbox" class="switch" data-settoggle="${it.key}" data-on="${it.on}" data-off="${it.off}" ${settings[it.key] === it.on ? 'checked' : ''}></label>`;
   if (it.type === 'number') return `<div class="srow"><label for="set_${it.key}" style="flex:1"><b style="font-weight:600">${it.label}</b>${hint}</label>
-    <input class="in" id="set_${it.key}" data-setnum="${it.key}" inputmode="numeric" placeholder="${it.placeholder || ''}" value="${settings[it.key] ?? ''}" style="max-width:120px;text-align:center"></div>`;
+    <input class="in" id="set_${it.key}" data-setnum="${it.key}" ${kpf('int', `set-${it.key}`)} placeholder="${it.placeholder || ''}" value="${settings[it.key] ?? ''}" style="max-width:120px;text-align:center"></div>`;
   if (it.type === 'sportpal'){
     const opts = [['classic', 'Klassískt', 'Rólegir, skýrir litir'], ['hraun', 'Hraun og ís', 'Íslensk náttúra: hraun, jökull, mosi og hverir'], ['orka', 'Orka', 'Sterkir og líflegir litir'], ['nordurljos', 'Norðurljós', 'Grænt, blágrænt, fjólublátt og bleikt'],
       ['solarlag', 'Sólarlag', 'Hlýir litir: rauðir, appelsínugulir og bleikir'], ['jokull', 'Jökull', 'Mildir og hógværir litir']];
@@ -5196,8 +5208,8 @@ function openNews(){
 
 kp = createKeypad({
   selector: 'input[data-kp]', wideQuery: '(min-width: 700px)',
-  enabled: () => gate === 'app' && settings.keypad !== 'off',
-  ctx: kpCtx, act: kpAct, rest: kpRest
+  enabled: () => (gate === 'app' || gate === 'about') && settings.keypad !== 'off',
+  ctx: kpCtx, act: kpAct, rest: kpRest, cover: px => { kpCover = px; measureKb(); }
 });
 
 /* ---------- Ræsing ---------- */
