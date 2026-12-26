@@ -184,7 +184,7 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 .rackf span{color:var(--stone);font-size:15px}
 .rackf li{border-top:1px solid var(--mist);padding-top:14px}
 @media (max-width:900px){ #hjol{padding-top:72px} .rackf{grid-template-columns:1fr 1fr} }
-@media (max-width:640px){ .rack{padding-top:44px;margin:0 -12px} .rack .whg{height:226px;margin-top:16px} .rack .whn,.rack .whd,.rack .whd i span{height:76px;line-height:76px} .rack .whn{font-size:76px} .rack .whdial{height:132px} .rack .whpm{bottom:12px} .rack .dn{left:14px} .rack .up{right:14px} .gears{display:grid;grid-template-columns:1fr 1fr;width:100%} .rackf{grid-template-columns:1fr} }
+@media (max-width:640px){ .rack{padding-top:44px;margin:0 -12px} .rack .whg{height:226px;margin-top:16px} .rack .whn,.rack .whd,.rack .whd i span{height:76px;line-height:76px} .rack .whn{font-size:76px} .rack .whdial{height:132px} .rack .whpm{bottom:12px} .rack .dn{left:14px} .rack .up{right:14px} .gears{display:grid;grid-template-columns:1fr 1fr;width:100%} .gears button{padding:0 8px} .gears button:last-child:nth-child(odd){grid-column:1/-1} .rackf{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ .rack .whd i,.gears button,.rack .whpm{transition:none} }
 
 /* Staðreyndir */
@@ -386,7 +386,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   </div>
 </div>
 <div class="wrap"><div class="facts rise">
-  <div><b>Um 200</b><span>æfingar í safninu</span></div>
+  <div><b>Yfir 130</b><span>æfingar í safninu</span></div>
   <div><b>17</b><span>íþróttir</span></div>
   <div><b>128</b><span>sundlaugar</span></div>
   <div><b>100%</b><span>á íslensku</span></div>
@@ -401,7 +401,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
       <span class="eyebrow"><i></i>Nýtt í útgáfu 3.15</span>
       <h2>Snúðu hjólinu og hladdu stöngina.</h2>
       <p class="lead">Þú velur þyngdina með fingrinum og plöturnar renna á stöngina. Um leið sérðu hvað á að fara á hvora hlið. Prófaðu það hér.</p>
-      <div class="gears" role="group" aria-label="Búnaður"><button type="button" aria-pressed="true">Stöng</button><button type="button" aria-pressed="false">Handlóð</button><button type="button" aria-pressed="false">Tæki með pinna</button><button type="button" aria-pressed="false">Plötutæki</button></div>
+      <div class="gears" role="group" aria-label="Búnaður"><button type="button" aria-pressed="true">Stöng</button><button type="button" aria-pressed="false">Handlóð</button><button type="button" aria-pressed="false">Tæki með pinna</button><button type="button" aria-pressed="false">Plötutæki</button><button type="button" aria-pressed="false">Ketilbjalla</button></div>
     </div>
     <div class="whl" id="rack">
       <canvas class="whg" aria-hidden="true"></canvas>
@@ -412,7 +412,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     </div>
   </div>
   <ul class="rackf rise">
-    <li><b>Upp í 400 kg</b><span>Hjólið nær 400 kg á stöng og plötutækjum, 150 kg á tækjum með pinna og 80 kg á handlóðum.</span></li>
+    <li><b>Upp í 400 kg</b><span>Hjólið nær 400 kg á stöng og plötutækjum, 150 kg á tækjum með pinna, 80 kg á handlóðum og 48 kg á ketilbjöllum.</span></li>
     <li><b>Plöturnar í þinni rækt</b><span>Þú velur hvaða plötur eru til og appið raðar aðeins þeim á stöngina.</span></li>
     <li><b>Metið sést á hjólinu</b><span>Guli punkturinn er þyngsta settið þitt. Hinn er þyngdin sem þú tókst síðast.</span></li>
     <li><b>Þú mátt líka slá töluna inn</b><span>Ýttu á hana og talnaborðið opnast. Svo er hægt að slökkva alveg á hjólinu.</span></li>
@@ -501,7 +501,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 
   <div class="lib">
     <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#421D24" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
-      <h3>Leitaðu á íslensku eða ensku</h3><p>„Lat pulldown“ finnur niðurtog og „RDL“ finnur rúmenska réttstöðu. Um 200 æfingar, raðaðar eftir vöðvahópum.</p>
+      <h3>Leitaðu á íslensku eða ensku</h3><p>„Lat pulldown“ finnur niðurtog og „RDL“ finnur rúmenska réttstöðu. Yfir 130 æfingar, raðaðar eftir vöðvahópum, og ketilbjöllur í sérflokki.</p>
       <div class="chips"><span>Bekkpressa</span><span>Niðurtog</span><span>Hip thrust</span><span>Fótapressa</span></div></div>
     <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#421D24" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
       <h3>Tækin í þinni rækt</h3><p>Vélar frá Technogym og fleirum eru í safninu og þú getur bætt við þínum eigin. Appið giskar sjálft á hvort þær eru í tíma eða með eigin þyngd.</p></div>
@@ -693,7 +693,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
       tour = wheelTour(n, { platesFor, el: document.querySelector('.rack'), dark: () => true, font: 'Inter,system-ui,sans-serif', again: 9000, scene(i, kg){
         chips.forEach((c, k) => c.setAttribute('aria-pressed', k === i));
         const rest = Math.round(kg % 5 * 100) / 100, p = i === 0 || i === 3 ? platesFor(kg, i ? 0 : 20, all).per : null;
-        per.innerHTML = i === 1 || !kg ? '' : i === 2 ? `Pinninn í <b>${num(kg - rest)} kg</b>${rest ? ` og aukalóð <b>${num(rest)} kg</b>` : ''}` : p ? p.length ? `Á hvora hlið: <b>${plateText(p)}</b>` : '<b>Aðeins stöngin</b>' : '';
+        per.innerHTML = i === 1 || i === 4 || !kg ? '' : i === 2 ? `Pinninn í <b>${num(kg - rest)} kg</b>${rest ? ` og aukalóð <b>${num(rest)} kg</b>` : ''}` : p ? p.length ? `Á hvora hlið: <b>${plateText(p)}</b>` : '<b>Aðeins stöngin</b>' : '';
       } });
       chips.forEach((c, i) => c.addEventListener('click', () => tour.play(i)));
       tour.play(0); if (!seen) tour.pause();

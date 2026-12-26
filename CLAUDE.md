@@ -45,7 +45,13 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.15.1, CACHE v83)
+## Staða (útgáfa 3.16, CACHE v84)
+3.16: ketilbjöllur. Nýr flokkur í `LIB` („Ketilbjöllur“, 25 æfingar; „Ketilbjöllusveifla“ fluttist úr „Alhliða“ með sama auðkenni) með `EXMETA` (`eq: 'kb'`).
+- Búnaður `kb1` og `kb2` (bjalla í hvorri hendi, `KB2` í ui.js; þyngdin er á hvorri bjöllu eins og með handlóð). `drawKb` í wheel.js: keppnislitir (`KBC`), þyngdir á milli
+  fá lit þeirrar léttari og dökkan hring. Bjallan vaggar þegar þyngd breytist (`tilt`) og sveiflast þegar sett er skráð (`swing`).
+- Þyngdir í `KB_LIST` (coach.js): 2 kg á milli upp í 32, svo 4 kg upp í 48. `kgStepOf`/`kpInc` fara á næstu bjöllu óháð skrefinu í Stillingum; æfingaplan og drop líka.
+- „Veldu æfingu“ er með flýtihnappa á flokkana (`.exjump`). `NEWS` er enn '3.15' (enginn nýr kynningargluggi). Bóndaganga er ekki með: vantar skráningu á þyngd og vegalengd/tíma saman.
+- Heimasíðan sagði „Um 200 æfingar“ en þær voru 110; nú 134 („Yfir 130“). Próf: dev/test-kettlebell.mjs.
 3.15.1: `platesFor` velur 20 kg plötur fram yfir 15 kg þegar fjöldi platna er sá sami (80 kg á plötutæki = 2 × 20 á hlið, ósk Arons). Tækið sjálft telst 0 kg.
 3.15: þyngdarhjól við skráningu lyftinga, uppsetning nýrra notenda og „Hreint“ sem sjálfgefið þema.
 - `createWheel` (wheel.js) teiknar búnaðinn á `.whg` og hjólið á `.whdial`. ui.js á HTML-ið og textana (`whHtml`, `whCfg`, `whText`, `whMount` í lok `render()`)

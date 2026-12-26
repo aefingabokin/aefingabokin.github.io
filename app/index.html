@@ -1480,6 +1480,12 @@ button, a, summary, label, input, select, textarea{-webkit-tap-highlight-color:t
 .sheet.find #sheetBody > .in{flex:none}
 .flist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:6px -6px 0;padding:0 6px 24px}
 .flist .cdfirst{margin-top:8px}
+/* Flýtihnappar á flokka í „Veldu æfingu“ (3.16) */
+.exjump{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;flex:none;margin:10px -20px 0;padding:2px 20px;position:relative}
+.exjump::-webkit-scrollbar{display:none}
+.exjump[hidden],.kbdlow .exjump{display:none}
+.exjump button{flex:none;height:40px;padding:0 15px;border:0;border-radius:20px;background:var(--field);color:var(--ink);font:inherit;font-size:14.5px;font-weight:600;transition:background-color .2s,color .2s}
+.exjump button[aria-current="true"]{background:var(--solid);color:var(--solid-ink)}
 .flist [hidden]{display:none}
 /* Lyklaborð símans opið (html.kbd, --kb og --vvh frá measureKb): glugginn situr ofan á því */
 .kbd .sheet{bottom:var(--kb);max-height:calc(var(--vvh) - 12px - env(safe-area-inset-top,0px));padding-bottom:0}

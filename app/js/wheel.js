@@ -4,6 +4,7 @@
      bar    stöng, plöturnar renna inn á hana í litakóða platnanna
      db     handlóð sem stækka með þyngdinni
      stack  tæki með pinna í lóðastafla
+     kb     ketilbjalla (sides: 1) eða tvær (sides: 2), í keppnislitum, stækkar með þyngdinni
      plate  tæki sem plötum er hlaðið á, báðum megin (sides: 2) eða á einn stað (sides: 1)
 
    ui.js á tölurnar og textana: það býr til HTML-ið, kallar á set() eftir hverja teikningu og fær valið gildi í o.pick().
@@ -77,7 +78,7 @@ export function createWheel(o){
   const sp = x => ({ x, t: x, v: 0 });
   const spring = (s, k, c, dt) => { s.v += (-(s.x - s.t) * k - s.v * c) * dt; s.x += s.v * dt; };
   let C = null, root = null, el = {}, W = 380;
-  let clip = sp(500), clipAt = 500, clipOn = false, sparks = [], bounce = sp(0), disks = [], droop = sp(0), db = sp(0), pin = sp(1), lift = sp(0), glow = sp(0);
+  let clip = sp(500), clipAt = 500, clipOn = false, sparks = [], bounce = sp(0), disks = [], droop = sp(0), db = sp(0), pin = sp(1), lift = sp(0), glow = sp(0), tilt = sp(0), tint = null, swing = 0;
   let mode = 'kg', pos = 0, vel = 0, to = null, mine = false, drag = false, glide = null, busy = false, t0 = 0, typedT = 0, sizer = null;
   const pull = () => C && C.sides === 1 ? 1 : 2;
 
@@ -103,11 +104,12 @@ export function createWheel(o){
     if (C.gear === 'bar' || C.gear === 'plate') load(kg);
     if (C.gear === 'db') db.t = Math.min(1.15, kg / 80);
     if (C.gear === 'stack'){ const n = Math.floor(kg / C.unit + 1e-9); if (n !== pin.t && lift.t) lift.v -= 5; pin.t = n; lift.t = kg > 0 ? 1 : 0; }
+    if (C.gear === 'kb'){ const t = Math.min(1.1, kg / 48); if (Math.abs(t - db.t) > 1e-6 && !still()) tilt.v = Math.max(-1.7, Math.min(1.7, tilt.v + (t > db.t ? 1 : -1) * .75)); db.t = t; }
     const rec = C.kg.best > 0 && kg > C.kg.best && C.record ? 1 : 0; if (rec && !glow.t && mine) burst(); glow.t = rec;
     if (still()) rest();
   }
   /* Allt á sinn stað án hreyfingar */
-  function rest(){ clip.t = clipAt; clipOn = true; disks = disks.filter(d => !d.out); disks.forEach(d => { d.x = d.t; d.z = d.zt; d.v = 0; d.fresh = false; }); for (const s of [bounce, droop, db, pin, lift, glow, clip]){ s.x = s.t; s.v = 0; } }
+  function rest(){ clip.t = clipAt; clipOn = true; disks = disks.filter(d => !d.out); disks.forEach(d => { d.x = d.t; d.z = d.zt; d.v = 0; d.fresh = false; }); for (const s of [bounce, droop, db, pin, lift, glow, clip, tilt]){ s.x = s.t; s.v = 0; } tint = null; swing = 0; }
 
   /* ---------- Teikningar ---------- */
   function drawBar(g, w){
@@ -183,7 +185,44 @@ export function createWheel(o){
     else { pad(g, bx - 21, h * .2, 42, h * .5, 12); pad(g, bx - 27, h * .72, 54, 20, 9); }
     drawSparks(g);
   }
-  const DRAW = { bar: drawBar, db: drawDb, stack: drawStack, plate: drawPlate };
+  /* Ketilbjöllur í keppnislitum (4 kg á milli). Þyngdirnar þar á milli hafa lit þeirrar léttari og dökkan hring. */
+  const KBC = [[74, 83, 96], [22, 160, 160], [224, 70, 143], [36, 80, 221], [240, 198, 43], [124, 66, 200], [47, 154, 61], [240, 124, 30], [217, 43, 38], [124, 133, 145], [232, 236, 240], [160, 168, 180], [203, 160, 52]];
+  const kbCol = kg => !kg ? KBC[0] : kg > 50 ? [48, 54, 63] : KBC[Math.max(1, Math.floor(kg / 4 + 1e-9))];
+  const mixc = (a, b, q) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * q)).join(',')})`;
+  function kbell(g, cx, base, q, rot, up){
+    const kg = kgNow(), R = (36 + 41 * Math.sqrt(Math.max(0, db.x))) * q, c = tint || kbCol(kg), K0 = [0, 0, 0], K1 = [255, 255, 255], lum = (c[0] * .3 + c[1] * .59 + c[2] * .11) / 255, odd = kg > 0 && kg <= 50 && kg % 4 > .01;
+    const ay = base - 330, foot = R * .34;
+    shade(g, cx + Math.sin(rot.a) * -330 * .9, VH - 11, R * (1.45 - up * .012));
+    g.save(); g.translate(0, bounce.x - up);
+    if (rot.a){ g.translate(cx, ay); g.rotate(rot.a); g.translate(-cx, -ay); }
+    if (tilt.x){ const px = cx + Math.sign(tilt.x) * foot; g.translate(px, base); g.rotate(tilt.x); g.translate(-px, -base); }      /* vaggar á brúninni */
+    const cy = base - R * .94, ty = cy - R * 1.52, hw = R * .54, hb = R * .68, t = R * .26, rr = R * .34;
+    /* Handfangið: stál með mjúkum hornum */
+    const horn = () => { g.beginPath(); g.moveTo(cx - hb, cy - R * .5); g.lineTo(cx - hw - R * .06, ty + rr); g.quadraticCurveTo(cx - hw, ty, cx - hw + rr, ty); g.lineTo(cx + hw - rr, ty); g.quadraticCurveTo(cx + hw, ty, cx + hw + R * .06, ty + rr); g.lineTo(cx + hb, cy - R * .5); };
+    g.lineCap = 'butt'; g.lineJoin = 'round';
+    for (const [w, s] of [[1, '#3b424b'], [.84, '#808995'], [.56, '#b3bac4'], [.24, '#eef1f5']]){ g.save(); g.translate(-(1 - w) * t * .16, -(1 - w) * t * .2); horn(); g.lineWidth = t * w; g.strokeStyle = s; g.stroke(); g.restore(); }
+    /* Kúlan, flöt að neðan */
+    const ball = k => { const a = Math.asin(.94 / 1); g.beginPath(); g.arc(cx, cy, R * k, Math.PI - a, a); g.closePath(); };
+    ball(1); let f = g.createRadialGradient(cx - R * .38, cy - R * .46, R * .06, cx - R * .1, cy - R * .1, R * 1.22);
+    f.addColorStop(0, mixc(c, K1, .62)); f.addColorStop(.26, mixc(c, K1, .12)); f.addColorStop(.6, mixc(c, K0, .16)); f.addColorStop(1, mixc(c, K0, .7)); g.fillStyle = f; g.fill();
+    g.save(); g.clip();
+    for (const m of [-1, 1]){ const hx = cx + m * hb * .97, hy = cy - R * .7, h = g.createRadialGradient(hx, hy, t * .2, hx, hy, t * 1.15); h.addColorStop(0, 'rgba(0,0,0,.42)'); h.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = h; g.beginPath(); g.arc(hx, hy, t * 1.15, 0, 7); g.fill(); }          /* þar sem handfangið gengur inn */
+    f = g.createRadialGradient(cx - R * .3, cy - R * .34, R * 1.02, cx - R * .3, cy - R * .34, R * 1.46); f.addColorStop(0, 'rgba(255,255,255,0)'); f.addColorStop(1, 'rgba(255,255,255,.3)'); g.fillStyle = f; ball(1); g.fill();                /* endurkast frá gólfinu */
+    g.restore();
+    /* Merkið framan á */
+    g.beginPath(); g.arc(cx, cy + R * .06, R * .6, 0, 7); g.fillStyle = grad(g, 0, cy - R * .55, 0, cy + R * .66, [[0, mixc(c, K0, .3)], [1, mixc(c, K0, .06)]]); g.fill();
+    g.lineWidth = odd ? R * .085 : 1.4; g.strokeStyle = odd ? (lum < .2 ? '#e9ecf0' : '#15181d') : 'rgba(255,255,255,.4)'; g.stroke();
+    if (kg){ const s = fmt(kg); g.fillStyle = lum > .6 ? '#1f242b' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${R * (s.length > 3 ? .4 : s.length > 2 ? .5 : .62)}px ${FONT}`; g.fillText(s, cx, cy + R * .02); g.font = `800 ${R * .17}px ${FONT}`; g.globalAlpha = .85; g.fillText('KG', cx, cy + R * .43); g.globalAlpha = 1; }
+    g.save(); g.translate(cx - R * .44, cy - R * .56); g.rotate(-.7); g.scale(1, .5); f = g.createRadialGradient(0, 0, 0, 0, 0, R * .3); f.addColorStop(0, 'rgba(255,255,255,.75)'); f.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, R * .3, 0, 7); g.fill(); g.restore();
+    g.restore();
+  }
+  function drawKb(g, w){
+    const two = pull() === 2, p = swing, a = p ? .27 * Math.sin(2 * Math.PI * p) * Math.sin(Math.PI * p) : 0, up = p ? 15 * Math.sin(Math.PI * p) : 0, q = two ? .84 : 1, dx = two ? Math.min(w * .24, 86) : 0;
+    if (glow.x > .01) radial(g, w / 2, VH / 2 + 6, 205, .52, `rgba(245,190,60,${(.34 * glow.x).toFixed(3)})`);
+    for (const m of two ? [-1, 1] : [0]) kbell(g, w / 2 + m * dx, VH - 14, q, { a }, up);
+    drawSparks(g);
+  }
+  const DRAW = { kb: drawKb, bar: drawBar, db: drawDb, stack: drawStack, plate: drawPlate };
 
   /* ---------- Hjólið: brún á stórri plötu sem snýst undir fingrinum ---------- */
   const list = () => C[mode].list;
@@ -249,6 +288,12 @@ export function createWheel(o){
     /* Lásinn fer af á meðan plötum er skipt og smellur á þegar þær eru komnar */
     { const off = disks.some(d => d.fresh || d.out); clip.t = off ? W + 70 : clipAt; if (off) clipOn = false; else if (!clipOn && Math.abs(clip.x - clip.t) < 4){ clipOn = true; bounce.v += 34; } }
     for (let k = 0; k < 2; k++){ spring(bounce, 420, 17, dt / 2); spring(droop, 90, 16, dt / 2); spring(db, 230, 18, dt / 2); spring(pin, 260, 26, dt / 2); spring(lift, 200, 17, dt / 2); spring(glow, 60, 14, dt / 2); spring(clip, 210, 25, dt / 2); }
+    if (C.gear === 'kb'){
+      for (let k = 0; k < 2; k++) spring(tilt, 150, 6.5, dt / 2);
+      const T = kbCol(kgNow()); if (!tint) tint = [...T]; let far = 0; tint = tint.map((x, i) => { const d = T[i] - x; far = Math.max(far, Math.abs(d)); return x + d * Math.min(1, dt * 14); }); if (far > .6) more = true; else tint = [...T];
+      if (swing){ swing += dt / 1.25; more = true; if (swing >= 1){ swing = 0; bounce.v += 70; tilt.v += .7; } }                              /* bjallan sveiflast og lendir */
+      if (moving(tilt, .0008, .006)) more = true;
+    }
     if (sparks.length){ for (const s of sparks){ s.vy += 420 * dt; s.vx *= .985; s.x += s.vx * dt; s.y += s.vy * dt; s.l -= dt * 1.35; } sparks = sparks.filter(s => s.l > 0); more = true; }
     if (disks.some(d => moving(d, .05, .5) || Math.abs((d.zt ?? d.z) - d.z) > .002) || moving(bounce, .05, .5) || moving(clip, .05, .5) || [droop, db, pin, lift, glow].some(s => moving(s, .002, .02))) more = true;
     paint(); if (more) requestAnimationFrame(frame); else busy = false;
@@ -340,7 +385,7 @@ export function createWheel(o){
       sizer.observe(el.gear); sizer.observe(el.dial); W = el.gear.clientWidth / (el.gear.clientHeight || 1) * VH || W;
     }
     if (other) mode = 'kg';
-    if (fresh){ glide = null; disks = []; sparks = []; clip = sp(W + 70); clipOn = false; bounce = sp(0); db = sp(0); pin = sp(0); lift = sp(0); glow = sp(0); to = null; vel = 0; mine = false; pos = posOf(C[mode].v); if (!still()) pos = Math.max(0, pos - 9); }      /* hjólið snýst inn að tölunni */
+    if (fresh){ glide = null; disks = []; sparks = []; clip = sp(W + 70); clipOn = false; bounce = sp(0); db = sp(0); pin = sp(0); lift = sp(0); glow = sp(0); tilt = sp(0); tint = null; swing = 0; to = null; vel = 0; mine = false; pos = posOf(C[mode].v); if (!still()) pos = Math.max(0, pos - 9); }      /* hjólið snýst inn að tölunni */
     marks(); numbers(); setGear();
     if (run == null && !drag){ const p = posOf(C[mode].v); mine = false; if (still() || Math.abs(p - pos) < .002){ pos = p; to = null; vel = 0; } else to = p; }
     wake();
@@ -351,16 +396,16 @@ export function createWheel(o){
     clearTimeout(typedT); typedT = setTimeout(() => { if (!C) return; if (k === 'kg') setGear(); if (mode === k && !drag){ mine = false; const p = posOf(D.v); if (still()){ pos = p; to = null; } else to = p; } wake(); }, 240);
   }
   /* Sett skráð: lóðunum er lyft */
-  function bump(){ if (!C || still()) return; bounce.v = -330; disks.forEach((d, i) => { if (!d.out) d.v += 34 + i * 12; }); clip.v += 90; if (C.gear === 'stack') lift.v = 26; wake(); }
+  function bump(){ if (!C || still()) return; if (C.gear === 'kb'){ swing = .001; wake(); return; } bounce.v = -330; disks.forEach((d, i) => { if (!d.out) d.v += 34 + i * 12; }); clip.v += 90; if (C.gear === 'stack') lift.v = 26; wake(); }
   /* Lítil kyrrmynd af búnaði (valglugginn) */
   function thumb(c, cfg, plates){
-    const keep = [C, disks, bounce, droop, db, pin, lift, glow, W, clip, sparks, clipAt]; if (!col) colors();
+    const keep = [C, disks, bounce, droop, db, pin, lift, glow, W, clip, sparks, clipAt, tilt, tint, swing]; if (!col) colors();
     try {
-      C = cfg; bounce = sp(0); droop = sp(0); db = sp(.3); pin = sp(12); lift = sp(1); glow = sp(0); disks = []; sparks = []; clip = sp(999);
+      C = cfg; bounce = sp(0); droop = sp(0); db = sp(.3); pin = sp(12); lift = sp(1); glow = sp(0); disks = []; sparks = []; clip = sp(999); tilt = sp(0); tint = null; swing = 0; if (cfg.gear === 'kb') db = sp(cfg.kg.v / 48);
       const a = fit(c); if (!a) return; const [g, w, h] = a, s = h / VH; W = w / s; g.scale(s, s);
       if (plates){ let x = startX() + 13; disks = plates.map(p => { const d = { p, x, t: x, v: 0, z: 1, zt: 1 }; x += PL[p][1] + 1.5; return d; }); }
       DRAW[C.gear](g, W);
-    } finally { [C, disks, bounce, droop, db, pin, lift, glow, W, clip, sparks, clipAt] = keep; }
+    } finally { [C, disks, bounce, droop, db, pin, lift, glow, W, clip, sparks, clipAt, tilt, tint, swing] = keep; }
   }
   const themed = () => { if (!C || !root || !root.isConnected) return; colors(); wake(); };
   new MutationObserver(themed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
@@ -378,13 +423,14 @@ export function wheelTour(node, o){
     { gear: 'bar', bar: 20, max: 400, last: 80, best: 100, from: 20, seq: [80, 142.5, 97.5] },
     { gear: 'db', max: 80, last: 27.5, best: 32.5, from: 10, seq: [27.5, 40] },
     { gear: 'stack', max: 150, last: 60, best: 70, from: 20, seq: [60, 85] },
-    { gear: 'plate', max: 400, last: 120, best: 150, from: 20, seq: [120, 180] }];
+    { gear: 'plate', max: 400, last: 120, best: 150, from: 20, seq: [120, 180] },
+    { gear: 'kb', sides: 1, max: 48, last: 16, best: 20, from: 8, seq: [16, 24], list: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48] }];
   let i = 0, k = 0, t = 0, alive = true, on = false, held = false;
   const w = createWheel({ quiet: true, el: o.el, font: o.font, dark: o.dark, pick: (m, v) => { if (o.scene) o.scene(i, v); },
     plates: (kg, C) => { const r = o.platesFor(kg, C.gear === 'bar' ? 20 : 0, all); return r.state === 'ok' ? r.per : r.state === 'near' && r.lo > 20 ? o.platesFor(r.lo, C.gear === 'bar' ? 20 : 0, all).per || [] : []; } });
   const calm = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const later = (f, ms) => { clearTimeout(t); t = setTimeout(() => { if (alive && node.isConnected && on) f(); else if (!node.isConnected) stop(); }, ms); };
-  function put(kg){ const S = SC[i]; w.set(node, { key: 'syning' + i, gear: S.gear, sides: 2, bar: 20, mach: 'chest', unit: 5, rows: 30, record: true,
+  function put(kg){ const S = SC[i]; w.set(node, { key: 'syning' + i, gear: S.gear, sides: S.sides || 2, bar: 20, mach: 'chest', unit: 5, rows: 30, record: true,
     kg: { v: kg, txt: String(kg).replace('.', ','), list: S.list = S.list || list(S.bar || 0, S.max), last: S.last, best: S.best }, reps: { v: 8, txt: '8', list: [0, 8], last: 0, best: 0 } }); if (o.scene) o.scene(i, kg); }
   function next(){ const S = SC[i]; if (held) return;
     if (k < S.seq.length){ const v = S.seq[k++]; w.glideTo(v, k === 1 ? 1.5 : 1.9); later(next, 3100); }

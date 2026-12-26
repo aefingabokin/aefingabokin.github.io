@@ -223,8 +223,8 @@ export function createKeypad(o){
     const D = n => b(String(n), String(n), 'dg' + (L === 'flex' && n === 0 ? ' wide' : ''));
     const kg = c.mode === 'kg', arrow = c.arrow ?? kg;
     if (c.steps === false) return plainKeys(c, L, b, arrow);
-    const inc = fmt(c.inc), comma = c.comma ?? kg;
-    const dn = b('dn', `−${inc}`, 'fn st', `Minnka um ${inc}`), up = b('up', `+${inc}`, 'fn st', `Auka um ${inc}`);
+    const inc = fmt(c.inc), dec = fmt(c.dec ?? c.inc), comma = c.comma ?? kg;
+    const dn = b('dn', `−${dec}`, 'fn st', `Minnka um ${dec}`), up = b('up', `+${inc}`, 'fn st', `Auka um ${inc}`);
     const bs = b('bs', ICO.bs, 'fn', 'Eyða'), hide = b('hide', ICO.hide, 'fn', 'Fela talnaborð');
     const x = comma ? b(',', ',', 'fn cm', 'Komma')
       : b('same', `<span>Sama</span>${c.same ? `<small>${esc(c.same)}</small>` : ''}`, 'fn same', c.same ? `Sama og síðast, ${c.same}` : 'Sama og síðast', c.same ? '' : ' disabled');
@@ -258,7 +258,7 @@ export function createKeypad(o){
     q('.kphead').innerHTML = top ? '' : `<div class="kpt"><b>${esc(c.title)}</b>${c.sub ? `<span class="kpsub">${esc(c.sub)}</span>` : ''}</div>${restHtml()}`;
     q('.kpval').innerHTML = L === 'dock' ? `<b>${esc(target.value || '0')}</b><small>${esc(c.unit ?? (c.mode === 'kg' ? 'kg' : 'reps'))}</small>` : '';
     q('.kpinfo-w').innerHTML = top ? '' : infoHtml(c);
-    const sig = [L, c.mode, c.inc, c.same, c.done.label, c.done.aria, c.comma, c.arrow, c.steps, c.sep].join('|');
+    const sig = [L, c.mode, c.inc, c.dec, c.same, c.done.label, c.done.aria, c.comma, c.arrow, c.steps, c.sep].join('|');
     if (sig !== keySig){ keySig = sig; q('.kpkeys').innerHTML = keysHtml(c, L); }
     if (top) topEl.innerHTML = topHtml(c);
   }

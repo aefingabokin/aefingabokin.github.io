@@ -29,7 +29,7 @@ export const DEFAULTS = {
   keypad: 'on',         // talnaborð appsins í stað lyklaborðs símans (snertiskjáir): on | off
   barKg: '20',          // þyngd stangar þegar plötur eru reiknaðar: 20 | 15 | 10
   wheel: 'on',          // þyngdarhjólið með plötunum við skráningu lyftinga: on | off
-  gearEx: {},           // búnaður fyrir einstakar æfingar: bar | db | stack | plate2 | plate1
+  gearEx: {},           // búnaður fyrir einstakar æfingar: bar | db | stack | plate2 | plate1 | kb1 | kb2
   barEx: {},            // stöng fyrir einstakar æfingar, t.d. { 'Tvíhöfðakrulla með stöng': '10' }
   plates: [25, 20, 15, 10, 5, 2.5, 2, 1.5, 1.25, 1, 0.5],   // plötur sem eru til í ræktinni (kg)
   news: '',             // síðasta útgáfa sem notandinn hefur séð kynningu á („Nýtt í appinu“)
@@ -113,7 +113,7 @@ export function normalize(s){
   if (!['on', 'off'].includes(o.keypad)) o.keypad = 'on';
   if (!['on', 'off'].includes(o.wheel)) o.wheel = 'on';
   const ge = o.gearEx && typeof o.gearEx === 'object' && !Array.isArray(o.gearEx) ? o.gearEx : {};
-  o.gearEx = Object.fromEntries(Object.entries(ge).filter(([k, v]) => k && k.length <= 80 && ['bar', 'db', 'stack', 'plate2', 'plate1'].includes(v)).slice(-120));
+  o.gearEx = Object.fromEntries(Object.entries(ge).filter(([k, v]) => k && k.length <= 80 && ['bar', 'db', 'stack', 'plate2', 'plate1', 'kb1', 'kb2'].includes(v)).slice(-120));
   o.barKg = BAR_KG.includes(String(o.barKg)) ? String(o.barKg) : '20';
   const be = o.barEx && typeof o.barEx === 'object' && !Array.isArray(o.barEx) ? o.barEx : {};
   o.barEx = Object.fromEntries(Object.entries(be).filter(([k, v]) => k && k.length <= 80 && BAR_KG.includes(String(v))).slice(-80).map(([k, v]) => [k, String(v)]));

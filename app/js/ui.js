@@ -5,7 +5,7 @@
 import { readImportFile } from './importers.js';
 import { POOLS } from './pools.js';
 import { setLangActive, i18nTr } from './i18n.js';
-import { GROUPS, COMBOS, GOALS, LEVELS, EXMETA, buildPlan, prescribe, alternatives, estMinutes, restTxt, ROLE_NAME, rxFor } from './coach.js';
+import { GROUPS, COMBOS, GOALS, LEVELS, EXMETA, buildPlan, prescribe, alternatives, estMinutes, restTxt, ROLE_NAME, rxFor, KB_LIST, kbStep, kbNear } from './coach.js';
 import { PALETTES, HOME_CARDS, OPTIONAL_TABS, SCHEMA, PLATE_KG, normalize, readLocal, writeLocal, applyAppearance, prefersDark } from './settings.js';
 import { createKeypad, barHtml, plateColor, platesFor, plateText } from './keypad.js';
 import { createWheel, wheelTour } from './wheel.js';
@@ -354,8 +354,34 @@ const LIB = [
     'Kviðhjól|ab wheel rollout', 'Hangandi fótalyftur|hanging leg raise', 'Kviðkreppur í vél|ab crunch machine abdominal crunch total abdominal',
     'Hliðarbeygjur|side bend oblique', 'Pallof-pressa|pallof press', 'Bolsnúningur í vél|rotary torso machine oblique twist',
     'Planki|plank front plank forearm plank', 'Hliðarplanki|side plank']],
+  ['Ketilbjöllur', [
+    'Ketilbjöllusveifla|kettlebell swing russian swing kb',
+    'Ketilbjöllusveifla með annarri hendi|one arm kettlebell swing single arm swing kb',
+    'Amerísk ketilbjöllusveifla|american kettlebell swing overhead swing kb',
+    'Réttstöðulyfta með ketilbjöllu|kettlebell deadlift kb',
+    'Réttstöðulyfta á öðrum fæti með ketilbjöllu|single leg kettlebell deadlift rdl kb',
+    'Bikarhnébeygja með ketilbjöllu|kettlebell goblet squat kb',
+    'Framhnébeygja með ketilbjöllum|double kettlebell front squat rack squat kb',
+    'Framstig með ketilbjöllu|kettlebell lunge reverse lunge kb',
+    'Thruster með ketilbjöllum|double kettlebell thruster kb',
+    'Frívending með ketilbjöllu|kettlebell clean kb',
+    'Frívending og pressa með ketilbjöllu|kettlebell clean and press kb',
+    'Snörun með ketilbjöllu|kettlebell snatch kb',
+    'Jafnhending með ketilbjöllum|kettlebell long cycle clean and jerk kb',
+    'Ketilbjöllupressa|kettlebell press strict press overhead press kb',
+    'Push press með ketilbjöllu|kettlebell push press kb',
+    'Hátog með ketilbjöllu|sumo deadlift high pull kettlebell high pull kb',
+    'Geislabaugur (halo)|kettlebell halo kb',
+    'Gólfpressa með ketilbjöllu|kettlebell floor press kb',
+    'Ketilbjölluróður|kettlebell row one arm bent over row kb',
+    'Górilluróður með ketilbjöllum|gorilla row kettlebell kb',
+    'Róður í plankastöðu (renegade row)|renegade row kettlebell plank row kb',
+    'Tyrknesk upprisa (Turkish get-up)|turkish get up tgu kettlebell kb',
+    'Vindmylla (windmill)|kettlebell windmill kb',
+    'Átta milli fóta (figure 8)|kettlebell figure eight figure 8 kb',
+    'Rússneskur snúningur með ketilbjöllu|kettlebell russian twist kb']],
   ['Alhliða', [
-    'Ketilbjöllusveifla|kettlebell swing kb', 'Frívending (power clean)|power clean', 'Thruster|thruster', 'Burpees|burpee burpees',
+    'Frívending (power clean)|power clean', 'Thruster|thruster', 'Burpees|burpee burpees',
     'Snörun (snatch)|snatch power snatch squat snatch', 'Jafnhending (clean & jerk)|clean and jerk c&j', 'Clean|squat clean hang clean', 'Push press|push press',
     'Push jerk|push jerk split jerk', 'Overhead squat|overhead squat ohs', 'Wall ball|wall balls', 'Kassastökk (box jump)|box jump']]
 ].flatMap(([g, list]) => list.map(entry => { const [name, alias] = entry.split('|');
@@ -1569,7 +1595,7 @@ function flashLogged(ex, label, si){
   }, 1150);
 }
 /* Tillaga að næsta dropi: um 20% léttara, námundað að næsta skrefi */
-function dropKg(kg, exId){ const step = (EXMETA[exId] || {}).eq === 'db' ? 2 : 2.5; return Math.max(0, Math.round(kg * 0.8 / step) * step); }
+function dropKg(kg, exId){ if (isKb({ exId })) return kg > 2 ? Math.min(kbNear(kg * 0.8), kbStep(kg, -1)) : kg; const step = (EXMETA[exId] || {}).eq === 'db' ? 2 : 2.5; return Math.max(0, Math.round(kg * 0.8 / step) * step); }
 function endDropSilently(){ const ex = curEx(); const base = ex && ex.sets[draft.dropOf]; if (base && !(base.drops || []).length){ delete base.drops; delete base.type; } draft.dropOf = null; draft.setType = 'normal'; }
 function endDrop(){
   const ex = curEx(); if (!ex || draft.dropOf == null) return;
@@ -1620,7 +1646,7 @@ function step(k, dir){
   const ex = curEx(); if (!ex) return;
   if (k === 'sec'){ const v = parseSec(ex.cur.sec) || 0; ex.cur.sec = secRaw(snapStep(v, v >= 120 ? 15 : 5, dir));
     const inp = view.querySelector('input[data-cur="sec"]'); if (inp) inp.value = ex.cur.sec; saveDraft(); paintTimedLbl(); return; }
-  const v = num(ex.cur[k]) || 0, nv = snapStep(v, k === 'reps' ? 1 : kgIncOf(v), dir);
+  const v = num(ex.cur[k]) || 0, nv = k === 'reps' ? snapStep(v, 1, dir) : kgStepOf(ex, v, dir);
   ex.cur[k] = k === 'kg' ? fmtIn(nv) : String(nv); ex.touched = true;
   const inp = view.querySelector(`input[data-cur="${k}"]`); if (inp) inp.value = ex.cur[k];
   whTyped(k);
@@ -1634,6 +1660,10 @@ const snapStep = (v, inc, dir) => { const q = v / inc; return Math.max(0, Math.r
 /* Lyklaborð símans opnast ekki í reitum talnaborðsins þegar það er virkt (inputmode="none") */
 function kpIm(mode){ return kp && kp.active() ? 'none' : mode; }
 const kgIncOf = v => settings.kgStep === 'auto' ? (v < 20 ? 1 : 2.5) : (parseFloat(settings.kgStep) || 2.5);
+const isKb = ex => !!ex && /^kb/.test(gearOf(ex));
+/* Næsta þyngd upp eða niður. Ketilbjöllur fara á næstu bjöllu, óháð skrefinu í Stillingum. */
+const kgStepOf = (ex, v, dir) => isKb(ex) ? kbStep(v, dir) : snapStep(v, kgIncOf(v), dir);
+const kpInc = (mode, ex, v) => mode !== 'kg' ? { inc: 1 } : isKb(ex) ? { inc: kbStep(v, 1) - v, dec: v - kbStep(v, -1) || 2 } : { inc: kgIncOf(v) };
 const isBarbell = ex => !!ex && gearOf(ex) === 'bar';
 const barOf = ex => Number(settings.barEx[ex.exId] || settings.barKg) || 20;
 function kpExOf(inp){ return inp.dataset.cur ? curEx() : draft && (draft.exercises || [])[+inp.dataset.sei]; }
@@ -1642,14 +1672,16 @@ function kpExOf(inp){ return inp.dataset.cur ? curEx() : draft && (draft.exercis
 /* Vafrar án ResizeObserver (og prófanir í jsdom) fá gömlu − og + takkana */
 const whOn = () => !!whl && settings.wheel !== 'off';
 /* Búnaður: [heiti, mesta þyngd á hjólinu]. Hjólið fer hærra ef notandinn á þyngri sett, og talnaborðið tekur við hvaða þyngd sem er. */
-const GEARS = { bar: ['Stöng', 400], db: ['Handlóð', 80], stack: ['Tæki með pinna', 150], plate2: ['Plötutæki, báðum megin', 400], plate1: ['Plötutæki, á einn stað', 400] };
+const GEARS = { bar: ['Stöng', 400], db: ['Handlóð', 80], stack: ['Tæki með pinna', 150], plate2: ['Plötutæki, báðum megin', 400], plate1: ['Plötutæki, á einn stað', 400], kb1: ['Ketilbjalla', 48], kb2: ['Tvær ketilbjöllur', 48] };
 /* Tæki sem plötum er yfirleitt hlaðið á. Notandinn getur valið annan búnað fyrir hverja æfingu (settings.gearEx). */
 const PLATE2 = new Set(['Fótapressa', 'Hack squat', 'Hnébeygja í Smith-vél', 'Breið brjóstpressa í vél', 'Róður í vél', 'Fótarétta', 'Mjaðmalyfta í vél']), PLATE1 = new Set(['Kálfalyfta sitjandi', 'Beltishnébeygja']);
+/* Æfingar með bjöllu í hvorri hendi. Þyngdin er á hvorri bjöllu, eins og með handlóð. */
+const KB2 = new Set(['Framhnébeygja með ketilbjöllum', 'Thruster með ketilbjöllum', 'Jafnhending með ketilbjöllum', 'Górilluróður með ketilbjöllum', 'Róður í plankastöðu (renegade row)']);
 function gearOf(ex){
   const own = settings.gearEx[ex.exId]; if (GEARS[own]) return own;
   const m = EXMETA[ex.exId], n = (m && m.name) || ex.name || exName(ex.exId) || '';
-  if (m) return m.eq === 'bar' ? 'bar' : m.eq === 'db' ? 'db' : PLATE2.has(n) ? 'plate2' : PLATE1.has(n) ? 'plate1' : 'stack';
-  return /st[öo]ng|stanga|barbell/i.test(n) ? 'bar' : /handl[óo]ð|dumbbell|ketilbj|kettlebell|\bdb\b|\bkb\b/i.test(n) ? 'db' : 'stack';
+  if (m) return m.eq === 'bar' ? 'bar' : m.eq === 'db' ? 'db' : m.eq === 'kb' ? (KB2.has(n) ? 'kb2' : 'kb1') : PLATE2.has(n) ? 'plate2' : PLATE1.has(n) ? 'plate1' : 'stack';
+  return /ketilbj|kettlebell|\bkb\b/i.test(n) ? (/ketilbjöllum|double|tvær/i.test(n) ? 'kb2' : 'kb1') : /st[öo]ng|stanga|barbell/i.test(n) ? 'bar' : /handl[óo]ð|dumbbell|\bdb\b/i.test(n) ? 'db' : 'stack';
 }
 /* Þrepin á hjólinu, sömu skref og − og + (kgStep). Á stöng er fyrsta þrepið stöngin sjálf. */
 const whLists = {};
@@ -1657,6 +1689,7 @@ function whList(gear, bar, top){
   const cap = GEARS[gear][1], max = top > cap ? Math.min(990, Math.ceil((top + 20) / 10) * 10) : cap, key = [gear, bar, max, settings.kgStep].join('|');
   if (whLists[key]) return whLists[key];
   const L = [0]; let v = 0; if (gear === 'bar'){ v = bar; L.push(v); }
+  if (/^kb/.test(gear)){ while ((v = kbStep(v, 1)) <= max) L.push(v); return whLists[key] = L; }
   while ((v = snapStep(v, kgIncOf(v), 1)) <= max + 1e-9) L.push(v);
   return whLists[key] = L;
 }
@@ -1670,10 +1703,10 @@ function whBest(ex){
 function whCfg(){
   const ex = curEx(), L = kpLift || {}, g = gearOf(ex), m = (EXMETA[ex.exId] || {}).m || muscleOf(ex.exId), v = num(ex.cur.kg) || 0, best = whBest(ex), last = L.prev ? num(L.prev.kg) || 0 : 0;
   const bar = barOf(ex), top = Math.max(v, best, last), r = num(ex.cur.reps) || 0, max = Math.max(top, GEARS[g][1]), unit = max > 200 ? 10 : 5;
-  return { key: `${draft.id}|${draft.cur}|${ex.exId}`, gear: g.replace(/\d$/, ''), sides: g === 'plate1' ? 1 : 2, bar, mach: m === 'back' ? 'row' : m === 'legs' || m === 'glutes' ? 'leg' : 'chest',
+  return { key: `${draft.id}|${draft.cur}|${ex.exId}`, gear: g.replace(/\d$/, ''), sides: g === 'plate1' || g === 'kb1' ? 1 : 2, bar, mach: m === 'back' ? 'row' : m === 'legs' || m === 'glutes' ? 'leg' : 'chest',
     unit, rows: Math.ceil(max / unit), record: !!best && L.stype !== 'warm' && L.stype !== 'drop',
     kg: { v, txt: String(ex.cur.kg ?? ''), list: whList(g, bar, top), last, best },
-    reps: { v: r, txt: String(ex.cur.reps ?? ''), list: Array.from({ length: Math.max(50, r) + 1 }, (_, i) => i), last: L.prev ? num(L.prev.reps) || 0 : 0, best: 0 } };
+    reps: { v: r, txt: String(ex.cur.reps ?? ''), list: Array.from({ length: Math.max(/^kb/.test(g) ? 100 : 50, r) + 1 }, (_, i) => i), last: L.prev ? num(L.prev.reps) || 0 : 0, best: 0 } };
 }
 /* Plötur fyrir teikninguna. Ef þyngdin gengur ekki upp með plötum notandans eru sýndar þær sem komast næst fyrir neðan. */
 function whPlates(kg, C){
@@ -1692,6 +1725,7 @@ function whMsg(C){
 function whPl(C){
   const v = C.kg.v, near = r => `<span>Næst með plötunum þínum:</span> ${[r.lo, r.hi].filter(x => x > 0).map(x => `<button type="button" class="kpnear" data-act="whkg" data-v="${x}">${fmtIn(x)} kg</button>`).join(' ')}`;
   if (C.gear === 'db') return '';
+  if (C.gear === 'kb') return v && C.sides === 2 ? `<span>Í hvorri hendi:</span> <b>${fmtIn(v)} kg</b>` : '';
   if (C.gear === 'stack'){ if (!v) return ''; const a = Math.round(v % C.unit * 100) / 100; return a ? `<span>Pinninn í</span> <b>${fmtIn(v - a)} kg</b> <span>og aukalóð</span> <b>${fmtIn(a)} kg</b>` : `<span>Pinninn í</span> <b>${fmtIn(v)} kg</b>`; }
   if (!v) return '';
   const one = C.gear === 'plate' && C.sides === 1, k = one ? 2 : 1, r = platesFor(v * k, C.gear === 'bar' ? C.bar : 0, settings.plates);
@@ -1699,7 +1733,7 @@ function whPl(C){
   if (r.state === 'light') return '<span>Léttara en stöngin</span>';
   return r.state === 'near' ? near({ lo: r.lo / k, hi: r.hi == null ? null : r.hi / k }) : '';
 }
-const whGearLbl = C => C.gear === 'bar' ? `Stöng ${C.bar} kg` : C.gear === 'db' ? 'Handlóð' : C.gear === 'stack' ? 'Tæki' : 'Plötutæki';
+const whGearLbl = C => C.gear === 'bar' ? `Stöng ${C.bar} kg` : C.gear === 'db' ? 'Handlóð' : C.gear === 'kb' ? (C.sides === 2 ? '2 ketilbjöllur' : 'Ketilbjalla') : C.gear === 'stack' ? 'Tæki' : 'Plötutæki';
 function whHtml(cur){
   const tile = (k, unit, inp) => `<div class="whv" data-k="${k}">${inp}<span class="whn" data-whn="${k}" aria-hidden="true"></span><span class="u">${unit}</span>
       <button type="button" class="whsel" data-act="whmode" data-v="${k}" aria-label="${k === 'kg' ? 'Stilla þyngd með hjólinu' : 'Stilla endurtekningar með hjólinu'}"></button></div>`;
@@ -1755,7 +1789,7 @@ function openGear(){
     <div class="whopts" role="group" aria-label="Búnaður">${Object.entries(GEARS).map(([k, [n]]) => `<button data-act="whgearset" data-v="${k}" aria-pressed="${k === g}"><canvas data-whth="${k}" aria-hidden="true"></canvas><b>${n}</b></button>`).join('')}</div>
     ${g === 'bar' ? `<div class="grp">Þyngd stangar</div><div class="bwseg" role="group" aria-label="Þyngd stangar">${[20, 15, 10].map(x => `<button data-act="whbar" data-v="${x}" aria-pressed="${x === bar}">${x} kg</button>`).join('')}</div>` : ''}`);
   if (whl) document.querySelectorAll('canvas[data-whth]').forEach(c => { const k = c.dataset.whth;
-    whl.thumb(c, { gear: k.replace(/\d$/, ''), sides: k === 'plate1' ? 1 : 2, bar: 20, mach, unit: 5, rows: 20, kg: { v: 22.5, best: 0 }, reps: { v: 8 } }, k === 'db' || k === 'stack' ? null : [25, 10, 2.5]); });
+    whl.thumb(c, { gear: k.replace(/\d$/, ''), sides: k === 'plate1' || k === 'kb1' ? 1 : 2, bar: 20, mach, unit: 5, rows: 20, kg: { v: k === 'kb1' ? 24 : k === 'kb2' ? 16 : 22.5, best: 0 }, reps: { v: 8 } }, !/bar|plate/.test(k) ? null : [25, 10, 2.5]); });
 }
 
 /* Allir talnareitir nema þyngd og reps í lyftingum. Tegundir (data-kp):
@@ -1789,7 +1823,7 @@ function kpCtx(inp){
   else if (ex){ sub = `Sett ${+d.ssi + 1}`; const prev = ex.sets[+d.ssi - 1]; same = prev && num(prev.reps) ? String(num(prev.reps)) : ''; }
   if (mode === 'kg') done = { label: 'Næsta', aria: 'Næsta: endurtekningar' };
   return { mode, title: mode === 'kg' ? ((d.cur && kpLift && kpLift.kgTitle) || 'Þyngd') : 'Endurtekningar', sub, exName: ex ? (ex.name || exName(ex.exId)) : '',
-    inc: mode === 'kg' ? kgIncOf(num(inp.value) || 0) : 1, done, same: mode === 'reps' ? same : '', last,
+    ...kpInc(mode, ex, num(inp.value) || 0), done, same: mode === 'reps' ? same : '', last,
     bar: ex && isBarbell(ex) ? barOf(ex) : null, plates: settings.plates, kgInput, kgVal: kgInput ? kgInput.value : '',
     pair: d.cur ? { kg: kgInput, reps: view.querySelector('input[data-cur="reps"]') } : null, persistent: d.kpdock != null };
 }
@@ -1802,7 +1836,7 @@ function kpAct(name, inp, arg){
   }
   if (name === 'step'){
     if (d.cur) return step(d.cur, arg);
-    const v = num(inp.value) || 0, nv = snapStep(v, d.kp === 'kg' ? kgIncOf(v) : 1, arg);
+    const v = num(inp.value) || 0, nv = d.kp === 'kg' ? kgStepOf(kpExOf(inp), v, arg) : snapStep(v, 1, arg);
     inp.value = d.kp === 'kg' ? fmtIn(nv) : String(nv); inp.dispatchEvent(new Event('input', { bubbles: true })); return;
   }
   if (name === 'bar'){
@@ -3284,7 +3318,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.15.1';
+const APP_VERSION = '3.16';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3676,7 +3710,7 @@ function openPlanSwap(i){
   const P = ui.planPreview, x = P.items[i], alts = alternatives(x);
   openSheet(`Skipta út: ${x.name}`, `<p class="muted" style="margin-top:0">Æfingar fyrir sama vöðvahóp. Efst eru þær sem passa best í þetta hólf.</p>
     <ul class="pick">${alts.map(id => { const m = EXMETA[id], d = planRecent(id);
-      return `<li><button data-act="planpick" data-i="${i}" data-id="${esc(id)}"><span><b>${esc(m.name)}</b><span class="tiny">${m.kind === 'c' ? 'Fjölliða' : 'Einangrun'} · ${{ bar: 'Stöng', db: 'Handlóð', mach: 'Vél', cable: 'Kapall', bw: 'Eigin þyngd' }[m.eq]}${m.lvl === 3 ? ' · Tæknileg' : ''}${d != null ? ` · Síðast fyrir ${d} d.` : ''}</span></span>${ICON.r}</button></li>`; }).join('')}</ul>`);
+      return `<li><button data-act="planpick" data-i="${i}" data-id="${esc(id)}"><span><b>${esc(m.name)}</b><span class="tiny">${m.kind === 'c' ? 'Fjölliða' : 'Einangrun'} · ${{ bar: 'Stöng', db: 'Handlóð', kb: 'Ketilbjalla', mach: 'Vél', cable: 'Kapall', bw: 'Eigin þyngd' }[m.eq]}${m.lvl === 3 ? ' · Tæknileg' : ''}${d != null ? ` · Síðast fyrir ${d} d.` : ''}</span></span>${ICON.r}</button></li>`; }).join('')}</ul>`);
 }
 function planReplace(i, id){
   const P = ui.planPreview, x = P.items[i], rx = rxFor(P.opt.goal, x.role, P.opt.level);
@@ -4501,12 +4535,13 @@ if (window.visualViewport){ window.visualViewport.addEventListener('resize', mea
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (document.getElementById('reactPop')) return closeReact(); closeSheet(); } });
 
 /* swapAt: verið er að skipta þeirri æfingu út, annars bætist ný við lotuna */
-let exSwapAt = null;
+let exSwapAt = null, exJumped = '';
+const calmMq = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function openExPicker(swapAt = null){
-  exSwapAt = swapAt;
+  exSwapAt = swapAt; exJumped = '';
   const warmFirst = draft && draft.type === 'lift' && !(draft.exercises || []).length && !(draft.cardio || []).some(x => x.when === 'pre');
   const warmBtn = warmFirst ? `<button class="cdfirst" data-act="cdfirst"><i class="cdi">${sportIcon('bike', 20)}</i><span>Byrja á upphitun á þrektæki</span><svg class="cdchev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>` : '';
-  openSheet(swapAt != null ? `Skipta út: ${exLabel(draft.exercises[swapAt])}` : 'Veldu æfingu', `<input class="in" id="exq" placeholder="Leita á íslensku eða ensku, t.d. lat pulldown" autocomplete="off" enterkeyhint="search" aria-label="Leita að æfingu"><div id="exlist" class="flist"></div>`, { find: true });
+  openSheet(swapAt != null ? `Skipta út: ${exLabel(draft.exercises[swapAt])}` : 'Veldu æfingu', `<input class="in" id="exq" placeholder="Leita á íslensku eða ensku, t.d. lat pulldown" autocomplete="off" enterkeyhint="search" aria-label="Leita að æfingu"><div class="exjump" id="exjump" role="group" aria-label="Flokkar"></div><div id="exlist" class="flist"></div>`, { find: true });
   const q = $('#exq');
   const draw = () => {
     const term = q.value.trim().toLowerCase(), pid = draft ? draft.profileId : state.active;
@@ -4519,11 +4554,17 @@ function openExPicker(swapAt = null){
     /* „Búa til“ er efst þegar ekkert finnst, annars neðst svo niðurstöðurnar fari ekki niður fyrir */
     const hits = Object.keys(groups).length, make = term && !exact ? `<button class="btn ${hits ? '' : 'primary '}block" style="margin-top:12px" data-newex="${esc(q.value.trim())}">Búa til „${esc(q.value.trim())}“</button>` : '';
     $('#exlist').innerHTML = (term ? '' : warmBtn) + (hits ? '' : make) +
-      Object.entries(groups).map(([g, list]) => `<div class="grp">${esc(g)}</div><ul class="pick">${list.map(e => { const lp = lastPerformance(e.id, draft && draft.id, pid);
+      Object.entries(groups).map(([g, list]) => `<div class="grp" data-grp="${esc(g)}">${esc(g)}</div><ul class="pick">${list.map(e => { const lp = lastPerformance(e.id, draft && draft.id, pid);
         const en = term && e.alias && !fold(e.name).includes(fold(term)) ? e.alias.split(' ').slice(0, 4).join(' ') : '';
         return `<li><button data-pickex="${esc(e.id)}">${esc(e.name)}${en ? `<em class="exen">${esc(en)}</em>` : ''}<span>${inSession.has(e.id) ? 'Í lotunni' : lp ? `Síðast ${setTxt(lp.sets[lp.sets.length - 1])}` : (e.custom ? 'Þín æfing' : '')}</span></button></li>`; }).join('')}</ul>`).join('') + (hits ? make : '');
     $('#exlist').scrollTop = 0;
+    const jump = $('#exjump'), names = Object.keys(groups).filter(g => g !== 'Nýlega teknar'); jump.hidden = !!term;
+    if (!term) jump.innerHTML = names.map(g => `<button type="button" data-act="exjump" data-g="${esc(g)}">${esc(g)}</button>`).join('');
   };
+  /* Flokkurinn sem er efst í listanum er merktur */
+  let raf = 0; $('#exlist').addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const l = $('#exlist'), j = $('#exjump'); if (!l || !j) return; const y = l.getBoundingClientRect().top + 24;
+    const cur = [...l.querySelectorAll('[data-grp]')].filter(x => x.getBoundingClientRect().top <= y).pop(), end = l.scrollTop + l.clientHeight >= l.scrollHeight - 2;
+    j.querySelectorAll('button').forEach(b => { const on = !(end && exJumped) ? !!cur && b.dataset.g === cur.dataset.grp : b.dataset.g === exJumped; if (on && b.getAttribute('aria-current') !== 'true') j.scrollTo({ left: b.offsetLeft - j.clientWidth / 2 + b.offsetWidth / 2, behavior: calmMq() ? 'auto' : 'smooth' }); b.setAttribute('aria-current', on); }); }); }, { passive: true });
   q.addEventListener('input', draw); draw();
 }
 const exLabel = ex => ex.name || exName(ex.exId);
@@ -5106,6 +5147,8 @@ document.addEventListener('click', async e => {
     case 'wprev': ui.weekOffset--; nextFx = 'wkp'; render(); break;
     case 'wnext': if (ui.weekOffset < 0){ ui.weekOffset++; nextFx = 'wkn'; render(); } break;
     case 'pickex': openExPicker(); break;
+    case 'exjump': { const l = $('#exlist'), h = [...l.querySelectorAll('[data-grp]')].find(x => x.dataset.grp === d.g); if (!h) break; exJumped = d.g;
+      l.scrollTop += h.getBoundingClientRect().top - l.getBoundingClientRect().top - 4; break; }
     case 'curex': if (draft.dropOf != null) endDropSilently(); draft.cur = +d.ei; draft.editSet = null; saveDraft(); render(); exTop(); break;
     case 'settype': draft.setType = d.v; saveDraft(); render(); break;
     case 'dropend': endDrop(); break;
@@ -5383,7 +5426,7 @@ function openNews(){
     <p class="nwlead">Þegar þú skráir lyftingar velur þú nú þyngdina með hjóli og plöturnar renna á stöngina. Prófaðu hjólið hér að ofan.</p>
     <ul class="nwlist">
       ${row('<i class="pdot pc-red"></i>', 'Réttar plötur', 'Appið reiknar hvað fer á hvora hlið og notar aðeins plöturnar sem þú hefur valið í Stillingum.')}
-      ${row(sportIcon('lift', 20), 'Handlóð og tæki líka', 'Handlóðin stækka, pinninn færist í lóðastaflanum og plötutæki hlaðast báðum megin. Þú skiptir um búnað með hnappinum fyrir ofan myndina.')}
+      ${row(sportIcon('lift', 20), 'Handlóð, ketilbjöllur og tæki', 'Handlóð og ketilbjöllur stækka, pinninn færist í lóðastaflanum og plötutæki hlaðast báðum megin. Þú skiptir um búnað með hnappinum fyrir ofan myndina.')}
       ${row('<i class="pdot" style="background:#E0A100"></i>', 'Metið á hjólinu', 'Gylltur punktur sýnir þyngsta settið þitt og blár það sem þú tókst síðast.')}
       ${row(NW_GEAR, 'Viltu frekar slá inn?', 'Ýttu á töluna og talnaborðið opnast. Þú getur slökkt á hjólinu í Stillingum.')}
     </ul>
@@ -5402,7 +5445,7 @@ function newsWheel(n = document.querySelector('#sheet .nwwh')){
   if (!n) return;
   if (typeof window.ResizeObserver !== 'function'){ n.remove(); return; }
   if (nwTour) nwTour.stop();
-  const g = n.querySelector('.nwgear'), names = ['Stöng', 'Handlóð', 'Tæki með pinna', 'Plötutæki']; let was = -1;
+  const g = n.querySelector('.nwgear'), names = ['Stöng', 'Handlóð', 'Tæki með pinna', 'Plötutæki', 'Ketilbjalla']; let was = -1;
   nwTour = wheelTour(n, { platesFor, dark: () => prefersDark(settings), scene: i => { if (i !== was){ was = i; g.textContent = i18nTr(names[i]); } } });
   nwTour.play(0);
 }

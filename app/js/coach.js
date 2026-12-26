@@ -67,7 +67,33 @@ export const EXMETA = Object.fromEntries(Object.entries({
   'Bekkpressa, mjótt grip': M('arms', 'c', 'bar', 2), 'Þríhöfðaspyrna (kickback)': M('arms', 'i', 'db', 1),
   'Kviðkreppur': M('core', 'i', 'bw', 1, 1), 'Fótalyftur': M('core', 'i', 'bw', 1, 1), 'Kapalkreppur': M('core', 'i', 'cable', 1),
   'Rússneskur snúningur': M('core', 'i', 'bw', 1, 1), 'Kviðhjól': M('core', 'i', 'bw', 2, 1), 'Hangandi fótalyftur': M('core', 'i', 'bw', 2, 1),
-  'Kviðkreppur í vél': M('core', 'i', 'mach', 1), 'Pallof-pressa': M('core', 'i', 'cable', 1)
+  'Kviðkreppur í vél': M('core', 'i', 'mach', 1), 'Pallof-pressa': M('core', 'i', 'cable', 1),
+  /* Ketilbjöllur (3.16) */
+  'Ketilbjöllusveifla': M('glutes', 'c', 'kb', 1),
+  'Ketilbjöllusveifla með annarri hendi': M('glutes', 'c', 'kb', 2),
+  'Amerísk ketilbjöllusveifla': M('glutes', 'c', 'kb', 2),
+  'Réttstöðulyfta með ketilbjöllu': M('glutes', 'c', 'kb', 1),
+  'Réttstöðulyfta á öðrum fæti með ketilbjöllu': M('glutes', 'c', 'kb', 2),
+  'Bikarhnébeygja með ketilbjöllu': M('legs', 'c', 'kb', 1),
+  'Framhnébeygja með ketilbjöllum': M('legs', 'c', 'kb', 2),
+  'Framstig með ketilbjöllu': M('legs', 'c', 'kb', 1),
+  'Thruster með ketilbjöllum': M('legs', 'c', 'kb', 2),
+  'Frívending með ketilbjöllu': M('glutes', 'c', 'kb', 2),
+  'Frívending og pressa með ketilbjöllu': M('shoulders', 'c', 'kb', 2),
+  'Snörun með ketilbjöllu': M('shoulders', 'c', 'kb', 3),
+  'Jafnhending með ketilbjöllum': M('shoulders', 'c', 'kb', 3),
+  'Ketilbjöllupressa': M('shoulders', 'c', 'kb', 2),
+  'Push press með ketilbjöllu': M('shoulders', 'c', 'kb', 2),
+  'Hátog með ketilbjöllu': M('shoulders', 'c', 'kb', 2),
+  'Geislabaugur (halo)': M('shoulders', 'i', 'kb', 1),
+  'Gólfpressa með ketilbjöllu': M('chest', 'c', 'kb', 1),
+  'Ketilbjölluróður': M('back', 'c', 'kb', 1),
+  'Górilluróður með ketilbjöllum': M('back', 'c', 'kb', 2),
+  'Róður í plankastöðu (renegade row)': M('back', 'c', 'kb', 3),
+  'Tyrknesk upprisa (Turkish get-up)': M('core', 'c', 'kb', 3),
+  'Vindmylla (windmill)': M('core', 'c', 'kb', 3),
+  'Átta milli fóta (figure 8)': M('core', 'i', 'kb', 2),
+  'Rússneskur snúningur með ketilbjöllu': M('core', 'i', 'kb', 1)
 }).map(([n, m]) => [exId(n), { ...m, name: n }]));
 
 /* Æfingaplön eftir vöðvaflokki. Hver lína er „hólf“ með hlutverk og valkostum í forgangsröð.
@@ -158,6 +184,11 @@ function countFor(mins, goal, level){
   return Math.max(3, n);
 }
 
+/* Ketilbjöllur fást í föstum þyngdum: 2 kg á milli upp í 32 kg, svo 4 kg */
+export const KB_LIST = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 36, 40, 44, 48];
+export const kbStep = (v, dir) => dir > 0 ? KB_LIST.find(x => x > v + 1e-9) ?? (Math.floor(v / 4 + 1e-9) + 1) * 4 : v > 52 ? (Math.ceil(v / 4 - 1e-9) - 1) * 4 : [...KB_LIST].reverse().find(x => x < v - 1e-9) ?? 0;
+export const kbNear = v => v > 48 ? Math.round(v / 4) * 4 : KB_LIST.reduce((a, x) => Math.abs(x - v) < Math.abs(a - v) ? x : a, KB_LIST[0]);
+
 /* Þyngdaraukning: neðri hluti í fjölliðu 5 kg, annars 2,5 kg; handlóð í 2 kg skrefum */
 export function incOf(id){
   const m = EXMETA[id]; if (!m) return 2.5;
@@ -171,7 +202,7 @@ const e1rm = (kg, reps) => kg * (1 + reps / 30);
 /* Tillaga að þyngd og endurtekningum (tvöföld framvinda).
    hist = fyrri skipti æfingarinnar, nýjast fyrst: [{ date, sets:[{kg,reps}], t:{lo,hi} }] */
 export function prescribe(id, rx, hist){
-  const [sets, lo, hi, rest] = rx, meta = EXMETA[id] || {}, inc = incOf(id);
+  const [sets, lo, hi, rest] = rx, meta = EXMETA[id] || {}, kb = meta.eq === 'kb', incAt = v => kb ? kbStep(v, 1) - v : incOf(id);
   const out = { sets, lo, hi, rest, kg: null, reps: hi, note: '', trend: '' };
   const last = (hist || [])[0];
   if (meta.bw && (!last || !last.sets.some(s => s.kg > 0))){ out.kg = 0; out.note = 'Eigin líkamsþyngd'; return out; }
@@ -182,14 +213,14 @@ export function prescribe(id, rx, hist){
   if (sameRange){
     const topKgSets = work.filter(s => s.kg === top.kg);
     if (topKgSets.length >= Math.min(sets, (last.t && last.t.sets) || sets) && topKgSets.every(s => s.reps >= hi)){
-      out.kg = top.kg + inc; out.reps = lo; out.trend = `+${String(inc).replace('.', ',')} kg`; out.note = `Þú náðir ${hi} endurtekningum í öllum settum síðast. Þyngdin hækkar.`;
+      const inc = incAt(top.kg); out.kg = top.kg + inc; out.reps = lo; out.trend = `+${String(inc).replace('.', ',')} kg`; out.note = `Þú náðir ${hi} endurtekningum í öllum settum síðast. Þyngdin hækkar.`;
     } else {
       const minReps = Math.min(...topKgSets.map(s => s.reps));
       out.kg = top.kg; out.reps = Math.min(hi, Math.max(lo, minReps + 1)); out.note = `Sama þyngd. Reyndu að ná ${out.reps}+ endurtekningum í hverju setti.`;
     }
   } else {
     const mid = Math.round((lo + hi) / 2), est = e1rm(top.kg, top.reps);
-    out.kg = roundTo(est / (1 + (mid + 2) / 30), meta.eq === 'db' ? 2 : 2.5); out.reps = mid;
+    const w = est / (1 + (mid + 2) / 30); out.kg = kb ? kbNear(w) : roundTo(w, meta.eq === 'db' ? 2 : 2.5); out.reps = mid;
     out.note = 'Áætlað út frá síðustu skiptum. Stilltu ef þetta er of létt eða þungt.';
   }
   return out;
