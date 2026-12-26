@@ -27,13 +27,13 @@ const T = s => (s || '').replace(/\s+/g, ' ').trim();
 const fieldsNow = () => [...d.querySelectorAll('#view [data-field]')].map(i => i.dataset.field).filter(f => !['date', 'notes'].includes(f)).join(',');
 try {
   const app = startApp(Store); await wait(100);
-  click('[data-act="create"]'); await wait(80);
-  console.log('step:', T(d.querySelector('.gate .eyebrow').textContent), '|', d.querySelector('.gate h1').textContent, '| preselected:', [...d.querySelectorAll('.spick[aria-pressed="true"]')].map(b => T(b.textContent)).join(','));
+  click('[data-act="create"]'); await wait(80); click('[data-act="setupnext"]'); await wait(40); click('[data-act="setupnext"]'); await wait(40);
+  console.log('step:', d.querySelector('.gate .subar').getAttribute('aria-label'), '|', d.querySelector('.gate h1').textContent, '| preselected:', [...d.querySelectorAll('.spick[aria-pressed="true"]')].map(b => T(b.textContent)).join(','));
   for (const k of ['walk', 'bike', 'other']) click(`.spick[data-k="${k}"]`);
   for (const k of ['hike', 'golf', 'class', 'ski']) click(`.spick[data-k="${k}"]`);
-  click('[data-act="sportsnext"]'); await wait(60);
+  click('[data-act="sportsnext"]'); await wait(60); if (d.body.dataset.gate === 'gym'){ click('[data-act="setupnext"]'); await wait(40); }
   console.log('saved sports:', saved.sports.join(','), '| next:', d.querySelector('.gate h1').textContent);
-  click('[data-act="aboutskip"]'); await wait(100);
+  click('[data-act="aboutskip"]'); await wait(60); click('[data-act="setupgo"][data-v="home"]'); await wait(100);
   click('[data-tab="log"]');
   console.log('tiles:', [...d.querySelectorAll('.types .type b')].map(b => b.textContent).join(', '), '| more:', [...d.querySelectorAll('details.more [data-newtype]')].map(b => T(b.textContent)).join(', '));
   // fields per sport / sub

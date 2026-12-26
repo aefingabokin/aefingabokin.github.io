@@ -24,7 +24,7 @@ const click = s => { const el = typeof s === 'string' ? d.querySelector(s) : s; 
 const type = (s, v) => { const el = d.querySelector(s); el.value = v; el.dispatchEvent(new w.Event('input', { bubbles: true })); };
 try {
   const app = startApp(Store); await wait(100);
-  click('[data-act="create"]'); await wait(80); click('.spick[data-k="golf"]'); click('[data-act="sportsnext"]'); await wait(50); click('[data-act="aboutskip"]'); await wait(2500);
+  click('[data-act="create"]'); await wait(80); click('[data-act="setupnext"]'); await wait(40); click('[data-act="setupnext"]'); await wait(40); click('.spick[data-k="golf"]'); click('[data-act="sportsnext"]'); await wait(50); if (d.body.dataset.gate === 'gym'){ click('[data-act="setupnext"]'); await wait(40); } click('[data-act="aboutskip"]'); await wait(60); click('[data-act="setupgo"][data-v="home"]'); await wait(2500);
   click('[data-tab="log"]'); click('[data-newtype="lift"]'); type('#exq', 'Bekkpressa'); click('[data-pickex]'); type('[data-cur="kg"]', '60'); type('[data-cur="reps"]', '10'); click('[data-act="doneset"]');
   click('[data-act="pickex"]'); type('#exq', 'Ketilbjöllu-róður'); click('[data-newex]'); type('[data-cur="kg"]', '20'); type('[data-cur="reps"]', '10'); click('[data-act="doneset"]');
   click('[data-act="spaadd"][data-k="sauna"]'); click('[data-act="savelog"]'); await wait(80);

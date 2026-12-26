@@ -8,6 +8,7 @@ coach = open(A + 'js/coach.js').read().replace('export const ', 'const ').replac
 i18n = open(A + 'js/i18n.js').read().replace('export const ', 'const ').replace('export function ', 'function ')
 importers = open(A + 'js/importers.js').read().replace('export function ', 'function ').replace('export async function ', 'async function ')
 keypad = open(A + 'js/keypad.js').read().replace('export const ', 'const ').replace('export function ', 'function ')
+wheel = open(A + 'js/wheel.js').read().replace('export function ', 'function ')
 ui = open(A + 'js/ui.js').read()
 ui = ui.replace("const GUIDE_DIR = 'img/aefingar/';", "const GUIDE_DIR = '../../" + ('app/' if A == 'app/' else '') + "img/aefingar/';")
 import base64
@@ -28,7 +29,7 @@ except FileNotFoundError:
     demo_css = ''
 h = h.replace('</style>', demo_css + '</style>', 1)
 boot = "window.__forceInstall = true;\nif (!localStorage.getItem(LS_KEY)) writeLocal(normalize({ sports: ['lift', 'run', 'hike', 'swim', 'golf', 'class', 'other'] }));\napplyAppearance(readLocal());\nstartApp(DemoStore);"
-h = h.replace('</body>', f'<script type="module">\n{settings}\n{pools}\n{coach}\n{i18n}\n{importers}\n{keypad}\n{ui}\n{store}\n{boot}\n{nav}\nif (location.hash === \'#upphaf\') setTimeout(() => window.__demo && window.__demo.auth(\'start\'), 600);\n</script>\n</body>')
+h = h.replace('</body>', f'<script type="module">\n{settings}\n{pools}\n{coach}\n{i18n}\n{importers}\n{keypad}\n{wheel}\n{ui}\n{store}\n{boot}\n{nav}\nif (location.hash === \'#upphaf\') setTimeout(() => window.__demo && window.__demo.auth(\'start\'), 600);\n</script>\n</body>')
 h = h.replace('<title>Æfingabókin</title>', '<title>Æfingabókin – sýnishorn</title>')
 os.makedirs('./dev/out', exist_ok=True)
 open('./dev/out/aefingabokin-synishorn.html', 'w').write(h)

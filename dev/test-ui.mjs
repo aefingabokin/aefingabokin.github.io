@@ -36,7 +36,7 @@ try {
   click('[data-act="signin"]'); await wait();
   console.log('gate2:', d.body.dataset.gate, d.querySelector('.gate h1').textContent);
   click('[data-act="join"]'); await wait(50);
-  console.log('sports gate after join:', d.body.dataset.gate); click('[data-act="sportsnext"]'); await wait(30); click('[data-act="aboutskip"]'); await wait(50);
+  console.log('sports gate after join:', d.body.dataset.gate); click('[data-act="setupnext"]'); await wait(40); click('[data-act="setupnext"]'); await wait(40); click('[data-act="sportsnext"]'); await wait(30); if (d.body.dataset.gate === 'gym'){ click('[data-act="setupnext"]'); await wait(40); } click('[data-act="aboutskip"]'); await wait(60); click('[data-act="setupgo"][data-v="home"]'); await wait(50);
   console.log('gate3:', d.body.dataset.gate, 'url:', location.search, 'who:', d.querySelector('#who').textContent, 'rows:', d.querySelectorAll('.wname').length);
   // log a lift
   click('[data-tab="log"]'); click('[data-newtype="lift"]'); type(d.querySelector('#exq'), 'bekk'); click('[data-pickex]');
@@ -72,7 +72,7 @@ try {
   console.log('after signout gate:', d.body.dataset.gate);
   // new user creating household
   authCb({ uid: 'u3', name: 'Jón', email: '' }); await wait();
-  click('[data-act="create"]'); await wait(50); click('[data-act="sportsnext"]'); await wait(30); click('[data-act="aboutskip"]'); await wait(50);
+  click('[data-act="create"]'); await wait(50); click('[data-act="setupnext"]'); await wait(40); click('[data-act="setupnext"]'); await wait(40); click('[data-act="sportsnext"]'); await wait(30); if (d.body.dataset.gate === 'gym'){ click('[data-act="setupnext"]'); await wait(40); } click('[data-act="aboutskip"]'); await wait(60); click('[data-act="setupgo"][data-v="home"]'); await wait(50);
   console.log('u3 gate:', d.body.dataset.gate, 'invite card:', !!d.querySelector('[data-act="invite"]'), 'who hidden:', d.querySelector('#who').hidden);
   app.stop();
   console.log('errors', errs);

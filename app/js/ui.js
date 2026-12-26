@@ -7,7 +7,8 @@ import { POOLS } from './pools.js';
 import { setLangActive, i18nTr } from './i18n.js';
 import { GROUPS, COMBOS, GOALS, LEVELS, EXMETA, buildPlan, prescribe, alternatives, estMinutes, restTxt, ROLE_NAME, rxFor } from './coach.js';
 import { PALETTES, HOME_CARDS, OPTIONAL_TABS, SCHEMA, PLATE_KG, normalize, readLocal, writeLocal, applyAppearance, prefersDark } from './settings.js';
-import { createKeypad, barHtml, plateColor } from './keypad.js';
+import { createKeypad, barHtml, plateColor, platesFor, plateText } from './keypad.js';
+import { createWheel, wheelTour } from './wheel.js';
 
 export function startApp(Store){
 
@@ -390,6 +391,7 @@ let state = { profiles: [], active: null, customExercises: [], sessions: [] };
 let draft = null;
 let ui = { tab: 'home', weekOffset: 0, histFilter: 'all', histBoth: false, progMode: 'goals', progEx: null, progType: 'run', bodyMetric: null, bodyRange: '3m', exScope: 'mine', exFmt: 'is', fMode: 'week', fWeekOffset: 0, boardMetric: 'sessions' };
 let settings = readLocal(), prevTab = 'home', setSaveT = null;
+let whl = null;   /* þyngdarhjólið (wheel.js) */
 let kp = null, kpLift = null;   /* talnaborð appsins (keypad.js) og samhengi núverandi setts */
 let newSignup = false;
 let authMode = 'start', authErr = '', authInfo = '', authBusy = false, authShowPw = false, authEmail = '', pendingName = '';
@@ -579,7 +581,8 @@ function render(){
   document.body.dataset.gate = gate;
   document.body.dataset.tab = ui.tab || 'home';
   document.body.dataset.editing = draft && ui.tab === 'log' ? '1' : '0';
-  if (gate !== 'app'){ if (kp) kp.close(); viewFx(`gate:${gate}:${gate === 'login' ? authMode : ''}`); renderGate(); view.insertAdjacentHTML('afterbegin', langSwitch()); return; }
+  if (gate !== 'app'){ if (kp) kp.close(); viewFx(`gate:${gate}:${gate === 'login' ? authMode : ''}`); const tour = view.querySelector('.nwwh'); renderGate(); view.insertAdjacentHTML('afterbegin', langSwitch());
+    const n = view.querySelector('.nwwh'); if (n){ if (tour) n.replaceWith(tour); else newsWheel(n); } return; }
   if (settings.tabsHidden.includes(ui.tab)) ui.tab = 'home';
   viewFx(`app:${ui.tab}:${ui.tab === 'log' ? (draft ? 'd' : ui.planPreview ? 'p' : 'n') : ''}`);
   const who = $('#who');
@@ -597,6 +600,7 @@ function render(){
     else if (ui.tab === 'settings') renderSettings();
     else renderProgress();
   } catch (err){ renderCrash(err); }
+  whMount();
   tick();
   if (kp) kp.sync();
 }
@@ -693,17 +697,45 @@ function renderGate(){
         : `<button class="cta" data-act="create">Byrja</button>
            <p class="tiny" style="margin-top:12px">Þetta býr til þitt svæði í appinu. Maki getur bæst við seinna með boðshlekk. Ef makinn þinn er þegar byrjaður, biddu um boðshlekkinn og opnaðu hann í staðinn.</p>`}
       <button class="btn ghost block" style="margin-top:10px" data-act="signout">Skrá út</button></div>`;
+  } else if (gate === 'look'){
+    const dark = prefersDark(settings), wk = [['lift'], [], ['run'], ['lift'], [], ['swim', 'bike'], []].map(l => l.map(type => ({ type, durationMin: 45, distance: 5 }))), it = k => SCHEMA.appearance.find(x => x.key === k);
+    view.innerHTML = `<div class="gate setup">${setupTop('Hvernig á appið að líta út?', 'Veldu það sem þér finnst þægilegast. Skjárinn breytist um leið.')}
+      <div class="glass supv" aria-hidden="true"><b>Vikan</b><div class="supw">${wk.map((l, i) => weekCell(l, i === 3, '', today())).join('')}</div><div class="supb"><i></i></div></div>
+      <div class="lkgrid" role="group" aria-label="Litaþema">${PALETTES.map(p => { const c = dark ? p.dark : p.light;
+        return `<button type="button" class="lk${dark ? ' dk' : ''}" data-set="palette" data-val="${p.id}" aria-pressed="${settings.palette === p.id}"><span class="lkp" style="background:radial-gradient(circle at 15% 5%, ${c[1]}, transparent 62%), radial-gradient(circle at 100% 35%, ${c[2]}, transparent 60%), radial-gradient(circle at 30% 100%, ${c[3]}, transparent 65%), ${c[0]}" aria-hidden="true"><i></i><i></i><i></i></span><b>${p.name}</b></button>`; }).join('')}</div>
+      <div class="glass sgroup">${settingItem(it('theme'))}${settingItem(it('textSize'))}</div>
+      <button class="cta" data-act="setupnext">Áfram</button></div>`;
+  } else if (gate === 'front'){
+    view.innerHTML = `<div class="gate setup">${setupTop('Hvað viltu sjá á forsíðunni?', 'Þetta er það fyrsta sem þú sérð þegar þú opnar appið. Röðinni má breyta í Stillingum.')}
+      <div class="glass sgroup">${settingItem(SCHEMA.appearance.find(x => x.key === 'weekStyle'))}</div>
+      <div class="glass sgroup">${settings.homeCards.filter(id => id !== 'week').map(id => { const c = HOME_CARDS.find(x => x.id === id); return `<label class="srow"><span>${c.name}</span><input type="checkbox" class="switch" data-homecard="${id}" ${settings.homeHidden.includes(id) ? '' : 'checked'}></label>`; }).join('')}</div>
+      <button class="cta" data-act="setupnext">Áfram</button></div>`;
+  } else if (gate === 'gym'){
+    const it = k => SCHEMA.logging.find(x => x.key === k);
+    view.innerHTML = `<div class="gate setup">${setupTop('Ræktin þín', 'Appið reiknar hvaða plötur fara á stöngina. Segðu því hvað er til þar sem þú æfir.')}
+      ${settings.wheel !== 'off' ? tourHtml() : ''}
+      <div class="glass sgroup">${settingItem({ ...it('wheel'), hint: 'Þú snýrð hjóli til að velja þyngd. Án þess færðu − og + takka.' })}${settingItem({ ...it('barKg'), hint: '' })}${settingItem({ ...it('plates'), hint: '' })}</div>
+      <button class="cta" data-act="setupnext">Áfram</button></div>`;
+  } else if (gate === 'done'){
+    const me_ = ((household && household.profiles && me && household.profiles[me.uid] && household.profiles[me.uid].name) || setupName || '').split(' ')[0];
+    const row = (k, v) => `<div class="srow"><span>${k}</span><b>${v}</b></div>`;
+    view.innerHTML = `<div class="gate setup sudone"><div class="sucheck" aria-hidden="true"><svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 27l9 9 16-19"/></svg></div>
+      <h1>${me_ ? `Allt klárt, ${esc(me_)}` : 'Allt klárt'}</h1><p class="muted">Þú getur breytt þessu öllu í Stillingum hvenær sem er.</p>
+      <div class="glass sgroup">${row('Litaþema', PALETTES.find(p => p.id === settings.palette).name)}${row('Íþróttir', settings.sports.length)}${settings.sports.includes('lift') ? row('Þyngdarhjól', settings.wheel === 'off' ? 'Slökkt' : 'Kveikt') : ''}</div>
+      <button class="cta" data-act="setupgo" data-v="log">Skrá fyrstu æfinguna</button>
+      <button class="btn ghost block" style="margin-top:8px" data-act="setupgo" data-v="home">Skoða forsíðuna</button>
+      ${!canOfferInstall() ? '' : `<button class="btn ghost block" data-act="installhelp">Setja upp á heimaskjá</button>`}</div>`;
   } else if (gate === 'sports'){
-    view.innerHTML = `<div class="gate glass" style="margin-top:6vh"><div class="eyebrow" style="margin:0">Skref 1 af 2</div><h1>Hvaða íþróttir stundar þú?</h1>
+    view.innerHTML = `<div class="gate glass setup">${setupTop('Hvaða íþróttir stundar þú?')}
       <p class="muted">Þær birtast sem flísar þegar þú skráir æfingu. Hinar eru alltaf aðgengilegar undir „Fleiri íþróttir“ og þú getur breytt þessu í Stillingum.</p>
       <div class="sportpick plain">${Object.keys(TYPES).map(k => `<button type="button" class="spick" data-act="sportpick" data-k="${k}" aria-pressed="${sportOn(k)}">
         <b>${TYPES[k].name}</b><span class="ck" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span></button>`).join('')}</div>
       <button class="cta" data-act="sportsnext">Áfram</button></div>`;
   } else if (gate === 'about'){
-    view.innerHTML = `<div class="gate glass" style="margin-top:6vh"><div class="eyebrow" style="margin:0">Skref 2 af 2</div><h1>Um þig</h1>
+    view.innerHTML = `<div class="gate glass setup">${setupTop('Um þig')}
       <p class="muted">Allt valfrjálst. Með þessu getur appið reiknað BMI, áætlað hámarkspúls og sýnt þér framþróun.</p>
       ${privacyNote()}${aboutFields(null, true)}
-      <button class="cta" data-act="aboutonboard">Vista og byrja</button>
+      <button class="cta" data-act="aboutonboard">Vista</button>
       <button class="btn ghost block" style="margin-top:8px" data-act="aboutskip">Sleppa í bili</button>
       <p class="tiny" style="text-align:center">Þú getur alltaf breytt þessu í Stillingum eða undir Framfarir.</p></div>`;
   } else if (gate === 'error'){
@@ -714,6 +746,22 @@ function renderGate(){
     if (b) [...view.children].forEach(c => { if (c !== b) c.remove(); }); else view.innerHTML = BOOT_HTML;
   }
 }
+
+/* ---------- Uppsetning nýrra notenda (3.15) ----------
+   look → front → sports → gym (aðeins ef lyftingar eru valdar) → about → done. Hvert val gildir strax og er sjálfgefið ef ekkert er valið.
+   Skrefið geymist í settings.setup, svo uppsetningin heldur áfram þar sem frá var horfið ef appinu er lokað. */
+let setupName = '';
+const setupSteps = () => ['look', 'front', 'sports', ...(settings.sports.includes('lift') ? ['gym'] : []), 'about'];
+function setupTop(title, lead){
+  const L = setupSteps(), i = L.indexOf(gate);
+  return `<div class="sutop">${i > 0 ? `<button type="button" class="roundbtn glass" data-act="setupback" aria-label="Til baka">${ICON.l}</button>` : ''}
+      <div class="subar" role="img" aria-label="Skref ${i + 1} af ${L.length}">${L.map((_, k) => `<i class="${k < i ? 'on' : k === i ? 'on now' : ''}"></i>`).join('')}</div>
+      <button type="button" class="linkbtn" data-act="setupskip">Sleppa</button></div>
+    <h1>${title}</h1>${lead ? `<p class="muted">${lead}</p>` : ''}`;
+}
+function setupTo(g){ setSettingQuiet('setup', g === 'done' ? '' : g); gate = g; render(); window.scrollTo(0, 0); }
+const setupSports = () => [...document.querySelectorAll('[data-act="sportpick"][aria-pressed="true"]')].map(x => x.dataset.k);
+function setupEnd(tab){ trackSignup(); setSettingQuiet('setup', ''); attach(tab); window.scrollTo(0, 0); }
 
 /* Vikan */
 function renderHome(){
@@ -864,6 +912,7 @@ function renderLift(){
     const lastWork = ex.sets.filter(st => st.type !== 'warm').slice(-1)[0] || prevSame;
     kpLift = { sub: setLabel.replace(PENCIL, '').trim(), editing, btnLabel: editing ? 'Uppfæra sett' : btnLabel,
       kgTitle: kind === 'bw' ? (cur.mode === 'assist' ? 'Létting' : 'Aukaþyngd') : null,
+      prev: stype === 'warm' ? null : prevSame || last[last.length - 1] || null, stype,
       same: lastWork && num(lastWork.reps) ? String(num(lastWork.reps)) : '', last: prevSame && stype !== 'warm' ? setTxtFull(prevSame) : '' };
     body = `
       ${draft.plan ? `<div class="planbar"><span class="pill">${esc(draft.plan.name)}</span><span class="pill">${GOALS[draft.plan.goal] ? GOALS[draft.plan.goal].name : ''}</span></div>` : ''}
@@ -880,7 +929,8 @@ function renderLift(){
       ${ex.t && ex.t.note && !ex.sets.length ? `<div class="tiny" style="margin:-4px 4px 10px">${esc(ex.t.note)}</div>` : ''}
       <section class="glass setcard ${stype !== 'normal' ? 'st-' + stype : ''}" aria-label="${stype === 'warm' ? 'Upphitunarsett' : `Sett ${wi}`}">
         <div class="row1"><b>${setLabel}</b>
-          ${prevSame && stype !== 'warm' ? `<span class="lastpill"><span>Síðast </span>${setTxtFull(prevSame)}</span>` : (last.length && stype !== 'warm' ? `<span class="lastpill"><span>Síðast ${last.length} sett</span></span>` : '')}</div>
+          ${kind === 'reps' && whOn() && !tm ? `<button type="button" class="whgear" data-act="whgear"><span data-whgl></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`
+            : prevSame && stype !== 'warm' ? `<span class="lastpill"><span>Síðast </span>${setTxtFull(prevSame)}</span>` : (last.length && stype !== 'warm' ? `<span class="lastpill"><span>Síðast ${last.length} sett</span></span>` : '')}</div>
         ${!editing && !dropping && !tm ? `<div class="stypes ${kind !== 'reps' ? 'n3' : ''}" role="group" aria-label="Tegund setts">${[['normal', 'Venjulegt'], ['drop', 'Drop'], ['warm', 'Upphitun'], ['fail', 'Til þrots']].filter(([k]) => k !== 'drop' || kind === 'reps').map(([k, l]) =>
           `<button data-act="settype" data-v="${k}" aria-pressed="${stype === k}" class="sty-${k}">${l}</button>`).join('')}</div>` : ''}
         ${dropping ? `<ul class="droprows"><li class="dr done"><span class="tg d">1</span><span>Byrjun</span><b>${setTxt(dropping)}</b>${CHECK}</li>
@@ -962,6 +1012,7 @@ function setInputs(kind, cur){
         <div class="bwrow"><label for="bwin">Líkamsþyngd</label><span class="unitwrap"><input class="in" id="bwin" data-field="bwRaw" ${kpf('dec', 'f-bw')} placeholder="t.d. 80" value="${esc(draft.bwRaw || '')}"><span class="unit">kg</span></span>
           <span class="bwtot" data-bwtot aria-live="polite">${bwTotHtml()}</span></div>
         <div class="divider"></div>${reps}`; }
+  if (whOn()) return whHtml(cur);
   return `<div class="stepper">
           <button data-act="step" data-k="kg" data-d="-1" aria-label="Minnka þyngd">−</button>
           <div class="val"><input data-cur="kg" data-kp="kg" data-kpid="c-kg" data-kpdock inputmode="${kpIm('decimal')}" autocomplete="off" aria-label="Þyngd í kg" value="${esc(cur.kg)}" placeholder="0"><div class="u">kg</div></div>
@@ -1306,7 +1357,7 @@ function startDraft(type, existing){
     draft = {id: uid(), profileId: state.active, type, sub: firstSub(type), date: ui.presetDate || today(), notes: '', distRaw: '', durRaw: '', exercises: []}; ui.presetDate = null;
     if (type === 'lift'){ draft.exercises = []; draft.cur = 0; if (draft.date === today()) draft.startedAt = Date.now(); }   /* eldri dagur: engin klukka, tíminn er skráður sjálfur */
   }
-  saveDraft(); ui.tab = 'log'; render(); window.scrollTo(0, 0);
+  saveDraft(); ui.tab = 'log'; render(); exTop();
   if (type === 'lift' && !existing) openExPicker();
 }
 function saveLog(){
@@ -1442,6 +1493,7 @@ function distStep(){
 }
 const curEx = () => draft && draft.exercises && draft.exercises[draft.cur];
 function doneSet(secDone){
+  if (whl) whl.settle();   /* hjólið enn á ferð: talan sem það stefnir á gildir */
   const ex = curEx(); if (!ex) return;
   const kind = exKind(ex);
   let st;
@@ -1495,12 +1547,13 @@ function afterWorkSet(ex, st){
     const k = g.idx.indexOf(draft.cur);
     if (k < g.idx.length - 1){ draft.lastSetAt = null; draft.cur = g.idx[k + 1]; }
     else { draft.lastSetAt = Date.now(); draft.cur = g.idx[0]; }
-    justLogged = null; saveDraft(); render(); window.scrollTo(0, 0); return;
+    justLogged = null; saveDraft(); render(); exTop(); return;
   }
   draft.lastSetAt = Date.now(); saveDraft(); render();
 }
 function flashLogged(ex, label, si){
   justLogged = { ei: draft.cur, si, label, at: Date.now() };
+  if (whl) whl.bump();
   if (navigator.vibrate) try { navigator.vibrate(25); } catch(e){}
   clearTimeout(justLoggedT); justLoggedT = setTimeout(() => {
     if (!draft || curEx() !== ex) return;
@@ -1570,6 +1623,7 @@ function step(k, dir){
   const v = num(ex.cur[k]) || 0, nv = snapStep(v, k === 'reps' ? 1 : kgIncOf(v), dir);
   ex.cur[k] = k === 'kg' ? fmtIn(nv) : String(nv); ex.touched = true;
   const inp = view.querySelector(`input[data-cur="${k}"]`); if (inp) inp.value = ex.cur[k];
+  whTyped(k);
   saveDraft(); if (k === 'kg') paintBwTot();
   if (kp) kp.sync();   /* fasta talnaborðið (opinn Fold) sýnir sömu tölu og plötur */
 }
@@ -1580,12 +1634,130 @@ const snapStep = (v, inc, dir) => { const q = v / inc; return Math.max(0, Math.r
 /* Lyklaborð símans opnast ekki í reitum talnaborðsins þegar það er virkt (inputmode="none") */
 function kpIm(mode){ return kp && kp.active() ? 'none' : mode; }
 const kgIncOf = v => settings.kgStep === 'auto' ? (v < 20 ? 1 : 2.5) : (parseFloat(settings.kgStep) || 2.5);
-function isBarbell(ex){
-  const m = ex && EXMETA[ex.exId];
-  return m ? m.eq === 'bar' : !!(ex && /st[öo]ng|stanga|barbell/i.test(ex.name || exName(ex.exId) || ''));
-}
+const isBarbell = ex => !!ex && gearOf(ex) === 'bar';
 const barOf = ex => Number(settings.barEx[ex.exId] || settings.barKg) || 20;
 function kpExOf(inp){ return inp.dataset.cur ? curEx() : draft && (draft.exercises || [])[+inp.dataset.sei]; }
+
+/* ---------- Þyngdarhjólið (wheel.js, 3.15) ---------- */
+/* Vafrar án ResizeObserver (og prófanir í jsdom) fá gömlu − og + takkana */
+const whOn = () => !!whl && settings.wheel !== 'off';
+/* Búnaður: [heiti, mesta þyngd á hjólinu]. Hjólið fer hærra ef notandinn á þyngri sett, og talnaborðið tekur við hvaða þyngd sem er. */
+const GEARS = { bar: ['Stöng', 400], db: ['Handlóð', 80], stack: ['Tæki með pinna', 150], plate2: ['Plötutæki, báðum megin', 400], plate1: ['Plötutæki, á einn stað', 400] };
+/* Tæki sem plötum er yfirleitt hlaðið á. Notandinn getur valið annan búnað fyrir hverja æfingu (settings.gearEx). */
+const PLATE2 = new Set(['Fótapressa', 'Hack squat', 'Hnébeygja í Smith-vél', 'Breið brjóstpressa í vél', 'Róður í vél', 'Fótarétta', 'Mjaðmalyfta í vél']), PLATE1 = new Set(['Kálfalyfta sitjandi', 'Beltishnébeygja']);
+function gearOf(ex){
+  const own = settings.gearEx[ex.exId]; if (GEARS[own]) return own;
+  const m = EXMETA[ex.exId], n = (m && m.name) || ex.name || exName(ex.exId) || '';
+  if (m) return m.eq === 'bar' ? 'bar' : m.eq === 'db' ? 'db' : PLATE2.has(n) ? 'plate2' : PLATE1.has(n) ? 'plate1' : 'stack';
+  return /st[öo]ng|stanga|barbell/i.test(n) ? 'bar' : /handl[óo]ð|dumbbell|ketilbj|kettlebell|\bdb\b|\bkb\b/i.test(n) ? 'db' : 'stack';
+}
+/* Þrepin á hjólinu, sömu skref og − og + (kgStep). Á stöng er fyrsta þrepið stöngin sjálf. */
+const whLists = {};
+function whList(gear, bar, top){
+  const cap = GEARS[gear][1], max = top > cap ? Math.min(990, Math.ceil((top + 20) / 10) * 10) : cap, key = [gear, bar, max, settings.kgStep].join('|');
+  if (whLists[key]) return whLists[key];
+  const L = [0]; let v = 0; if (gear === 'bar'){ v = bar; L.push(v); }
+  while ((v = snapStep(v, kgIncOf(v), 1)) <= max + 1e-9) L.push(v);
+  return whLists[key] = L;
+}
+/* Þyngsta sett í æfingunni, í fyrri æfingum og í þessari lotu */
+function whBest(ex){
+  let b = 0; const see = st => { if (realSet(st)) b = Math.max(b, num(st.kg) || 0); };
+  mySessions(draft.profileId).forEach(s => { if (s.id !== draft.id) (s.exercises || []).forEach(e => { if (e.exId === ex.exId) (e.sets || []).forEach(see); }); });
+  ex.sets.forEach((st, i) => { if (i !== draft.editSet) see(st); });
+  return b;
+}
+function whCfg(){
+  const ex = curEx(), L = kpLift || {}, g = gearOf(ex), m = (EXMETA[ex.exId] || {}).m || muscleOf(ex.exId), v = num(ex.cur.kg) || 0, best = whBest(ex), last = L.prev ? num(L.prev.kg) || 0 : 0;
+  const bar = barOf(ex), top = Math.max(v, best, last), r = num(ex.cur.reps) || 0, max = Math.max(top, GEARS[g][1]), unit = max > 200 ? 10 : 5;
+  return { key: `${draft.id}|${draft.cur}|${ex.exId}`, gear: g.replace(/\d$/, ''), sides: g === 'plate1' ? 1 : 2, bar, mach: m === 'back' ? 'row' : m === 'legs' || m === 'glutes' ? 'leg' : 'chest',
+    unit, rows: Math.ceil(max / unit), record: !!best && L.stype !== 'warm' && L.stype !== 'drop',
+    kg: { v, txt: String(ex.cur.kg ?? ''), list: whList(g, bar, top), last, best },
+    reps: { v: r, txt: String(ex.cur.reps ?? ''), list: Array.from({ length: Math.max(50, r) + 1 }, (_, i) => i), last: L.prev ? num(L.prev.reps) || 0 : 0, best: 0 } };
+}
+/* Plötur fyrir teikninguna. Ef þyngdin gengur ekki upp með plötum notandans eru sýndar þær sem komast næst fyrir neðan. */
+function whPlates(kg, C){
+  const bar = C.gear === 'bar' ? C.bar : 0, k = C.gear === 'plate' && C.sides === 1 ? 2 : 1;
+  let r = platesFor(kg * k, bar, settings.plates); if (r.state === 'near' && r.lo > bar) r = platesFor(r.lo, bar, settings.plates);
+  return r.state === 'ok' ? r.per : [];
+}
+function whMsg(C){
+  const v = C.kg.v, L = kpLift || {}; if (!v) return ['', 'Dragðu hjólið til að velja þyngd'];
+  if (L.stype === 'warm') return ['', 'Upphitun, telst ekki í met'];
+  if (C.record && v > C.kg.best) return ['met', `Yrði nýtt met, áður ${nf(C.kg.best, 2)} kg`];
+  if (C.record && v === C.kg.best) return ['met', 'Jafnt metinu þínu'];
+  const d = Math.round((v - C.kg.last) * 100) / 100, was = L.prev ? setTxtFull(L.prev) : ''; if (!C.kg.last) return ['', 'Fyrsta skiptið'];
+  return d ? [d > 0 ? 'up' : '', `${d > 0 ? '+' : '−'}${nf(Math.abs(d), 2)} kg, síðast ${was}`] : ['', `Síðast ${was}`];
+}
+function whPl(C){
+  const v = C.kg.v, near = r => `<span>Næst með plötunum þínum:</span> ${[r.lo, r.hi].filter(x => x > 0).map(x => `<button type="button" class="kpnear" data-act="whkg" data-v="${x}">${fmtIn(x)} kg</button>`).join(' ')}`;
+  if (C.gear === 'db') return '';
+  if (C.gear === 'stack'){ if (!v) return ''; const a = Math.round(v % C.unit * 100) / 100; return a ? `<span>Pinninn í</span> <b>${fmtIn(v - a)} kg</b> <span>og aukalóð</span> <b>${fmtIn(a)} kg</b>` : `<span>Pinninn í</span> <b>${fmtIn(v)} kg</b>`; }
+  if (!v) return '';
+  const one = C.gear === 'plate' && C.sides === 1, k = one ? 2 : 1, r = platesFor(v * k, C.gear === 'bar' ? C.bar : 0, settings.plates);
+  if (r.state === 'ok') return r.per.length ? `<span>${one ? 'Plötur:' : 'Á hvora hlið:'}</span> <b>${plateText(r.per)}</b>` : '<b>Aðeins stöngin</b>';
+  if (r.state === 'light') return '<span>Léttara en stöngin</span>';
+  return r.state === 'near' ? near({ lo: r.lo / k, hi: r.hi == null ? null : r.hi / k }) : '';
+}
+const whGearLbl = C => C.gear === 'bar' ? `Stöng ${C.bar} kg` : C.gear === 'db' ? 'Handlóð' : C.gear === 'stack' ? 'Tæki' : 'Plötutæki';
+function whHtml(cur){
+  const tile = (k, unit, inp) => `<div class="whv" data-k="${k}">${inp}<span class="whn" data-whn="${k}" aria-hidden="true"></span><span class="u">${unit}</span>
+      <button type="button" class="whsel" data-act="whmode" data-v="${k}" aria-label="${k === 'kg' ? 'Stilla þyngd með hjólinu' : 'Stilla endurtekningar með hjólinu'}"></button></div>`;
+  const sign = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  return `<div class="whl">
+      <div class="whmsg" data-whmsg></div>
+      <canvas class="whg" aria-hidden="true"></canvas>
+      <div class="whpl" data-whpl></div>
+      <div class="whvals">${tile('kg', 'kg', `<input data-cur="kg" data-kp="kg" data-kpid="c-kg" data-kpdock inputmode="${kpIm('decimal')}" autocomplete="off" aria-label="Þyngd í kg" value="${esc(cur.kg)}" placeholder="0">`)}
+        ${tile('reps', 'reps', `<input data-cur="reps" data-kp="reps" data-kpid="c-reps" data-kpdock inputmode="${kpIm('numeric')}" autocomplete="off" aria-label="Endurtekningar" value="${esc(cur.reps)}" placeholder="0">`)}</div>
+      <div class="whbox"><canvas class="whdial" tabindex="0" role="slider"></canvas>
+        <button type="button" class="whpm dn" data-whstep="-1" aria-label="Minnka">${sign('M5 12h14')}</button><button type="button" class="whpm up" data-whstep="1" aria-label="Auka">${sign('M5 12h14M12 5v14')}</button></div>
+    </div>`;
+}
+/* Textarnir í kringum teikninguna fylgja tölunni */
+let whC = null, whSaveT = null, whPaintT = 0;
+function whText(){
+  const n = view.querySelector('.setcard'); if (!n || !whC) return;
+  const put = (s, h, cls) => { const e = n.querySelector(s); if (!e) return; if (e.dataset.h !== h){ e.dataset.h = h; e.innerHTML = h; } if (cls != null) e.className = cls; };
+  const [k, t] = whMsg(whC); put('[data-whmsg]', t, `whmsg ${k}`); put('[data-whpl]', whPl(whC)); put('[data-whgl]', whGearLbl(whC));
+}
+function whMount(){
+  if (!whl) return; const n = gate === 'app' && ui.tab === 'log' && draft ? view.querySelector('.whl') : null;
+  if (!n){ whC = null; whl.set(null); return; }
+  whC = whCfg(); whText(); whl.set(n, whC);
+}
+/* Ný æfing opnuð: efst á skjánum, eða nógu neðarlega til að hjólið og „Skrá“ sjáist ef skjárinn er lágur (heitið helst þó í sýn) */
+function exTop(){
+  window.scrollTo(0, 0);
+  const n = view.querySelector('.setcard .whl'); if (!n) return;
+  const btn = view.querySelector('.setcard .setbtns, .setcard > .bigbtn'), nm = view.querySelector('.exhead .nm'), tb = document.querySelector('.tabs'); if (!btn || !nm) return;
+  const t = tb && tb.getBoundingClientRect(), floor = t && t.width > t.height && t.top > window.innerHeight / 2 ? t.top - 14 : window.innerHeight;
+  const need = btn.getBoundingClientRect().bottom + 10 - floor, cap = nm.getBoundingClientRect().top - 12;
+  if (need > 0 && cap > 0) window.scrollTo(0, Math.min(need, cap));
+}
+/* Tala kom annars staðar frá en af hjólinu (talnaborð, lyklaborð, örvatakkar) */
+function whTyped(k){ if (!whC || !whl) return; const ex = curEx(), v = num(ex.cur[k]) || 0; whl.typed(k, v, String(ex.cur[k] ?? '')); if (k === 'kg') whText(); }
+/* Notandinn sneri hjólinu */
+function whPick(k, v){
+  const ex = curEx(); if (!ex || !ex.cur) return;
+  ex.cur[k] = v ? fmtIn(v) : ''; ex.touched = true;
+  const inp = view.querySelector(`input[data-cur="${k}"]`); if (inp) inp.value = ex.cur[k];
+  if (k === 'kg') whText();
+  clearTimeout(whSaveT); whSaveT = setTimeout(saveDraft, 200);
+  if (kp && !whPaintT) whPaintT = requestAnimationFrame(() => { whPaintT = 0; kp.sync(); });   /* fasta talnaborðið (opinn Fold) sýnir sömu tölu */
+}
+function whSetKg(v){ const ex = curEx(); if (!ex) return; ex.cur.kg = fmtIn(v); ex.touched = true; const i = view.querySelector('input[data-cur="kg"]'); if (i) i.value = ex.cur.kg; whTyped('kg'); saveDraft(); if (kp) kp.sync(); }
+function whMode(k){ if (!whl) return; whl.setMode(k); if (kp && document.body.classList.contains('kp-dock')){ kp.retarget(`c-${k}`); kp.sync(); } }
+/* Val á búnaði fyrir æfinguna, með lítilli mynd af hverjum */
+function openGear(){
+  const ex = curEx(); if (!ex) return; const g = gearOf(ex), mach = whC ? whC.mach : 'chest', bar = barOf(ex);
+  openSheet('Hvað ertu að nota?', `<p class="muted" style="margin-top:0">Myndin fylgir búnaðinum. Appið man valið fyrir <b>${esc(ex.name || exName(ex.exId))}</b>.</p>
+    <div class="whopts" role="group" aria-label="Búnaður">${Object.entries(GEARS).map(([k, [n]]) => `<button data-act="whgearset" data-v="${k}" aria-pressed="${k === g}"><canvas data-whth="${k}" aria-hidden="true"></canvas><b>${n}</b></button>`).join('')}</div>
+    ${g === 'bar' ? `<div class="grp">Þyngd stangar</div><div class="bwseg" role="group" aria-label="Þyngd stangar">${[20, 15, 10].map(x => `<button data-act="whbar" data-v="${x}" aria-pressed="${x === bar}">${x} kg</button>`).join('')}</div>` : ''}`);
+  if (whl) document.querySelectorAll('canvas[data-whth]').forEach(c => { const k = c.dataset.whth;
+    whl.thumb(c, { gear: k.replace(/\d$/, ''), sides: k === 'plate1' ? 1 : 2, bar: 20, mach, unit: 5, rows: 20, kg: { v: 22.5, best: 0 }, reps: { v: 8 } }, k === 'db' || k === 'stack' ? null : [25, 10, 2.5]); });
+}
+
 /* Allir talnareitir nema þyngd og reps í lyftingum. Tegundir (data-kp):
      kg    þyngd (með −/+ skrefum),  km | dec  tala með kommu,  int  heil tala (data-kpmax: mesti fjöldi stafa),
      dur   tími, mín eða klst:mín:sek,  sec  tími í setti, mín:sek (báðir með „:“) */
@@ -1636,11 +1808,11 @@ function kpAct(name, inp, arg){
   if (name === 'bar'){
     const ex = kpExOf(inp); if (!ex) return;
     const list = [20, 15, 10], nx = list[(list.indexOf(barOf(ex)) + 1) % list.length];
-    setSettingQuiet('barEx', { ...settings.barEx, [ex.exId]: String(nx) }); return;
+    setSettingQuiet('barEx', { ...settings.barEx, [ex.exId]: String(nx) }); if (whC) whMount(); return;
   }
   if (name === 'next'){
     if (d.kp === 'kg') return d.cur ? view.querySelector('input[data-cur="reps"]') : view.querySelector(`input[data-sei="${d.sei}"][data-ssi="${d.ssi}"][data-sk="reps"]`);
-    if (d.cur){ kp.retarget('c-kg'); doneSet(); return 'done'; }
+    if (d.cur){ kp.retarget('c-kg'); if (whl) whl.setMode('kg'); doneSet(); return 'done'; }
     return view.querySelector(`input[data-sei="${d.sei}"][data-ssi="${+d.ssi + 1}"][data-sk="kg"]`) || 'close';
   }
 }
@@ -2281,7 +2453,7 @@ function aboutFields(a, withFirst){
   return `
     <div class="ff"><label for="ab_birth">Fæðingardagur</label><input class="in" id="ab_birth" type="date" value="${esc(a.birthDate || '')}" max="${today()}"></div>
     <div class="ff"><span class="flabel">Kyn</span><div class="opts" style="padding:0" role="group" aria-label="Kyn">${SEXES.map(([v, l]) =>
-      `<button type="button" class="chip" data-act="aboutsex" data-v="${v}" aria-pressed="${(a.sex || '') === v && (v !== '' || a.sex !== undefined)}">${l}</button>`).join('')}</div></div>
+      `<button type="button" class="chip" data-act="aboutsex" data-v="${v}" aria-pressed="${(a.sex || '') === v && (v !== '' || a.sex !== undefined)}">${curLang === 'en' ? { male: 'Male', female: 'Female', other: 'Other' }[v] || 'Prefer not to say' : l}</button>`).join('')}</div></div>
     <div class="fgrid">
       ${numField('ab_height', 'Hæð', 'cm', a.heightCm)}
       ${withFirst ? numField('ab_weight', 'Þyngd', 'kg', null) : numField('ab_tw', 'Markþyngd', 'kg', a.targetWeight)}
@@ -3112,7 +3284,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.14.6';
+const APP_VERSION = '3.15';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -4181,7 +4353,7 @@ function draftFrom(src){
     draft.exercises = src.exercises.map(e => { const ex = { exId: e.exId, name: e.name || exName(e.exId), sets: [] }; ex.cur = suggestion(ex); if (draft.type !== 'lift') ex.sets.push({ ...ex.cur }); return ex; });
     draft.cur = 0;
   }
-  saveDraft(); closeSheet(); ui.tab = 'log'; render(); window.scrollTo(0, 0);
+  saveDraft(); closeSheet(); ui.tab = 'log'; render(); exTop();
 }
 function quickSection(){
   const rec = quickItems(), tpl = settings.templates || [];
@@ -4265,6 +4437,7 @@ function openSheet(title, html, o = {}){
 function closeSheet(){
   const was = sheetOpen(), a = document.activeElement;
   if (was && a && a.matches('input, textarea') && $('#sheet').contains(a)) a.blur();   /* lyklaborðið lokast með glugganum */
+  if (nwTour && $('#sheet .nwwh')){ nwTour.stop(); nwTour = null; $('#sheet .nwwh').remove(); }      /* sjálfspilandi hjólið gengur ekki áfram í lokuðum glugga */
   stopComments(); $('#sheet').classList.remove('open'); $('#sheetBg').classList.remove('open'); if (pendingRender) softRender();
   if (was && sheetReturn && sheetReturn.isConnected) try { sheetReturn.focus({ preventScroll: true }); } catch(_){}
   sheetReturn = null;
@@ -4386,7 +4559,7 @@ function swapExercise(ei, id){
   if (old.ss) ex.ss = old.ss;
   if (old.t && same) ex.t = { sets: old.t.sets, lo: old.t.lo, hi: old.t.hi, rest: old.t.rest, role: old.t.role, slot: old.t.slot };   /* markmið plansins haldast, en ekki þyngdin sem átti við hina æfinguna */
   ex.cur = suggestion(ex); exs[ei] = ex; resetSetEdit(); draft.cur = ei; justLogged = null;
-  saveDraft(); closeSheet(); render(); window.scrollTo(0, 0); toast(`Ný æfing: ${e.name}`);
+  saveDraft(); closeSheet(); render(); exTop(); toast(`Ný æfing: ${e.name}`);
 }
 function pickExercise(id){ if (exSwapAt != null) swapExercise(exSwapAt, id); else addExercise(id); }
 function addExercise(id){
@@ -4396,7 +4569,7 @@ function addExercise(id){
   if (draft.type === 'lift' && draft.dropOf != null) endDropSilently();   /* drop-sett fylgir ekki yfir í aðra æfingu */
   if (at >= 0) draft.cur = at;
   else { const ex = {exId: id, name: e.name, sets: []}; ex.cur = suggestion(ex); if (draft.type !== 'lift') ex.sets.push({ ...ex.cur }); draft.exercises.push(ex); draft.cur = draft.exercises.length - 1; }
-  draft.editSet = null; saveDraft(); closeSheet(); render(); window.scrollTo(0, 0);
+  draft.editSet = null; saveDraft(); closeSheet(); render(); exTop();
 }
 function openSettings(){
   if (ui.tab !== 'settings') prevTab = ui.tab;
@@ -4505,7 +4678,7 @@ function renderSettings(){
 
     <div class="sec-h">Hjálp og ábendingar</div>
     <div class="glass sgroup">
-      <button class="srow fbrow" data-act="newsopen"><span class="fbic" aria-hidden="true">✨</span><span>Nýjungar í útgáfu ${NEWS}<div class="tiny">Nýtt vöðvakort og uppgjör ársins</div></span>${ICON.r}</button>
+      <button class="srow fbrow" data-act="newsopen"><span class="fbic" aria-hidden="true">✨</span><span>Nýjungar í útgáfu ${NEWS}<div class="tiny">Þyngdarhjól þegar þú skráir lyftingar</div></span>${ICON.r}</button>
       <button class="srow fbrow" data-act="fbopen" data-v="idea"><span class="fbic" aria-hidden="true">💡</span><span>Senda hugmynd<div class="tiny">Viðbót eða breyting sem væri gaman að sjá</div></span>${ICON.r}</button>
       <button class="srow fbrow" data-act="fbopen" data-v="bug"><span class="fbic" aria-hidden="true">🐞</span><span>Tilkynna villu<div class="tiny">Eitthvað virkar ekki eins og það á að gera</div></span>${ICON.r}</button>
       <button class="srow fbrow" data-act="fbopen" data-v="other"><span class="fbic" aria-hidden="true">💬</span><span>Annað<div class="tiny">Hrós, spurning eða annað</div></span>${ICON.r}</button>
@@ -4639,7 +4812,7 @@ async function loadSettings(){
   } catch(e){ console.warn('settings', e); }
 }
 function setSetting(key, value){
-  if (['weekStyle', 'palette', 'theme', 'sportPalette'].includes(key)) trackAppearance(key, settings[key], value);
+  if (!newSignup && ['weekStyle', 'palette', 'theme', 'sportPalette'].includes(key)) trackAppearance(key, settings[key], value);
   settings = normalize({ ...settings, [key]: value }); commitSettings();
   if (key === 'lang'){ applyLang(value); render(); }
 }
@@ -4666,13 +4839,13 @@ function applyData(data){
   const saved = LS.get(activeKey());
   state.active = state.profiles.some(p => p.id === saved) ? saved : me.uid;
 }
-function attach(){
+function attach(tab){
   attachGoals();
   if (Store.subscribeInbox && !inboxUnsub) inboxUnsub = Store.subscribeInbox(me.uid, list => { inbox = list; if (ui.tab === 'home') softRender(); }, e => console.warn('inbox', e));
   if (Store.subscribeMeasurements && !measUnsub)
     measUnsub = Store.subscribeMeasurements(me.uid, list => { measurements = list; if (ui.tab === 'progress' || ui.tab === 'settings') softRender(); }, e => console.warn('measurements', e));
   draft = loadDraft();
-  ui.tab = draft ? 'log' : (settings.startTab === 'log' ? 'log' : 'home');
+  ui.tab = draft ? 'log' : tab || (settings.startTab === 'log' ? 'log' : 'home');
   gate = 'loading'; render();
   if (unsub){ unsub(); unsub = null; }
   unsub = Store.subscribe(hid, data => {
@@ -4700,7 +4873,9 @@ async function afterAuth(user){
   await loadSettings();
   await loadAbout();
   if (joinTarget && joinTarget !== hid) toast('Þú ert nú þegar í öðru heimili');
-  clearJoinParam(); attach();
+  clearJoinParam();
+  if (settings.setup){ newSignup = true; gate = settings.setup; render(); return; }      /* uppsetningin var ekki kláruð */
+  attach();
 }
 
 /* ---------- Atburðir ---------- */
@@ -4746,7 +4921,7 @@ document.addEventListener('click', async e => {
   if (!b) return;
   const d = b.dataset;
   if (d.react !== undefined && b.closest('#reactPop')){ giveReact(d.react); return; }
-  if (d.tab){ ui.tab = d.tab; render(); window.scrollTo(0, 0); return; }
+  if (d.tab){ ui.tab = d.tab; render(); exTop(); return; }
   if (d.pid){ if (d.pid !== state.active) nextFx = 'swap'; setActive(d.pid); if (draft && isNewDraft()){ draft.profileId = d.pid; draft.bwRaw = null; (draft.exercises || []).forEach(x => { if (!x.sets.length) x.cur = suggestion(x); }); saveDraft(); } render(); return; }
   if (d.newtype){ ui.moreOpen = false; startDraft(d.newtype); return; }
   if (d.edit){ const s = state.sessions.find(x => x.id === d.edit); if (s){ if (!okToDrop()) return; closeSheet(); if (s.profileId !== state.active) setActive(s.profileId); startDraft(s.type, s); } return; }
@@ -4794,7 +4969,7 @@ document.addEventListener('click', async e => {
       try {
         hid = d.act === 'create' ? await Store.createHousehold(me, name) : await Store.joinHousehold(me, joinTarget, name);
         clearJoinParam(); await loadSettings(); newSignup = true; if (d.act === 'join') bump('totals', { couples: 1 });
-        gate = 'sports'; render(); if (d.act === 'join') toast('Velkomin í heimilið');
+        setupName = name; setupTo('look'); if (d.act === 'join') toast('Velkomin í heimilið');
       } catch(err){ console.error(err); b.disabled = false;
         toast(d.act === 'join' ? 'Gat ekki gengið í heimilið. Er hlekkurinn réttur og ekki þegar tveir í því?' : 'Gat ekki stofnað heimili'); }
       break; }
@@ -4900,13 +5075,15 @@ document.addEventListener('click', async e => {
     case 'aboutedit': openAbout(); break;
     case 'aboutsave': if (saveAboutFrom(false)){ closeSheet(); render(); toast('Upplýsingar vistaðar'); } break;
     case 'sportpick': b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); break;
-    case 'sportsnext': { const sel = [...document.querySelectorAll('[data-act="sportpick"][aria-pressed="true"]')].map(x => x.dataset.k);
+    case 'sportsnext': { const sel = setupSports();
       if (!sel.length) return toast('Veldu að minnsta kosti eina íþrótt');
-      settings = normalize({ ...settings, sports: sel }); applyAppearance(settings); writeLocal(settings);
-      if (Store.saveSettings) Store.saveSettings(me.uid, settings).catch(() => {});
-      gate = 'about'; render(); window.scrollTo(0, 0); break; }
-    case 'aboutonboard': if (saveAboutFrom(true)){ trackSignup(); attach(); } break;
-    case 'aboutskip': trackSignup(); attach(); break;
+      setSettingQuiet('sports', sel); setupTo(sel.includes('lift') ? 'gym' : 'about'); break; }
+    case 'setupnext': { const L = setupSteps(); setupTo(L[L.indexOf(gate) + 1] || 'done'); break; }
+    case 'setupback': { if (gate === 'sports'){ const sel = setupSports(); if (sel.length) setSettingQuiet('sports', sel); } const L = setupSteps(); setupTo(L[Math.max(0, L.indexOf(gate) - 1)]); break; }
+    case 'setupskip': setupEnd(); break;
+    case 'setupgo': setupEnd(d.v); break;
+    case 'aboutonboard': if (saveAboutFrom(true)){ trackSignup(); setupTo('done'); } break;
+    case 'aboutskip': trackSignup(); setupTo('done'); break;
     case 'measurenew': openMeasure(null); break;
     case 'measuresave': saveMeasure(d.id || null); break;
     case 'measuredel': if (confirm('Eyða þessari mælingu?')){ measurements = measurements.filter(x => x.id !== d.id); Store.deleteMeasurement(me.uid, d.id).catch(fail('Eyðing')); closeSheet(); render(); toast('Mælingu eytt'); } break;
@@ -4929,7 +5106,7 @@ document.addEventListener('click', async e => {
     case 'wprev': ui.weekOffset--; nextFx = 'wkp'; render(); break;
     case 'wnext': if (ui.weekOffset < 0){ ui.weekOffset++; nextFx = 'wkn'; render(); } break;
     case 'pickex': openExPicker(); break;
-    case 'curex': if (draft.dropOf != null) endDropSilently(); draft.cur = +d.ei; draft.editSet = null; saveDraft(); render(); window.scrollTo(0, 0); break;
+    case 'curex': if (draft.dropOf != null) endDropSilently(); draft.cur = +d.ei; draft.editSet = null; saveDraft(); render(); exTop(); break;
     case 'settype': draft.setType = d.v; saveDraft(); render(); break;
     case 'dropend': endDrop(); break;
     case 'ssopen': openSsPair(); break;
@@ -4937,6 +5114,11 @@ document.addEventListener('click', async e => {
     case 'ssunpair': ssUnpair(); break;
     case 'step': step(d.k, +d.d); break;
     case 'doneset': doneSet(); break;
+    case 'whmode': whMode(d.v); break;
+    case 'whkg': whSetKg(+d.v); break;
+    case 'whgear': openGear(); break;
+    case 'whgearset': { const ex = curEx(); if (!ex) break; setSettingQuiet('gearEx', { ...settings.gearEx, [ex.exId]: d.v }); closeSheet(); render(); break; }
+    case 'whbar': { const ex = curEx(); if (!ex) break; setSettingQuiet('barEx', { ...settings.barEx, [ex.exId]: d.v }); closeSheet(); render(); break; }
     case 'bwmode': { const ex = curEx(); if (!ex || !ex.cur) break; ex.cur.mode = d.v; if (d.v === 'body') ex.cur.kg = ''; saveDraft(); render(); break; }
     case 'secpre': { const ex = curEx(); if (!ex || !ex.cur) break; ex.cur.sec = secRaw(+d.v); const inp = view.querySelector('input[data-cur="sec"]'); if (inp) inp.value = ex.cur.sec; saveDraft(); paintTimedLbl(); break; }
     case 'timedgo': timedStart(); break;
@@ -4947,7 +5129,7 @@ document.addEventListener('click', async e => {
       c.kind = d.v; Store.putExercise(hid, c).catch(fail('Vistun æfingar')); ex.cur = suggestion(ex); saveDraft(); render(); break; }
     case 'donelast': doneLast(); break;
     case 'editset': { if (draft.dropOf != null) endDropSilently(); const ex = curEx(), st = ex.sets[+d.si]; if (draft.editSet == null) draft.editPrev = { ...ex.cur };
-      draft.editSet = +d.si; ex.cur = curOf(ex, st); if (st.add != null && num(st.bw)) draft.bwRaw = fmtIn(st.bw); saveDraft(); render(); window.scrollTo(0, 0); break; }
+      draft.editSet = +d.si; ex.cur = curOf(ex, st); if (st.add != null && num(st.bw)) draft.bwRaw = fmtIn(st.bw); saveDraft(); render(); exTop(); break; }
     case 'canceledit': { const ex = curEx(); draft.editSet = null; ex.cur = draft.editPrev || suggestion(ex); draft.editPrev = null; saveDraft(); render(); break; }
     case 'editdropstop': break;
     case 'rmset': { const ex = curEx(); ex.sets.splice(+d.si, 1); if (draft.editSet != null) ex.cur = draft.editPrev || ex.cur;
@@ -5057,6 +5239,7 @@ if (window.ResizeObserver){ const ro = new ResizeObserver(measureTabs); const tb
 setTimeout(measureTabs, 300);
 /* „Klára æfingu“: skráir settið ef tölur eru í reitunum, og fer svo í næstu æfingu (eða opnar val á næstu) */
 function doneLast(){
+  if (whl) whl.settle();
   const ex = curEx(); if (!ex) return;
   /* „Næsta æfing“ skráir tölurnar á skjánum sem sett aðeins ef ekkert sett er komið, eða ef notandinn breytti þeim eftir síðasta skráða sett.
      Annars eru þetta bara tillögur að næsta setti og ekki á að skrá þær (ábending 29. nóv.: auka sett skráðist við „Næsta æfing“). */
@@ -5064,7 +5247,7 @@ function doneLast(){
   else if (!ex.sets.length) return toast('Skráðu að minnsta kosti eitt sett fyrst');
   draft.editSet = null; if (draft.dropOf != null) endDropSilently();
   const g = ssGroup(draft.exercises, draft.cur); if (g) draft.cur = g.idx[g.idx.length - 1];
-  if (draft.cur < draft.exercises.length - 1){ draft.cur++; saveDraft(); render(); window.scrollTo(0, 0); toast(`Næst: ${curEx().name || exName(curEx().exId)}`); }
+  if (draft.cur < draft.exercises.length - 1){ draft.cur++; saveDraft(); render(); exTop(); toast(`Næst: ${curEx().name || exName(curEx().exId)}`); }
   else { saveDraft(); render(); openExPicker(); }
 }
 /* Netsamband: allt vistast í símanum og sendist þegar netið kemur */
@@ -5098,6 +5281,7 @@ document.addEventListener('submit', async e => {
    Safari og sumir Android-vafrar afvelja aftur við mouseup rétt eftir focus, því er það stöðvað í stutta stund. */
 const isNumIn = t => t && t.tagName === 'INPUT' && (!!t.dataset.kp || /^(decimal|numeric)$/.test(t.getAttribute('inputmode') || ''));
 let numFocusAt = 0;
+document.addEventListener('focusin', e => { const t = e.target; if (whl && t.dataset && t.dataset.cur && t.closest('.whl')) whl.setMode(t.dataset.cur); });
 document.addEventListener('focusin', e => {
   const t = e.target; if (!isNumIn(t) || !t.value || (kp && kp.quiet)) return;
   numFocusAt = Date.now(); try { t.select(); } catch(_){}
@@ -5109,7 +5293,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'cmtext'){ updateCount(); return; }
   if (t.id === 'fbtext'){ fbDraft.text = t.value; const c = $('#fbcount'); if (c) c.textContent = `${t.value.length} / 1500`; const b = $('[data-act="fbsend"]'); if (b) b.disabled = !t.value.trim(); return; } if (!draft || !view.contains(t)) return;
-  if (t.dataset.cur){ const ex = curEx(); if (ex){ ex.cur[t.dataset.cur] = t.value; ex.touched = true; saveDraft(); if (t.dataset.cur === 'kg') paintBwTot(); if (t.dataset.cur === 'sec') paintTimedLbl(); } return; }
+  if (t.dataset.cur){ const ex = curEx(); if (ex){ ex.cur[t.dataset.cur] = t.value; ex.touched = true; whTyped(t.dataset.cur); saveDraft(); if (t.dataset.cur === 'kg') paintBwTot(); if (t.dataset.cur === 'sec') paintTimedLbl(); } return; }
   if (t.dataset.sei != null){ const ex = (draft.exercises || [])[+t.dataset.sei]; if (ex && ex.sets[+t.dataset.ssi]){ ex.sets[+t.dataset.ssi][t.dataset.sk] = t.value; saveDraft(); } return; }
   if (t.dataset.spa != null){ const x = (draft.spa || [])[+t.dataset.spa]; if (x){ x.raw = t.value; saveDraft(); updatePace(); } return; }
   if (t.dataset.cd != null){ const x = (draft.cardio || [])[+t.dataset.cd]; if (x){ x.raw = t.value; saveDraft(); cardioLongUpdate(); } return; }
@@ -5178,37 +5362,52 @@ function openShortcuts(){
 }
 
 /* ---------- Nýtt í appinu ----------
-   Birtist einu sinni eftir uppfærslu hjá þeim sem hafa notað appið áður (ekki nýjum notendum).
+   Birtist einu sinni eftir uppfærslu hjá öllum sem hafa notað appið áður (ekki nýjum notendum strax eftir skráningu).
    Séð útgáfa vistast í stillingum notandans, svo kynningin kemur ekki aftur á öðru tæki. */
-const NEWS = '3.13';
+const NEWS = '3.15';
 const NW_FOLD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/></svg>';
 const NW_GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 function maybeShowNews(){
   if (gate !== 'app' || !me || settings.news === NEWS) return;
   if (sheetOpen() || document.querySelector('.celebrate')) return setTimeout(maybeShowNews, 4000);
-  const used = state.sessions.some(x => x.profileId === me.uid);
+  const used = !!settings.news || state.sessions.some(x => x.profileId === me.uid);
   setSettingQuiet('news', NEWS);
   if (used) openNews();
 }
 function openNews(){
   const row = (ic, t, d) => `<li><span class="nwi" aria-hidden="true">${ic}</span><span><b>${t}</b><span class="tiny">${d}</span></span></li>`;
-  const y = new Date().getFullYear();
   openSheet('Nýtt í Æfingabókinni', `<div class="news">
-    <div class="nwhero nw313" aria-hidden="true"><img class="mmap nwmm" data-mkey="news-${mmapFemale(me && me.uid) ? 'f' : 'm'}" width="560" height="642" alt=""></div>
+    ${tourHtml()}
     <p class="nwver">Útgáfa ${APP_VERSION}</p>
-    <h3 class="nwh">Nýtt vöðvakort og uppgjör ársins</h3>
-    <p class="nwlead">Vöðvar vikunnar sýna nú alvöru vöðva líkamans, og í jólavikunni bíður þín samantekt á árinu.</p>
+    <h3 class="nwh">Snúðu hjólinu og hladdu stöngina</h3>
+    <p class="nwlead">Þegar þú skráir lyftingar velur þú nú þyngdina með hjóli og plöturnar renna á stöngina. Prófaðu hjólið hér að ofan.</p>
     <ul class="nwlist">
-      ${row('<i class="pdot" style="background:#D50000"></i>', 'Heitt og kalt', 'Vöðvar sem þú æfðir síðustu 48 klst. verða rauðir eða appelsínugulir, þeir sem eru í hvíld fjólubláir og þeir sem hafa ekki verið æfðir í viku eða lengur bláir. Þú sérð strax hvað er óhvílt og hvað hefur gleymst.')}
-      ${row('<i class="pdot" style="background:#7B3FE4"></i>', 'Raunveruleg mynd', 'Kortið er teiknað í þrívíddarforriti úr líffæralíkani, framan og aftan. Þú finnur það á forsíðunni undir Vöðvar vikunnar.')}
-      ${new Date().getMonth() !== 11 ? '' : row(TROPHY, `Árið þitt ${y}`, 'Frá 24. desember birtist uppgjör ársins þegar þú opnar appið: tíminn, uppáhaldsíþróttin, besti mánuðurinn, met og lengsta vikuröðin, og mynd til að deila. Þú getur líka spilað það strax undir Framfarir → Merki → Árið þitt.')}
+      ${row('<i class="pdot pc-red"></i>', 'Réttar plötur', 'Appið reiknar hvað fer á hvora hlið og notar aðeins plöturnar sem þú hefur valið í Stillingum.')}
+      ${row(sportIcon('lift', 20), 'Handlóð og tæki líka', 'Handlóðin stækka, pinninn færist í lóðastaflanum og plötutæki hlaðast báðum megin. Þú skiptir um búnað með hnappinum fyrir ofan myndina.')}
+      ${row('<i class="pdot" style="background:#E0A100"></i>', 'Metið á hjólinu', 'Gylltur punktur sýnir þyngsta settið þitt og blár það sem þú tókst síðast.')}
+      ${row(NW_GEAR, 'Viltu frekar slá inn?', 'Ýttu á töluna og talnaborðið opnast. Þú getur slökkt á hjólinu í Stillingum.')}
     </ul>
     <button class="btn primary block nwok" data-act="newsok">Í lagi</button></div>`);
-  const nk = `news-${mmapFemale(me && me.uid) ? 'f' : 'm'}`;
-  paintMuscleMap(nk, { chest: 0.92, shoulders: 0.82, arms: 0.62, back: 0.4, core: 0.3, legs: 0.12, glutes: 0.05 }, nk.endsWith('f'))
-    .then(url => document.querySelectorAll(`img[data-mkey="${nk}"]`).forEach(im => { im.src = url; im.classList.add('on'); })).catch(() => {});
+  newsWheel();
+}
+/* Lifandi hjól í kynningunni: spilar sjálft þar til það er snert. Tengist ekki skráningunni. */
+const tourHtml = () => `<div class="nwwh whl">
+      <div class="nwgear" aria-hidden="true"></div>
+      <canvas class="whg" aria-hidden="true"></canvas>
+      <div class="nwnum" aria-hidden="true"><span class="whn" data-whn="kg"></span><span class="u">kg</span></div>
+      <div class="whbox"><canvas class="whdial" tabindex="0" role="slider"></canvas></div>
+    </div>`;
+let nwTour = null;
+function newsWheel(n = document.querySelector('#sheet .nwwh')){
+  if (!n) return;
+  if (typeof window.ResizeObserver !== 'function'){ n.remove(); return; }
+  if (nwTour) nwTour.stop();
+  const g = n.querySelector('.nwgear'), names = ['Stöng', 'Handlóð', 'Tæki með pinna', 'Plötutæki']; let was = -1;
+  nwTour = wheelTour(n, { platesFor, dark: () => prefersDark(settings), scene: i => { if (i !== was){ was = i; g.textContent = i18nTr(names[i]); } } });
+  nwTour.play(0);
 }
 
+whl = typeof window.ResizeObserver === 'function' ? createWheel({ plates: whPlates, pick: whPick, dark: () => prefersDark(settings) }) : null;
 kp = createKeypad({
   selector: 'input[data-kp]', wideQuery: '(min-width: 700px)',
   enabled: () => (gate === 'app' || gate === 'about') && settings.keypad !== 'off',

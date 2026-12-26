@@ -86,8 +86,12 @@
       ['Setja upp á heimaskjá', async () => { click('#settingsBtn'); await wait(); click('[data-act="installhelp"]'); }],
       ['Innskráning með netfangi', () => D().auth('signin')],
       ['Gleymt lykilorð', () => D().auth('reset')],
+      ['Nýskráning: útlit', () => D().gate('look')],
+      ['Nýskráning: forsíðan', () => D().gate('front')],
       ['Nýskráning: íþróttir', () => D().gate('sports')],
-      ['Nýskráning: Um þig', () => D().gate('about')]]]
+      ['Nýskráning: ræktin', () => D().gate('gym')],
+      ['Nýskráning: Um þig', () => D().gate('about')],
+      ['Nýskráning: allt klárt', () => D().gate('done')]]]
   ];
   const btn = document.createElement('button'); btn.id = 'demoBtn'; btn.type = 'button'; btn.textContent = 'Skoða skjái';
   const panel = document.createElement('div'); panel.id = 'demoPanel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Skjáir í sýnishorni');

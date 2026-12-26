@@ -119,12 +119,12 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 .float .big{font-size:26px;font-weight:500;letter-spacing:-.02em;display:block;margin-top:2px}
 .float .up{color:#2E7D4F;font-weight:600}
 .f1{right:18px;top:40px;width:210px}
-.f2{right:18px;top:470px;width:200px}
-.f3{left:16px;bottom:22px;width:200px}
+.f2{right:18px;bottom:146px;width:200px}
+.f3{right:18px;bottom:22px;width:200px}
 .tro{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lilac);margin-right:8px;vertical-align:middle}
 .tro svg{width:15px;height:15px}
 @media (max-width:980px){ .hero .grid{grid-template-columns:1fr} .stage{min-height:600px} }
-@media (max-width:520px){ .stage .phone{width:250px;top:36px;left:50%;transform:translateX(-50%)} .stage{background-position:62% 50%} .stage{min-height:540px} .f1{left:10px;right:auto;top:70px;width:180px} .f2{right:10px;top:250px;width:170px} .f3{left:12px;bottom:24px;width:200px} .float .big{font-size:22px} }
+@media (max-width:520px){ .stage .phone{width:250px;top:36px;left:50%;transform:translateX(-50%)} .stage{background-position:62% 50%} .stage{min-height:540px} .f1{left:10px;right:auto;top:70px;width:180px} .f2{bottom:auto;right:10px;top:250px;width:170px} .f3{left:12px;right:auto;bottom:24px;width:200px} .float .big{font-size:22px} }
 
 /* Ljósmyndir úr ræktinni: þrjár myndir af fólki að skrá í símann */
 .photo{padding:72px 0 0}
@@ -147,6 +147,45 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 .looks figcaption span{font-size:14px;color:var(--stone)}
 @media (max-width:900px){ .looks{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -24px;padding:0 24px 8px;scroll-padding:0 24px} .looks::-webkit-scrollbar{display:none} .looks figure{scroll-snap-align:start} }
 @media (max-width:520px){ .looks{grid-auto-columns:62%} }
+
+/* Þyngdarhjólið: sama hjól og í appinu (app/js/wheel.js), í dökkum fleti svo lóðin njóti sín */
+#hjol{padding:96px 0 0}
+.rack{position:relative;border-radius:28px;overflow:hidden;color:#fff;padding:52px 0 0;text-align:center;isolation:isolate;
+  --ink:#fff;--c-lift:#D4C7FF;--glass-line:rgba(255,255,255,.34);--hair:rgba(255,255,255,.14);
+  background:radial-gradient(60% 55% at 50% 48%,rgba(113,76,182,.55),rgba(113,76,182,0) 70%),radial-gradient(50% 60% at 100% 0%,rgba(12,66,67,.9),rgba(12,66,67,0)),radial-gradient(50% 60% at 0% 100%,rgba(110,40,56,.85),rgba(110,40,56,0)),#1B1016}
+.rack .top{padding:0 24px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.rack h2{color:#fff;max-width:900px}
+.rack .eyebrow{color:rgba(255,255,255,.86)}
+.rack .eyebrow i{background:var(--c-lift)}
+.rack .lead{color:rgba(255,255,255,.8);max-width:660px;text-wrap:balance}
+.gears{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:4px;margin-top:8px;border-radius:18px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12)}
+.gears button{font:inherit;font-size:15px;font-weight:500;height:44px;padding:0 18px;border:0;border-radius:14px;background:none;color:rgba(255,255,255,.82);cursor:pointer;transition:background-color .25s,color .25s}
+.gears button:hover{color:#fff}
+.gears button[aria-pressed="true"]{background:#fff;color:#1B1016}
+.gears button:focus-visible,.rack .whpm:focus-visible{outline:3px solid var(--c-lift);outline-offset:2px}
+.rack .whg{display:block;width:100%;height:290px;margin-top:18px}
+.rack .num{display:flex;justify-content:center;align-items:baseline;gap:10px;margin-top:14px;font-size:22px;font-weight:500;color:rgba(255,255,255,.75)}
+.rack .whn{display:flex;overflow:hidden;height:80px;font-size:80px;line-height:80px;font-weight:600;letter-spacing:-.045em;color:#fff;font-variant-numeric:tabular-nums}
+.rack .whd{display:block;height:80px;overflow:hidden}
+.rack .whd i{display:block;font-style:normal;transition:transform .34s cubic-bezier(.2,.7,.2,1)}
+.rack .whd i span{display:block;height:80px}
+.rack .per{min-height:26px;margin-top:4px;color:rgba(255,255,255,.72)}
+.rack .per b{color:#fff;font-weight:600}
+.rack .whbox{position:relative;max-width:760px;margin:14px auto 0}
+.rack .whdial{display:block;width:100%;height:150px;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent);touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.rack .whdial:active{cursor:grabbing}
+.rack .whdial:focus-visible{outline:3px solid var(--c-lift);outline-offset:-4px;border-radius:20px}
+.rack .whpm{position:absolute;bottom:22px;width:56px;height:56px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(27,16,22,.7);color:#fff;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:transform .18s}
+.rack .whpm:active{transform:scale(.92)}
+.rack .whpm svg{width:22px;height:22px}
+.rack .dn{left:24px}.rack .up{right:24px}
+.rackf{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 28px;margin:32px 0 0;padding:0;list-style:none}
+.rackf b{display:block;font-weight:540;margin-bottom:4px}
+.rackf span{color:var(--stone);font-size:15px}
+.rackf li{border-top:1px solid var(--mist);padding-top:14px}
+@media (max-width:900px){ #hjol{padding-top:72px} .rackf{grid-template-columns:1fr 1fr} }
+@media (max-width:640px){ .rack{padding-top:44px;margin:0 -12px} .rack .whg{height:226px;margin-top:16px} .rack .whn,.rack .whd,.rack .whd i span{height:76px;line-height:76px} .rack .whn{font-size:76px} .rack .whdial{height:132px} .rack .whpm{bottom:12px} .rack .dn{left:14px} .rack .up{right:14px} .gears{display:grid;grid-template-columns:1fr 1fr;width:100%} .rackf{grid-template-columns:1fr} }
+@media (prefers-reduced-motion:reduce){ .rack .whd i,.gears button,.rack .whpm{transition:none} }
 
 /* Staðreyndir */
 .facts{margin:24px 0 0;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--mist);border-bottom:1px solid var(--mist);background:var(--white)}
@@ -311,8 +350,8 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <body>
 
 <div class="announce"><div class="wrap">
-  <span>Nýtt í útgáfu 3.14: hitakort af vöðvunum, uppgjör ársins og stutt myndbönd sem sýna tæknina</span>
-  <a href="#framfarir">Sjá nánar</a>
+  <span>Nýtt í útgáfu 3.15: þyngdarhjól sem raðar plötunum á stöngina</span>
+  <a href="#hjol">Prófa hjólið</a>
 </div></div>
 
 <header class="top" id="top"><div class="wrap">
@@ -340,7 +379,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <p class="fine">Virkar í öllum símum, spjaldtölvum og tölvum. Settu hana á heimaskjáinn eins og app, án þess að fara í app-búð.</p>
   </div>
   <div class="stage" aria-label="Skjámynd af skráningu setta í Æfingabókinni">
-    <div class="phone"><img src="myndir/lyfta.jpg" alt="Skráning á bekkpressu: sett 2, 85 kg og 10 endurtekningar, með síðustu tölum fyrir ofan"></div>
+    <div class="phone"><img src="myndir/lyfta.jpg" alt="Skráning á bekkpressu: stöng með plötum, 85 kg og 10 endurtekningar og þyngdarhjólið fyrir neðan"></div>
     <div class="float f1"><span class="k">Bekkpressa · síðast</span><b>85 kg × 10</b><span class="big">85 kg × 12 <span class="up">↑ 2</span></span></div>
     <div class="float f2"><span class="tro"><svg viewBox="0 0 24 24" fill="none" stroke="#421D24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/></svg></span><b>Nýtt met</b><span class="k" style="margin-top:6px">Niðurtog 70 kg × 12, +5 kg frá fyrra meti</span></div>
     <div class="float f3"><span class="k">Hvíld eftir sett 2</span><span class="big">1:30</span><span class="k" style="margin:2px 0 0">Klukkan fór sjálf af stað</span></div>
@@ -355,6 +394,30 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   <div><b>0 kr.</b><span>engar auglýsingar</span></div>
 </div></div>
 </section>
+
+<section id="hjol"><div class="wrap">
+  <div class="rack rise">
+    <div class="top">
+      <span class="eyebrow"><i></i>Nýtt í útgáfu 3.15</span>
+      <h2>Snúðu hjólinu og hladdu stöngina.</h2>
+      <p class="lead">Þú velur þyngdina með fingrinum og plöturnar renna á stöngina. Um leið sérðu hvað á að fara á hvora hlið. Prófaðu það hér.</p>
+      <div class="gears" role="group" aria-label="Búnaður"><button type="button" aria-pressed="true">Stöng</button><button type="button" aria-pressed="false">Handlóð</button><button type="button" aria-pressed="false">Tæki með pinna</button><button type="button" aria-pressed="false">Plötutæki</button></div>
+    </div>
+    <div class="whl" id="rack">
+      <canvas class="whg" aria-hidden="true"></canvas>
+      <div class="num" aria-hidden="true"><span class="whn" data-whn="kg"></span>kg</div>
+      <div class="per" id="per" aria-hidden="true"></div>
+      <div class="whbox"><canvas class="whdial" tabindex="0" role="slider"></canvas>
+        <button type="button" class="whpm dn" data-whstep="-1" aria-label="Minnka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" class="whpm up" data-whstep="1" aria-label="Auka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button></div>
+    </div>
+  </div>
+  <ul class="rackf rise">
+    <li><b>Upp í 400 kg</b><span>Hjólið nær 400 kg á stöng og plötutækjum, 150 kg á tækjum með pinna og 80 kg á handlóðum.</span></li>
+    <li><b>Plöturnar í þinni rækt</b><span>Þú velur hvaða plötur eru til og appið raðar aðeins þeim á stöngina.</span></li>
+    <li><b>Metið sést á hjólinu</b><span>Guli punkturinn er þyngsta settið þitt. Hinn er þyngdin sem þú tókst síðast.</span></li>
+    <li><b>Þú mátt líka slá töluna inn</b><span>Ýttu á hana og talnaborðið opnast. Svo er hægt að slökkva alveg á hjólinu.</span></li>
+  </ul>
+</div></section>
 
 <section class="photo"><div class="wrap">
   <div class="shead rise">
@@ -534,11 +597,11 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <p class="lead muted">Veldu ljóst eða dökkt, eða láttu símann ráða. Sex litaþemu, fjórar gerðir af vikuriti og stærra letur ef þú vilt. Þú finnur það allt undir Stillingar → Útlit.</p>
   </div>
   <div class="looks rise">
+    <figure><div class="phone"><img src="myndir/utlit-hreint.jpg" alt="Heimaskjárinn í hreinu þema án lita, ljóst útlit" loading="lazy" width="560" height="1216"></div><figcaption><b>Hreint</b><span>Ljóst · punktar</span></figcaption></figure>
     <figure><div class="phone"><img src="myndir/utlit-jokull.jpg" alt="Heimaskjárinn í Jökul-þema, ljóst útlit og vikurit með punktum" loading="lazy" width="560" height="1216"></div><figcaption><b>Jökull</b><span>Ljóst · punktar</span></figcaption></figure>
     <figure><div class="phone"><img src="myndir/utlit-nordurljos.jpg" alt="Heimaskjárinn í Norðurljósa-þema, dökkt útlit og vikurit með hringjum" loading="lazy" width="560" height="1216"></div><figcaption><b>Norðurljós</b><span>Dökkt · hringir</span></figcaption></figure>
     <figure><div class="phone"><img src="myndir/utlit-solsetur.jpg" alt="Heimaskjárinn í Sólseturs-þema, ljóst útlit og vikurit sem súlurit" loading="lazy" width="560" height="1216"></div><figcaption><b>Sólsetur</b><span>Ljóst · súlurit</span></figcaption></figure>
     <figure><div class="phone"><img src="myndir/utlit-hraun.jpg" alt="Heimaskjárinn í Hraun-þema, dökkt útlit og vikurit með flísum" loading="lazy" width="560" height="1216"></div><figcaption><b>Hraun</b><span>Dökkt · flísar</span></figcaption></figure>
-    <figure><div class="phone"><img src="myndir/utlit-hreint.jpg" alt="Heimaskjárinn í hreinu þema án lita, ljóst útlit" loading="lazy" width="560" height="1216"></div><figcaption><b>Hreint</b><span>Ljóst · punktar</span></figcaption></figure>
   </div>
 </div></section>
 
@@ -590,7 +653,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <footer><div class="wrap">
   <div class="grid">
     <div><a class="logo" href="#"><img src="myndir/merki.svg" alt="">Æfingabókin</a><p style="color:rgba(255,255,255,.72);max-width:300px">Íslensk æfingadagbók fyrir ræktina og allt hitt.</p></div>
-    <div><h4>Appið</h4><ul><li><a href="app/">Opna appið</a></li><li><a href="#" data-install>Setja á heimaskjá</a></li><li><a href="#framfarir">Nýtt í 3.14</a></li></ul></div>
+    <div><h4>Appið</h4><ul><li><a href="app/">Opna appið</a></li><li><a href="#" data-install>Setja á heimaskjá</a></li><li><a href="#hjol">Nýtt í 3.15</a></li></ul></div>
     <div><h4>Eiginleikar</h4><ul><li><a href="#raektin">Ræktin</a></li><li><a href="#framfarir">Framfarir</a></li><li><a href="#ithrottir">Íþróttir</a></li><li><a href="#saman">Saman</a></li></ul></div>
     <div><h4>Hjálp</h4><ul><li><a href="#spurningar">Spurt og svarað</a></li><li><a href="#saman">Persónuvernd</a></li></ul></div>
   </div>
@@ -612,6 +675,32 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
     els.forEach(el => io.observe(el));
   } else els.forEach(el => el.classList.add('in'));
+})();
+</script>
+<script>
+/* Hjólið sótt þegar það nálgast skjáinn. Það snýst sjálft þar til það er snert og stoppar þegar það er ekki í sýn. */
+(() => {
+  const n = document.getElementById('rack'), chips = [...document.querySelectorAll('.gears button')], per = document.getElementById('per');
+  const drop = () => { document.querySelector('.gears').remove(); n.remove(); document.querySelector('.rack').style.paddingBottom = '64px'; };
+  if (!('IntersectionObserver' in window) || !('ResizeObserver' in window)) return drop();
+  let tour = null, seen = false, busy = false;
+  const num = v => String(v).replace('.', ',');
+  const start = async () => {
+    busy = true;
+    try {
+      const [{ wheelTour }, { platesFor, plateText }] = await Promise.all([import('./app/js/wheel.js'), import('./app/js/keypad.js')]);
+      const all = [25, 20, 15, 10, 5, 2.5, 1.25];
+      tour = wheelTour(n, { platesFor, el: document.querySelector('.rack'), dark: () => true, font: 'Inter,system-ui,sans-serif', again: 9000, scene(i, kg){
+        chips.forEach((c, k) => c.setAttribute('aria-pressed', k === i));
+        const rest = Math.round(kg % 5 * 100) / 100, p = i === 0 || i === 3 ? platesFor(kg, i ? 0 : 20, all).per : null;
+        per.innerHTML = i === 1 || !kg ? '' : i === 2 ? `Pinninn í <b>${num(kg - rest)} kg</b>${rest ? ` og aukalóð <b>${num(rest)} kg</b>` : ''}` : p ? p.length ? `Á hvora hlið: <b>${plateText(p)}</b>` : '<b>Aðeins stöngin</b>' : '';
+      } });
+      chips.forEach((c, i) => c.addEventListener('click', () => tour.play(i)));
+      tour.play(0); if (!seen) tour.pause();
+    } catch (e) { drop(); }
+  };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting && !busy) start(); }, { rootMargin: '500px 0px' }).observe(n);
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (tour) seen ? tour.resume() : tour.pause(); }, { threshold: .25 }).observe(n);
 })();
 </script>
 <dialog class="inst" id="inst" aria-labelledby="inst-h"><div class="in">

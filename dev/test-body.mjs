@@ -28,10 +28,10 @@ const click = s => { const el = typeof s === 'string' ? d.querySelector(s) : s; 
 const set = (sel, v) => { d.querySelector(sel).value = v; };
 try {
   const app = startApp(Store); await wait(100);
-  console.log('gate:', d.body.dataset.gate); click('[data-act="create"]'); await wait(100); click('[data-act="sportsnext"]'); await wait(50);
+  console.log('gate:', d.body.dataset.gate); click('[data-act="create"]'); await wait(100); click('[data-act="setupnext"]'); await wait(40); click('[data-act="setupnext"]'); await wait(40); click('[data-act="sportsnext"]'); await wait(50); if (d.body.dataset.gate === 'gym'){ click('[data-act="setupnext"]'); await wait(40); }
   console.log('about step:', d.body.dataset.gate, '|', d.querySelector('.gate h1').textContent, '| privacy:', d.querySelector('.privacy').textContent.trim());
   set('#ab_birth', '1988-03-14'); click('[data-act="aboutsex"][data-v="male"]'); set('#ab_height', '183'); set('#ab_weight', '88,4'); set('#ab_fat', '21');
-  click('[data-act="aboutonboard"]'); await wait(150);
+  click('[data-act="aboutonboard"]'); await wait(60); click('[data-act="setupgo"][data-v="home"]'); await wait(150);
   console.log('saved about:', JSON.stringify({ ...db.users.n1.about, updatedAt: undefined }), '| first measurement:', JSON.stringify(Object.values(db.meas).map(m => [m.weight, m.bodyFat])));
   console.log('after onboarding gate:', d.body.dataset.gate);
   // older measurements to show trend

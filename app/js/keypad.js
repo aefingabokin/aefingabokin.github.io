@@ -83,7 +83,7 @@ export function createKeypad(o){
   const layout = () => on(MQ.flex) ? 'flex' : on(MQ.wide) ? 'dock' : 'sheet';
   const byId = id => id ? document.querySelector(`${o.selector}[data-kpid="${id}"]`) : null;
   const isKp = n => !!(n && n.matches && n.matches(o.selector));
-  const dockOf = () => document.querySelector(`${o.selector}[data-kpdock]`);
+  const dockOf = () => document.querySelector(`.whv.on ${o.selector}[data-kpdock]`) || document.querySelector(`${o.selector}[data-kpdock]`);
   const inSheet = n => !!(n && n.closest('#sheet'));
   const inside = n => !!(n && ((el && el.contains(n)) || (topEl && topEl.contains(n))));
 
@@ -179,13 +179,14 @@ export function createKeypad(o){
   /* Sími: reiturinn (og reitirnir með honum) sjást fyrir ofan talnaborðið */
   function reveal(t){
     if (inSheet(t)){ const f = t.closest('.ff') || t; if (f.scrollIntoView) f.scrollIntoView({ block: 'nearest' }); return; }
-    const card = t.closest('.setcard'), steps = card ? [...card.querySelectorAll('.stepper')] : [];
+    const card = t.closest('.setcard'), steps = card ? [...card.querySelectorAll('.stepper, .whvals')] : [], pic = card && card.querySelector('.whl');
     const first = steps[0] || t.closest('.strow, .ff, .bigdist, .durcell, .sparows li, .bwrow, .srow') || t, last = steps[steps.length - 1] || first, head = card && card.querySelector('.row1');
     (window.requestAnimationFrame || setTimeout)(() => {
       if (!el || el.hidden) return;
       const room = window.innerHeight - (layout() === 'dock' ? 0 : el.offsetHeight) - 12, z = last.getBoundingClientRect();
       /* Helst sést fyrirsögn settsins líka; annars byrjar svæðið á þyngdinni */
       let a = first.getBoundingClientRect();
+      if (pic){ const h = pic.getBoundingClientRect(); if (z.bottom - h.top <= room - 64) a = h; }      /* þyngdarhjólið: teikningin sést á meðan slegið er inn */
       if (head){ const h = head.getBoundingClientRect(); if (z.bottom - h.top <= room - 64) a = h; }
       if (z.bottom - a.top > room - 64){   /* spjaldið kemst ekki fyrir (lítill sími á hlið): þá aðeins reiturinn sjálfur */
         const f = t.getBoundingClientRect();

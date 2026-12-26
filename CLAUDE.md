@@ -9,6 +9,7 @@ Forsíðan (kynningarsíðan) er í rótinni og appið sjálft í `app/` (síða
 - `js/ui.js` – allt viðmót og rökfræði (stór skrá). `js/store.js` – Firebase (Auth + Firestore). `js/settings.js` – stillingar.
 - `js/coach.js` – æfingaplan/einkaþjálfari (vöðvaflokkar, plön, markmið, tvöföld framvinda).
 - `js/importers.js` – innlestur úr úrum (Garmin, Strava, Apple Health, GPX/TCX). `js/pools.js` – 128 sundlaugar.
+- `js/wheel.js` – þyngdarhjólið og teikningar af búnaði (3.15), án tengsla við önnur skjöl. Líka notað á forsíðunni (`wheelTour`).
 - `js/keypad.js` – talnaborð appsins (3.7) og plötureikningur. `ui.js` sér um samhengið (`kpCtx`) og aðgerðirnar (`kpAct`).
 - `admin/` + `app/js/admin.js`, `app/js/admin-view.js` – stjórnborð (aðeins nafnlausar samtölur í `metrics/`).
 - `firestore.rules` – öryggisreglur. Í opna kóðanum stendur `NETFANG_STJORNANDA`; raunverulega netfangið er aðeins í reglunum sem eru birtar í Firebase. Aldrei setja raunverulegt netfang í gagnasafnið.
@@ -44,7 +45,20 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.14.6, CACHE v81)
+## Staða (útgáfa 3.15, CACHE v82)
+3.15: þyngdarhjól við skráningu lyftinga, uppsetning nýrra notenda og „Hreint“ sem sjálfgefið þema.
+- `createWheel` (wheel.js) teiknar búnaðinn á `.whg` og hjólið á `.whdial`. ui.js á HTML-ið og textana (`whHtml`, `whCfg`, `whText`, `whMount` í lok `render()`)
+  og fær valið gildi í `whPick`. Lykkjan gengur aðeins á meðan eitthvað hreyfist. Gildi er aðeins sent til baka þegar notandinn hreyfir hjólið.
+- Búnaður (`gearOf`): stöng (hámark 400 kg með stönginni), handlóð (80), tæki með pinna (150), plötutæki báðum megin eða á einn stað (400). Ágiskun eftir
+  `EXMETA`/`PLATE2`/`PLATE1`, notandinn breytir með hnappnum í setaspjaldinu og það geymist í `settings.gearEx`. Hjólið nær hærra ef eldra sett er þyngra.
+- Plöturnar koma úr `platesFor` með plötum notandans. Gylltur punktur = þyngsta sett, blár = síðast. `settings.wheel` slekkur á hjólinu (gömlu − og + takkarnir).
+- Á ekki við: tímaæfingar, eigin þyngd og CrossFit-styrk. Flex-hamur notar talnaborðið eins og áður. jsdom hefur ekki ResizeObserver og fær gömlu takkana.
+- `exTop()` skrunar þannig að hjólið og „Skrá sett“ sjáist þegar æfing opnast. `wheelTour` spilar hjólið sjálft: `openNews` (`NEWS = '3.15'`, allir eldri notendur
+  sjá gluggann einu sinni), uppsetningin og `#hjol` á forsíðunni. Kynningarhjólið er stöðvað í `closeSheet`.
+- Uppsetning (`setupSteps`): `look → front → sports → gym (ef lyftingar) → about → done`, hvert skref er gátt (`gate`). Skrefið geymist í `settings.setup` svo haldið er
+  áfram eftir endurræsingu. „Sleppa“ fer beint í appið með sjálfgefnum gildum. Próf: dev/test-setup.mjs.
+- `DEFAULTS.palette = 'mono'`; vistaðar stillingar án þema fá áfram `glacier`.
+- Prófanir: 41 af 44 með þekktu þremur undanskildum. test-cf og test-share nefna „FAIL“ í lok desember (líka í 3.14.6, tengist dagsetningunni eða prófunargögnum).
 3.14.6: næsta sett heldur alltaf reps úr settinu sem var skráð, líka í æfingaplani (ósk Arons 26. des.; breytir 3.7.1).
   Ef síðasta vinnusett er leiðrétt fylgir næsta sett með, nema notandinn hafi þegar breytt tölum þess.
 3.14.5: talnaborð appsins í öllum talnareitum (vegalengd, tími, púls, kaloríur, gufa, markmið, mælingar, PB, stillingar).

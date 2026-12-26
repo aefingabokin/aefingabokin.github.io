@@ -11,7 +11,8 @@ export const LS_KEY = 'aefingabokin.settings';
 
 export const DEFAULTS = {
   theme: 'system',      // system | light | dark
-  palette: 'glacier',   // sjá PALETTES
+  palette: 'mono',      // sjá PALETTES (frá 3.15 „Hreint“ hjá nýjum notendum; eldri stillingar án þema halda Jökli)
+  setup: '',            // skref sem nýr notandi er staddur í í uppsetningunni (look | front | sports | gym | about), tómt þegar henni er lokið
   textSize: 'normal',   // normal | large
   glass: 'on',          // on | off
   lang: 'is',           // tungumál viðmóts: is | en
@@ -27,6 +28,8 @@ export const DEFAULTS = {
   analytics: 'on',      // nafnlaus notkunartölfræði: on | off
   keypad: 'on',         // talnaborð appsins í stað lyklaborðs símans (snertiskjáir): on | off
   barKg: '20',          // þyngd stangar þegar plötur eru reiknaðar: 20 | 15 | 10
+  wheel: 'on',          // þyngdarhjólið með plötunum við skráningu lyftinga: on | off
+  gearEx: {},           // búnaður fyrir einstakar æfingar: bar | db | stack | plate2 | plate1
   barEx: {},            // stöng fyrir einstakar æfingar, t.d. { 'Tvíhöfðakrulla með stöng': '10' }
   plates: [25, 20, 15, 10, 5, 2.5, 2, 1.5, 1.25, 1, 0.5],   // plötur sem eru til í ræktinni (kg)
   news: '',             // síðasta útgáfa sem notandinn hefur séð kynningu á („Nýtt í appinu“)
@@ -42,11 +45,11 @@ export const SPORT_IDS = ['lift', 'run', 'walk', 'hike', 'swim', 'bike', 'ski', 
 
 /* Litir: [grunnur, ljómi 1, ljómi 2, ljómi 3] fyrir ljóst og dökkt */
 export const PALETTES = [
+  { id: 'mono',    name: 'Hreint',     light: ['#EEF0F3', '#EEF0F3', '#EEF0F3', '#EEF0F3'], dark: ['#101418', '#101418', '#101418', '#101418'] },
   { id: 'glacier', name: 'Jökull',     light: ['#D9E4F0', '#A9C8EC', '#A8E0D8', '#CFC3EE'], dark: ['#14243A', '#2F6FAE', '#1A8C8A', '#3B2F7A'] },
   { id: 'aurora',  name: 'Norðurljós', light: ['#DCEBE6', '#9FE0C4', '#B5D3EE', '#CDB9EC'], dark: ['#0B1A1F', '#138A6A', '#1E5E8C', '#4B2B7F'] },
   { id: 'sunset',  name: 'Sólsetur',   light: ['#F2E4DE', '#F5B99A', '#E9A9C6', '#C9B6EE'], dark: ['#1E1830', '#C2572F', '#6B2F5E', '#3B2F7A'] },
   { id: 'lava',    name: 'Hraun',      light: ['#E6E3E1', '#DCC3B4', '#C9CED6', '#E3B9A8'], dark: ['#141313', '#5A2A1E', '#2B2F36', '#3A1C14'] },
-  { id: 'mono',    name: 'Hreint',     light: ['#EEF0F3', '#EEF0F3', '#EEF0F3', '#EEF0F3'], dark: ['#101418', '#101418', '#101418', '#101418'] },
   { id: 'wc',      name: 'WC',         light: ['#F5F5F4', '#F2BDB8', '#DEDEE1', '#EBCFCC'], dark: ['#0A0A0B', '#6A0A0C', '#1C1C1E', '#2A0005'] }
 ];
 
@@ -79,10 +82,11 @@ export const SCHEMA = {
   logging: [
     { key: 'kgStep', label: 'Þyngdarskref á + og −', hint: 'Sjálfvirkt: 1 kg undir 20 kg, annars 2,5 kg', type: 'choice',
       options: [['auto', 'Sjálfvirkt'], ['2.5', '2,5 kg'], ['1.25', '1,25 kg'], ['1', '1 kg'], ['0.5', '0,5 kg']] },
+    { key: 'wheel', label: 'Þyngdarhjól', hint: 'Snúðu hjóli til að velja þyngd og sjáðu plöturnar renna á stöngina. Slökktu á því til að fá − og + takkana.', type: 'toggle', on: 'on', off: 'off' },
     { key: 'keypad', label: 'Talnaborð appsins', hint: 'Opnast í stað lyklaborðs símans þegar þú skráir tölur, t.d. þyngd, vegalengd eða tíma. Á snertiskjáum.', type: 'toggle', on: 'on', off: 'off' },
-    { key: 'barKg', label: 'Þyngd stangar', hint: 'Notuð til að reikna plöturnar. Á talnaborðinu getur þú valið aðra stöng fyrir hverja æfingu.', type: 'choice',
+    { key: 'barKg', label: 'Þyngd stangar', hint: 'Notuð til að reikna plöturnar. Þú getur valið aðra stöng fyrir hverja æfingu þegar þú skráir.', type: 'choice',
       options: [['20', '20 kg'], ['15', '15 kg'], ['10', '10 kg']] },
-    { key: 'plates', label: 'Plötur í ræktinni', hint: 'Talnaborðið notar aðeins þessar plötur þegar það sýnir hvað fer á stöngina.', type: 'plates' },
+    { key: 'plates', label: 'Plötur í ræktinni', hint: 'Appið notar aðeins þessar plötur þegar það sýnir hvað fer á stöngina.', type: 'plates' },
     { key: 'startTab', label: 'Appið opnast á', type: 'choice', options: [['home', 'Vikunni'], ['log', 'Skrá æfingu']] },
     { key: 'maxHr', label: 'Hámarkspúls', hint: 'Notaður til að meta álag hlaupa út frá meðalpúls. Ef tómt er hann áætlaður út frá aldri, annars miðað við hraða.', type: 'number', min: 120, max: 230, placeholder: 'slög/mín' }
   ]
@@ -96,6 +100,8 @@ export function normalize(s){
   DEFAULTS.homeCards.forEach((id, i) => { if (!o.homeCards.includes(id)) o.homeCards.splice(Math.min(i, o.homeCards.length), 0, id); });
   o.homeHidden = (Array.isArray(o.homeHidden) ? o.homeHidden : []).filter(id => ids.includes(id));
   o.tabsHidden = (Array.isArray(o.tabsHidden) ? o.tabsHidden : []).filter(id => OPTIONAL_TABS.some(t => t.id === id));
+  if (s && typeof s === 'object' && !s.palette) o.palette = 'glacier';
+  if (!['look', 'front', 'sports', 'gym', 'about'].includes(o.setup)) o.setup = '';
   if (!PALETTES.some(p => p.id === o.palette)) o.palette = DEFAULTS.palette;
   if (!['dots', 'bars', 'tiles', 'rings'].includes(o.weekStyle)) o.weekStyle = DEFAULTS.weekStyle;   // eldri A–D verða punktar
   if (!['classic', 'hraun', 'orka', 'nordurljos', 'solarlag', 'jokull'].includes(o.sportPalette)) o.sportPalette = DEFAULTS.sportPalette;
@@ -105,6 +111,9 @@ export function normalize(s){
   o.templates = (Array.isArray(o.templates) ? o.templates : []).filter(t => t && t.id && t.name && t.type).slice(0, 20);
   const hr = Number(o.maxHr); o.maxHr = hr >= 120 && hr <= 230 ? Math.round(hr) : null;
   if (!['on', 'off'].includes(o.keypad)) o.keypad = 'on';
+  if (!['on', 'off'].includes(o.wheel)) o.wheel = 'on';
+  const ge = o.gearEx && typeof o.gearEx === 'object' && !Array.isArray(o.gearEx) ? o.gearEx : {};
+  o.gearEx = Object.fromEntries(Object.entries(ge).filter(([k, v]) => k && k.length <= 80 && ['bar', 'db', 'stack', 'plate2', 'plate1'].includes(v)).slice(-120));
   o.barKg = BAR_KG.includes(String(o.barKg)) ? String(o.barKg) : '20';
   const be = o.barEx && typeof o.barEx === 'object' && !Array.isArray(o.barEx) ? o.barEx : {};
   o.barEx = Object.fromEntries(Object.entries(be).filter(([k, v]) => k && k.length <= 80 && BAR_KG.includes(String(v))).slice(-80).map(([k, v]) => [k, String(v)]));
