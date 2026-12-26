@@ -31,11 +31,13 @@ const sumMap = o => Object.values(o || {}).reduce((a, v) => a + (typeof v === 'n
 const sorted = o => Object.entries(o || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
 const exName = id => { const s = String(id).replace(/^x_/, '').replace(/-+/g, ' ').trim(); return s.charAt(0).toUpperCase() + s.slice(1); };
 
+/* Lyklarnir koma úr skjölum sem allir innskráðir mega skrifa í: aðeins þekktar íþróttir fara í stílinn */
+const sportVar = k => `var(--c-${Object.hasOwn(SPORTS, k) ? k : 'other'})`;
 function bars(entries, label, color, max){
   if (!entries.length) return `<p class="tiny">Engin gögn ennþá.</p>`;
   const top = max || entries[0][1] || 1, total = entries.reduce((a, [, v]) => a + v, 0);
   return `<ol class="abars">${entries.map(([k, v], i) => `<li><span class="ar">${i + 1}</span><span class="an">${esc(label(k))}</span>
-    <span class="ab"><span style="width:${Math.max(2, Math.round(v / top * 100))}%;background:${color(k)}"></span></span>
+    <span class="ab"><span style="width:${Math.max(2, Math.round(v / top * 100))}%;background:${esc(color(k))}"></span></span>
     <span class="av">${nf(v)}<small>${pct(v, total)}</small></span></li>`).join('')}</ol>`;
 }
 function lineSvg(series, colors, labels){
@@ -64,7 +66,7 @@ function feedbackSection(list, filter){
       <div class="opts"><button class="chip sm" data-fbfilter="new" aria-pressed="${filter !== 'all'}">Óafgreiddar</button><button class="chip sm" data-fbfilter="all" aria-pressed="${filter === 'all'}">Allar</button></div></div>
     <p class="tiny">${counts.idea} hugmyndir, ${counts.bug} villur og ${counts.other} annað bíða afgreiðslu.</p>
     ${shown.length ? `<ul class="fblist">${shown.map(f => `<li class="${f.status === 'done' ? 'done' : ''}">
-      <div class="fbh"><b>${FB[f.type] || f.type}</b><span class="tiny">${esc((f.at || '').slice(0, 10))}${f.version ? `, útg. ${esc(f.version)}` : ''}${f.platform ? `, ${esc(PLAT[f.platform] || f.platform)}` : ''}${f.screen ? `, skjár: ${esc(f.screen)}` : ''}</span></div>
+      <div class="fbh"><b>${esc(FB[f.type] || f.type)}</b><span class="tiny">${esc(String(f.at || '').slice(0, 10))}${f.version ? `, útg. ${esc(f.version)}` : ''}${f.platform ? `, ${esc(PLAT[f.platform] || f.platform)}` : ''}${f.screen ? `, skjár: ${esc(f.screen)}` : ''}</span></div>
       <p>${esc(f.text)}</p>
       <div class="fbf"><span class="tiny">${f.email ? `Má hafa samband: <a href="mailto:${esc(f.email)}">${esc(f.name || '')} ${esc(f.email)}</a>` : 'Nafnlaust'}</span>
         <button class="chip sm" data-fbdone="${esc(f.id)}" data-v="${f.status === 'done' ? 'new' : 'done'}">${f.status === 'done' ? 'Opna aftur' : 'Merkja afgreitt'}</button></div></li>`).join('')}</ul>`
@@ -129,12 +131,12 @@ export function renderDashboard(el, m, opt = {}){
     ${lineSvg([active, sess], ['var(--c-lift)', 'var(--c-run)'], lbl)}</section>
 
   <div class="agrid">
-    <section class="glass acard"><h2>Íþróttir</h2><p class="tiny">Fjöldi skráðra æfinga eftir íþrótt</p>${bars(sports, k => SPORTS[k] || k, k => `var(--c-${SPORTS[k] ? k : 'other'})`)}</section>
+    <section class="glass acard"><h2>Íþróttir</h2><p class="tiny">Fjöldi skráðra æfinga eftir íþrótt</p>${bars(sports, k => SPORTS[k] || k, sportVar)}</section>
     <section class="glass acard"><h2>Vinsælustu lyftingaæfingar</h2><p class="tiny">Hve oft hver æfing hefur verið í lyftingaæfingu</p>${bars(exs, exName, () => 'var(--c-lift)')}</section>
   </div>
 
   <div class="agrid">
-    <section class="glass acard"><h2>Tegundir innan íþrótta</h2>${bars(subs, k => SUBS[k] || k, k => `var(--c-${k.split('_')[0]})`)}</section>
+    <section class="glass acard"><h2>Tegundir innan íþrótta</h2>${bars(subs, k => SUBS[k] || k, k => sportVar(k.split('_')[0]))}</section>
     <section class="glass acard"><h2>Æfingar sem vantar í safnið</h2><p class="tiny">Heiti sem notendur skrifuðu sjálfir þegar æfing fannst ekki</p>${bars(custom, k => k, () => 'var(--c-other)')}</section>
   </div>
 
@@ -169,7 +171,7 @@ export function renderDashboard(el, m, opt = {}){
     <section class="glass acard"><h2>Vinsælustu sundlaugarnar</h2><p class="tiny">Skráðar sundferðir eftir laug</p>${bars(sorted(T.pools).slice(0, 10), k => k, () => 'var(--c-swim)')}</section>
     <section class="glass acard"><h2>Gufa og pottar</h2><p class="tiny">Æfingar þar sem farið var í</p>${bars(sorted(T.spa), k => SPA[k] || k, () => 'var(--c-swim)')}</section>
     <section class="glass acard"><h2>Tæki</h2>${bars(sorted(T.platform), k => PLAT[k] || k, () => 'var(--c-other)')}
-      <p class="tiny">Íþróttir sem valdar eru við nýskráningu:</p>${bars(sorted(T.sportsSelected).slice(0, 6), k => SPORTS[k] || k, k => `var(--c-${k})`)}</section>
+      <p class="tiny">Íþróttir sem valdar eru við nýskráningu:</p>${bars(sorted(T.sportsSelected).slice(0, 6), k => SPORTS[k] || k, sportVar)}</section>
   </div>
   <p class="tiny" style="text-align:center;margin:20px 0 40px">Gögnin koma úr nafnlausum samtölum sem appið sendir. Notendur geta slökkt á þeim í Stillingum → Persónuvernd.</p>`;
 }

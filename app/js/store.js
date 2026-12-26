@@ -68,7 +68,9 @@ export async function createFirebaseStore(){
       emailVerified: !!u.emailVerified, provider: ((u.providerData || [])[0] || {}).providerId || 'password' } : null)); },
     /* Staðfesting netfangs (aðeins fyrir aðgang með netfangi og lykilorði) */
     resendVerification(){ return auth.currentUser ? A.sendEmailVerification(auth.currentUser) : Promise.resolve(); },
-    async refreshUser(){ if (!auth.currentUser) return false; await auth.currentUser.reload(); return !!auth.currentUser.emailVerified; },
+    async refreshUser(){ if (!auth.currentUser) return false; await auth.currentUser.reload(); const ok = !!auth.currentUser.emailVerified;
+      if (ok) await auth.currentUser.getIdToken(true).catch(() => {});   /* öryggisreglurnar sjá staðfestinguna strax */
+      return ok; },
     /* Google: sprettigluggi, en framsending ef vafrinn lokar á glugga (t.d. í sumum símum) */
     async signIn(){
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
@@ -167,11 +169,14 @@ export async function createFirebaseStore(){
       return F.setDoc(F.doc(db, 'requests', `${toUid}_${fromUid}`), { from: fromUid, to: toUid, fromName, createdAt: F.serverTimestamp() });
     },
     async respondRequest(meUid, fromUid, accept){
+      /* Saman í einu skrifi: áður gat beiðnin orðið eftir ef appinu var lokað án nets á milli skrefanna */
+      const w = F.writeBatch(db);
       if (accept){
         const [a, b] = [meUid, fromUid].sort();
-        await F.setDoc(F.doc(db, 'friendships', `${a}_${b}`), { members: [a, b], since: F.serverTimestamp() });
+        w.set(F.doc(db, 'friendships', `${a}_${b}`), { members: [a, b], since: F.serverTimestamp() });
       }
-      await F.deleteDoc(F.doc(db, 'requests', `${meUid}_${fromUid}`));
+      w.delete(F.doc(db, 'requests', `${meUid}_${fromUid}`));
+      await w.commit();
     },
     cancelRequest(fromUid, toUid){ return F.deleteDoc(F.doc(db, 'requests', `${toUid}_${fromUid}`)); },
     removeFriend(fid){ return F.deleteDoc(F.doc(db, 'friendships', fid)); },
@@ -227,8 +232,10 @@ export async function createFirebaseStore(){
       return F.onSnapshot(q, s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), onError);
     },
     async addComment(owner, sid, c, note){
-      await F.setDoc(F.doc(db, 'users', owner, 'shared', sid, 'comments', c.id), c);
-      if (note) await F.setDoc(F.doc(db, 'users', owner, 'inbox', c.id), note);
+      const w = F.writeBatch(db);
+      w.set(F.doc(db, 'users', owner, 'shared', sid, 'comments', c.id), c);
+      if (note) w.set(F.doc(db, 'users', owner, 'inbox', c.id), note);
+      await w.commit();
     },
     async deleteComment(owner, sid, cid, fromMe){
       await F.deleteDoc(F.doc(db, 'users', owner, 'shared', sid, 'comments', cid));

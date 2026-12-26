@@ -1364,14 +1364,212 @@ export const I18N_EN = {
 "Reyna aftur": "Try again",
 "Fara á forsíðu": "Go to home",
 "Henda æfingunni sem var í vinnslu": "Discard the workout in progress",
-"Henda æfingunni sem var í vinnslu?": "Discard the workout in progress?"
+"Henda æfingunni sem var í vinnslu?": "Discard the workout in progress?",
+/* 3.16.1: textar sem vantaði, m.a. uppgjör ársins og deilimyndir */
+"Minnst 8 stafir.": "At least 8 characters.",
+"Nafn": "Name",
+"Netfang": "Email",
+"Senda hlekk": "Send link",
+"Vafri": "Browser",
+"Veldu": "Choose",
+"Setja upp": "Install",
+"Setja upp forrit": "Install app",
+"Staðfestu með": "Confirm with",
+"efst til hægri.": "at the top right.",
+"(Install app) eða": "(Install app) or",
+". Þú ert áfram innskráð(ur) þegar þú opnar það.": ". You are still signed in when you open it.",
+"Ekkert netsamband.": "No connection.",
+"Heitt": "Hot",
+"Kalt": "Cold",
+"Hvers æfingar eru sýndar": "Whose workouts are shown",
+"Lengsti bolti!": "Longest ball!",
+"Lyft": "Lifted",
+"lyft": "lifted",
+"tonn": "tonnes",
+"Seinna": "Later",
+"Spila uppgjör ársins": "Play your year in review",
+"Valmynd": "Menu",
+"Aldur": "Age",
+"Alltaf allt": "Always everything",
+"Alltaf yfirlit": "Always a summary",
+"Ekkert": "Nothing",
+"Hjálpar til við að bæta appið, t.d. hvaða íþróttir og æfingar eru mest notaðar. Aðeins samtölur eru sendar, aldrei nafn þitt, æfingarnar sjálfar eða mælingar.": "Helps improve the app, e.g. which sports and exercises are used most. Only totals are sent, never your name, the workouts themselves or measurements.",
+"Karl": "Male",
+"Lesa inn afrit": "Import a backup",
+"Nafn maka": "Partner’s name",
+"Opna": "Open",
+"Senda hugmynd": "Send an idea",
+"Tilkynna villu": "Report a bug",
+"Um Æfingabókina": "About Æfingabókin",
+"Velja mynd": "Choose a photo",
+"Vöðvakortið byggir á": "The muscle map is based on",
+"Gufa": "Steam",
+"Heitur pottur": "Hot tub",
+"Kaldur pottur": "Cold plunge",
+"Athugasemd": "Note",
+"Athugasemdir": "Comments",
+"Dagsetning": "Date",
+"Hvernig gekk?": "How did it go?",
+"Algengar vegalengdir": "Common distances",
+"Hratt": "Fast",
+"Klukkustundir": "Hours",
+"Sekúndur": "Seconds",
+"klst": "h",
+"sek": "sec",
+"Allt": "All",
+"Golf, 18 holur": "Golf, 18 holes",
+"Golf, 9 holur": "Golf, 9 holes",
+"18 holur": "18 holes",
+"9 holur": "9 holes",
+"Par vallar": "Course par",
+"Tegund": "Type",
+"Tími (valfrjálst)": "Time (optional)",
+"Vegalengd í km (valfrjálst)": "Distance in km (optional)",
+"Vegalengd í metrum": "Distance in metres",
+"pkt": "pts",
+"Lengsti bolti": "Longest ball",
+"Lengsti boltinn": "Longest ball",
+"boltar": "balls",
+"Hafna": "Decline",
+"Stigatafla": "Leaderboard",
+"Náð": "Reached",
+"Vinur": "Friend",
+"Netfangið sem vinurinn skráði sig með dugar. Ef hann er ekki kominn í appið, sendu honum vinahlekkinn: þegar hann skráir sig birtist beiðnin hjá honum.": "The email your friend signed up with is enough. If they are not in the app yet, send them your friend link: the request appears when they sign up.",
+"Eldur": "Fire",
+"Kraftur": "Power",
+"Sveitt": "Sweaty",
+"Vel gert": "Well done",
+"Vikuleg venja": "Weekly habit",
+"Geyma": "Archive",
+"Nú": "Now",
+"Dags.": "Date",
+"Sett": "Sets",
+"Samtals lyft": "Total lifted",
+"Samtals": "Total",
+"Skipti": "Times",
+"Besti hringur, 18 holur": "Best round, 18 holes",
+"Besti hringur, 9 holur": "Best round, 9 holes",
+"Boltar slegnir": "Balls hit",
+"Meðaltal síðustu 4 hringja miðað við par": "Average of the last 4 rounds relative to par",
+"Fitulaus massi": "Lean mass",
+"Fitumassi": "Fat mass",
+"Markfituprósenta": "Target body fat",
+"Fela": "Hide",
+"Líka athugasemdir": "Comments too",
+"Hugmynd": "Idea",
+"Villa": "Bug",
+"Fullt afrit": "Full backup",
+"Okkar beggja": "Both of us",
+"Semíkomma á milli dálka og komma í tölum. Opnast rétt í Excel á íslensku.": "Semicolons between columns and commas in numbers. Opens correctly in Icelandic Excel.",
+"Lyft samtals": "Lifted in total",
+"Met slegin": "Records set",
+"NÝTT MET": "NEW RECORD",
+"LENGSTA ÆFINGIN": "LONGEST WORKOUT",
+"LENGSTA ÆFING ÁRSINS": "LONGEST WORKOUT OF THE YEAR",
+"Persónulegt met": "Personal best",
+"Árið þitt í nokkrum skjám": "Your year in a few screens",
+"Lengra en hringvegurinn!": "Longer than Iceland’s ring road!",
+"Deildu árinu þínu": "Share your year",
+"Fyrri skjár": "Previous screen",
+"Næsti skjár": "Next screen",
+"Loka uppgjörinu": "Close your year in review",
+"Met ársins": "Record of the year",
+"Lengsta æfing ársins": "Longest workout of the year",
+"Seiglan": "Consistency",
+"Takk fyrir árið": "Thanks for this year",
+"Tíminn": "Your time",
+"Uppgjör ársins": "Year in review",
+"Uppáhaldsíþróttin": "Your favourite sport",
+"Ýttu til að halda áfram ›": "Tap to continue ›",
+"janúar – desember": "January – December",
+"klukkustund á hreyfingu": "hour of activity",
+"klukkustundir á hreyfingu": "hours of activity",
+"vika í röð með æfingu": "week in a row with a workout",
+"vikur í röð með æfingu": "weeks in a row with a workout",
+"met slegin á árinu": "records set this year",
+"Þær birtast sem flísar þegar þú skráir æfingu. Hinar eru alltaf aðgengilegar undir „Fleiri íþróttir“ og þú getur breytt þessu í Stillingum.": "They show as tiles when you log a workout. The others are always available under “More sports”, and you can change this in Settings.",
+"150 æfingar á næsta ári": "150 workouts next year",
+"500 km á næsta ári": "500 km next year",
+"Þetta tekur lengri tíma en venjulega": "This is taking longer than usual",
+"Athugaðu netsambandið og reyndu aftur.": "Check your connection and try again."
 };
-export const I18N_PAT = [["^Sett (\\d+)$", "Set $1"], ["^Skrá sett (\\d+)$", "Log set $1"], ["^Sett (\\d+) skráð$", "Set $1 logged"], ["^Breyta setti (\\d+)$", "Edit set $1"], ["^Breyta upphitunarsetti$", "Edit warm-up set"], ["^Upphitunarsett$", "Warm-up set"], ["^Sett (\\d+) · drop (\\d+)$", "Set $1 · drop $2"], ["^Skrá drop (\\d+)$", "Log drop $1"], ["^Drop (\\d+) skráð$", "Drop $1 logged"], ["^Æfing (\\d+) af (\\d+)$", "Exercise $1 of $2"], ["^Súpersett ([A-H]) · umferð (\\d+)$", "Superset $1 · round $2"], ["^Súpersett ([A-H])$", "Superset $1"], ["^Skrá ([A-H]\\d)$", "Log $1"], ["^Næst: (.+)$", "Next: $1"], ["^Síðast (.+)$", "Last $1"], ["^(\\d+) æfingar hjá ykkur$", "$1 workouts for you two"], ["^(\\d+) æfing hjá ykkur$", "$1 workout for you two"], ["^(\\d+) æfingar$", "$1 workouts"], ["^(\\d+) æfing$", "$1 workout"], ["^(\\d+) sett$", "$1 sets"], ["^Sett (\\d+) af (\\d+)$", "Set $1 of $2"], ["^Öll (\\d+) sett búin$", "All $1 sets done"], ["^Fyrir (\\d+) dögum$", "$1 days ago"], ["^(\\d+) af (\\d+) merkjum$", "$1 of $2 badges"], ["^Árið þitt (\\d+)$", "Your year $1"], ["^Árið mitt (\\d+)$", "My year $1"], ["^Hvíld (.+)$", "Rest $1"], ["^af (\\d+(?:[,.]\\d+)?) (mín|sek)$", "of $1 $2"], ["^(\\d+(?:[,.]\\d+)?) mín$", "$1 min"], ["^(\\d+(?:[,.]\\d+)?) sek$", "$1 sec"], ["^~(\\d+) mín$", "~$1 min"], ["^(\\d+) æfingar · ~(\\d+) mín$", "$1 exercises · ~$2 min"], ["^Skráð á (.+)$", "Logged for $1"], ["^Ljúka setti$", "Finish set"], ["^(\\d+) (þyngdir|þyngd)$", "$1 weights"], ["^Sett (\\d+)(.*)$", "Set $1$2"], ["^(\\d+) × (\\d+)–(\\d+) endurtekningar$", "$1 × $2–$3 reps"], ["^(\\d+) × (\\d+)–(\\d+)$", "$1 × $2–$3"], ["^endurtekningar$", "reps"], ["^(\\d+) dagar? með hreyfingu$", "$1 active days"], ["^(\\d+)% frá vikunni á undan$", "$1% vs. the week before"], ["^\\+(\\d+)% frá vikunni á undan$", "+$1% vs. the week before"], ["^Sama og síðast: (.+)$", "Same as last time: $1"], ["^Endurtaka síðast: (.+)$", "Repeat last: $1"], ["^(\\d+) / (\\d+)$", "$1 / $2"], ["^Mín (\\d+)$", "Min $1"], ["^Í dag$", "Today"], ["^Fyrir (\\d+) d\\.$", "$1 d ago"], ["^Síðasta vika í hnotskurn$", "Last week in a nutshell"]].map(([p, r]) => [new RegExp(p), r]);
+export const I18N_PAT = [["^Sett (\\d+)$", "Set $1"], ["^Skrá sett (\\d+)$", "Log set $1"], ["^Sett (\\d+) skráð$", "Set $1 logged"], ["^Breyta setti (\\d+)$", "Edit set $1"], ["^Breyta upphitunarsetti$", "Edit warm-up set"], ["^Upphitunarsett$", "Warm-up set"], ["^Sett (\\d+) · drop (\\d+)$", "Set $1 · drop $2"], ["^Skrá drop (\\d+)$", "Log drop $1"], ["^Drop (\\d+) skráð$", "Drop $1 logged"], ["^Æfing (\\d+) af (\\d+)$", "Exercise $1 of $2"], ["^Súpersett ([A-H]) · umferð (\\d+)$", "Superset $1 · round $2"], ["^Súpersett ([A-H])$", "Superset $1"], ["^Skrá ([A-H]\\d)$", "Log $1"], ["^Næst: (.+)$", "Next: $1"], ["^Síðast (.+)$", "Last $1"], ["^(\\d+) æfingar hjá ykkur$", "$1 workouts for you two"], ["^(\\d+) æfing hjá ykkur$", "$1 workout for you two"], ["^(\\d+) æfingar$", "$1 workouts"], ["^(\\d+) æfing$", "$1 workout"], ["^(\\d+) sett$", "$1 sets"], ["^Sett (\\d+) af (\\d+)$", "Set $1 of $2"], ["^Öll (\\d+) sett búin$", "All $1 sets done"], ["^Fyrir (\\d+) dögum$", "$1 days ago"], ["^(\\d+) af (\\d+) merkjum$", "$1 of $2 badges"], ["^Árið þitt (\\d+)$", "Your year $1"], ["^Árið mitt (\\d+)$", "My year $1"], ["^Hvíld (.+)$", "Rest $1"], ["^af (\\d+(?:[,.]\\d+)?) (mín|sek)$", "of $1 $2"], ["^(\\d+(?:[,.]\\d+)?) mín$", "$1 min"], ["^(\\d+(?:[,.]\\d+)?) sek$", "$1 sec"], ["^~(\\d+) mín$", "~$1 min"], ["^(\\d+) æfingar · ~(\\d+) mín$", "$1 exercises · ~$2 min"], ["^Skráð á (.+)$", "Logged for $1"], ["^Ljúka setti$", "Finish set"], ["^(\\d+) (þyngdir|þyngd)$", "$1 weights"], ["^Sett (\\d+)(.*)$", "Set $1$2"], ["^(\\d+) × (\\d+)–(\\d+) endurtekningar$", "$1 × $2–$3 reps"], ["^(\\d+) × (\\d+)–(\\d+)$", "$1 × $2–$3"], ["^endurtekningar$", "reps"], ["^(\\d+) dagar? með hreyfingu$", "$1 active days"], ["^([-−]?\\d+)% frá vikunni á undan$", "$1% vs. the week before"], ["^\\+(\\d+)% frá vikunni á undan$", "+$1% vs. the week before"], ["^Sama og síðast: (.+)$", "Same as last time: $1"], ["^Endurtaka síðast: (.+)$", "Repeat last: $1"], ["^(\\d+) / (\\d+)$", "$1 / $2"], ["^Mín (\\d+)$", "Min $1"], ["^Í dag$", "Today"], ["^Fyrir (\\d+) d\\.$", "$1 d ago"], ["^Síðasta vika í hnotskurn$", "Last week in a nutshell"]].map(([p, r]) => [new RegExp(p), r]);
 
 let i18nOn = false, i18nObs = null;
 const I18N_SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE']);
 /* Setningar með nöfnum eða tölum inni í: þýddar með föllum */
+const tr1 = x => I18N_EN[x] || x;
+/* Samanburður á deilimyndum og í uppgjöri ársins */
+const yrCmp = c => c.replace(/^jafn þungt og (.+?) (steypireyð\S*|afrísk\S+ f\S+|fólksb\S+)$/, (m, n, w) => `as heavy as ${n} ${w.startsWith('steypi') ? 'blue whale' : w.startsWith('afr') ? 'African elephant' : 'car'}${n === '1' ? '' : 's'}`)
+  .replace(/^jafnt og (.+) maraþon$/, 'the same as $1 marathons').replace('meira en hálfmaraþon', 'more than a half marathon').replace('lengra en hringvegurinn!', 'longer than Iceland’s ring road!').replace(/^(\d+)% af hringveginum$/, '$1% of Iceland’s ring road');
 const I18N_FN = [
+  /* 3.16.1 */
+  [/^(\d+)% náð$/, (m, a) => `${a}% done`],
+  [/^(\d+) dag(?:ur|ar) eftir$/, (m, a) => `${a} day${a === '1' ? '' : 's'} left`],
+  [/^\+ (Gufa|Heitur pottur|Kaldur pottur|Sauna|Teygjur|Infrarauð)$/, (m, a) => `+ ${tr1(a)}`],
+  [/^Sýna (.+)$/, (m, a) => I18N_EN[a] ? `Show ${I18N_EN[a]}` : m],
+  [/^Fjarlægja (.+)$/, (m, a) => `Remove ${tr1(a)}`],
+  [/^Skipta út (.+)$/, (m, a) => `Swap ${tr1(a)}`],
+  [/^Sjálfvirkt: (.+)$/, (m, a) => `Automatic: ${tr1(a)}`],
+  [/^Þróun: (.+)$/, (m, a) => `Trend: ${tr1(a)}`],
+  [/^(Upphitun|Niðurlag): (.+?) (\d+) (?:mín|min)(.*)$/, (m, a, b, c, d) => `${a === 'Upphitun' ? 'Warm-up' : 'Cool-down'}: ${tr1(b)} ${c} min${d}`],
+  [/^Upphitun: (.+)$/, (m, a) => `Warm-up: ${a}`],
+  [/^Lesa inn (\d+) æfingu?a?r?$/, (m, a) => `Import ${a} workout${a === '1' ? '' : 's'}`],
+  [/^(\d+) æfing(?:ar)? (?:fannst|fundust)\. Æfingar sem eru þegar komnar .+$/, (m, a) => `${a} workout${a === '1' ? '' : 's'} found. Workouts already imported from the watch are not selected. If you logged the same workout yourself, the more accurate watch numbers replace yours, but notes, pool, sauna and kudos are kept.`],
+  [/^Uppfærir handskráða æfingu(.*)$/, (m, a) => `Updates a workout you logged${a}`],
+  [/^Síðustu (\d+) dagar$/, (m, a) => `Last ${a} days`],
+  [/^Úr (Garmin|Apple Watch|Strava|GPX-skrá|TCX-skrá)$/, (m, a) => `From ${a.replace('-skrá', ' file')}`],
+  [/^Við sendum hlekk á (\S+)\. Það tryggir að þú getir endurheimt aðganginn\.$/, (m, a) => `We send a link to ${a}. It makes sure you can recover your account.`],
+  [/^Netfangið (\S+) fylgir með\. Annars er ábendingin nafnlaus\.$/, (m, a) => `Your email ${a} is included. Otherwise the feedback is anonymous.`],
+  [/^(\d+) lín(?:a|ur), aðeins þínar$/, (m, a) => `${a} rows, only yours`],
+  [/^(\d+) lín(?:a|ur), ein á hvert sett$/, (m, a) => `${a} rows, one per set`],
+  [/^(\d+) lín(?:a|ur), ein á hverja æfingu$/, (m, a) => `${a} rows, one per workout`],
+  [/^(\d+) (km|km hlaup|m sund) undir (.+)$/, (m, a, b, c) => `${a} km under ${c}`],
+  [/^Bekkpressa (\d+) kg$/, (m, a) => `Bench press ${a} kg`],
+  [/^Kaldi potturinn (\d+) sinn(?:i|um) á viku$/, (m, a) => `Cold plunge ${a} time${a === '1' ? '' : 's'} a week`],
+  [/^(Hlaup|Sund|Ganga|Hjól|Fjallganga|Skíði) ([\d.,]+) (km|m) á viku$/, (m, a, b, c) => `${tr1(a)} ${b} ${c} a week`],
+  [/^([\d.,]+) af ([\d.,]+) (km|m|mínútum|mín|min)$/, (m, a, b, c) => `${a} of ${b} ${c.startsWith('mín') ? 'min' : c}`],
+  [/^Vantar ([\d.,]+) (km|m|mínútur|mínútu|mín|min) í vikunni$/, (m, a, b) => `${a} ${b.startsWith('mín') ? 'min' : b} to go this week`],
+  [/^Hefst (.+)$/, (m, a) => `Starts ${i18nText(a)}`],
+  [/^(\d+) (?:boltar|bolti)(?:, lengst (\d+) m)?(.*)$/, (m, a, b, c) => `${a} balls${b ? `, longest ${b} m` : ''}${c}`],
+  [/^(\d+) högg á par (\d+)(.*)$/, (m, a, b, c) => `${a} strokes on par ${b}${c}`],
+  [/^(\d+\/\d+): (\d+) högg (yfir|undir) pari$/, (m, a, b, c) => `${a}: ${b} strokes ${c === 'yfir' ? 'over' : 'under'} par`],
+  [/^(\d+) ferð(?:ir)? á æfingasvæði$/, (m, a) => `${a} range session${a === '1' ? '' : 's'}`],
+  [/^(\d+) ferð(?:ir)?$/, (m, a) => `${a} visit${a === '1' ? '' : 's'}`],
+  [/^((?:\d+ × (?:18|9) holur(?:, )?)+)$/, (m, a) => a.replaceAll('holur', 'holes')],
+  [/^Golf, driving range$/, () => 'Golf, driving range'],
+  [/^, ((?:Sun|Mon|Tue|Wed|Thu|Fri|Sat|sun|mán|þri|mið|fim|fös|lau)\S* \d+\. \S+): (.+)$/, (m, a, b) => `, ${i18nText(a)}: ${b.split(', ').map(tr1).join(', ')}`],
+  [/^Þú, (.+?)(?:: (.+))?$/, (m, a, b) => `You, ${i18nText(a)}${b ? `: ${b.split(', ').map(tr1).join(', ')}` : ''}`],
+  [/^(.+?) boð þér í Æfingabókina$/, (m, a) => `${a} invited you to join Æfingabókin`],
+  [/^Vöðvakort: (.+)$/, (m, a) => `Muscle map: ${a.split('; ').map(x => { for (const [k, v] of [[' heitt, æft síðustu 48 klst.', ' hot, trained in the last 48 h'], [' æft síðustu 48 klst.', ' trained in the last 48 h'], [' í hvíld, æft fyrir 3–6 dögum', ' resting, trained 3–6 days ago'], [' kalt, óæft í viku eða lengur', ' cold, not trained for a week or more']]) if (x.endsWith(k)) return tr1(x.slice(0, -k.length)) + v; return x; }).join('; ')}`],
+  [/^Km \(hlaup, ganga, hjól o\.fl\.\)\. Byggt á því sem hver og einn deilir\.$/, () => 'Km (running, walking, cycling etc.). Based on what each person shares.'],
+  [/^(.+), markmið ([\d.,]+) ?(km|m|mín|min)?\. (.+) – (.+)$/, (m, a, b, c, d, e) => `${tr1(a)}, goal ${b}${c ? ` ${c}` : ''}. ${i18nText(d)} – ${i18nText(e)}`],
+  [/^Þú æfðir (\d+) sinn(?:i|um) á (\d+) d(?:egi|ögum)\. Kíkjum á hvernig árið var\.$/, (m, a, b) => `You trained ${a} time${a === '1' ? '' : 's'} on ${b} day${b === '1' ? '' : 's'}. Let’s see how the year went.`],
+  [/^Það jafngildir (.+?) sólarhring(?:um)? á hreyfingu\.$/, (m, a) => `That is ${a} full day${a === '1' ? '' : 's'} of activity.`],
+  [/^Jafn langt og (.+?) bíómynd(?:ir)? í röð\.$/, (m, a) => `As long as ${a} movie${a === '1' ? '' : 's'} in a row.`],
+  [/^(\d+) af (\d+) æfing(?:u|um) ársins\.$/, (m, a, b) => `${a} of ${b} workouts this year.`],
+  [/^(\d+) æfing(?:ar)?, fleiri en í nokkrum öðrum mánuði\.$/, (m, a) => `${a} workout${a === '1' ? '' : 's'}, more than in any other month.`],
+  [/^Þú æfðir í (\d+) af (\d+) vikum ársins\.$/, (m, a, b) => `You trained in ${a} of the year’s ${b} weeks.`],
+  [/^uppáhaldsdagurinn þinn, æft á (\d+) (\S+?)(?:um)$/, (m, a) => `your favourite day, trained on ${a} of them`],
+  [/^uppáhaldslaugin: (\d+) ferð(?:ir)?$/, (m, a) => `your favourite pool: ${a} visit${a === '1' ? '' : 's'}`],
+  [/^Skjár (\d+) af (\d+)$/, (m, a, b) => `Screen ${a} of ${b}`],
+  [/^Uppgjör ársins (\d+)$/, (m, a) => `Year in review ${a}`],
+  [/^Árið (?:þitt|mitt) (\d+)$/, (m, a) => `${m.includes('mitt') ? 'My' : 'Your'} year ${a}`],
+  [/^(\d+)% af hringveginum$/, (m, a) => `${a}% of Iceland’s ring road`],
+  [/^(.+) × Hvannadalshnúkur$/, (m, a) => `${a} × Hvannadalshnúkur (Iceland’s highest peak)`],
+  [/^(lyft|lagðir að baki|á hreyfingu) (í vikunni|á árinu)(?:, (.+))?$/, (m, a, b, c) => `${{ 'lyft': 'lifted', 'lagðir að baki': 'covered', 'á hreyfingu': 'of activity' }[a]} this ${b === 'á árinu' ? 'year' : 'week'}${c ? `, ${yrCmp(c)}` : ''}`],
+  [/^1\. jan\. – (.+)$/, (m, a) => `1 Jan – ${i18nText(a)}`],
+  [/^af (\d+) vikum með æfingu$/, (m, a) => `of ${a} weeks with a workout`],
+  [/^dag(?:ur|ar) af 7 með æfingu$/, () => 'of 7 days with a workout'],
+  [/^af (.+) (?:æfingu|æfingum|mínútum)$/, (m, a) => `of ${a} ${m.endsWith('mínútum') ? 'minutes' : 'workouts'}`],
+  [/^([\d.,]+) (klukkustundir|mínútur)$/, (m, a, b) => `${a} ${b === 'mínútur' ? 'minutes' : 'hours'}`],
+  [/^([\d.,]+) (kg|tonn) lyft$/, (m, a, b) => `${a} ${b === 'tonn' ? 'tonnes' : b} lifted`],
+  [/^([\d.,]+) tonn$/, (m, a) => `${a} tonnes`],
+  [/^Besti mánuðurinn: (.+)$/, (m, a) => `Best month: ${i18nText(a)}`],
+  [/^\+([\d.,]+) kg frá fyrra meti(?: · og (\d+) (?:annað met|önnur met))?$/, (m, a, b) => `+${a} kg on the previous record${b ? ` · and ${b} more` : ''}`],
+  [/^(.+) · og (\d+) (?:annað met|önnur met)$/, (m, a, b) => `${i18nText(a)} · and ${b} more`],
+  [/^Besti hringurinn á (\d+) holum$/, (m, a) => `Best round on ${a} holes`],
+  [/^(\d+) högg$/, (m, a) => `${a} strokes`],
   [/^Allt klárt, (.+)$/, (m, a) => `All set, ${a}`],
   [/^Skref (\d) af (\d)$/, (m, a, b) => `Step ${a} of ${b}`],
   [/^(\d+) af (\d+)$/, (m, a, b) => `${a} of ${b}`],
@@ -1410,7 +1608,7 @@ const I18N_FN = [
   [/^(\d+) skráð sett í þessari lotu$/, (m, a) => `${a} logged ${a === '1' ? 'set' : 'sets'} in this session`],
   [/^Skipta út: (.+)$/, (m, a) => `Swap: ${I18N_EN[a] || a}`],
   [/^Fjarlægt úr lotunni: (.+)$/, (m, a) => `Removed: ${I18N_EN[a] || a}`],
-  [/^Ný æfing: (.+)$/, (m, a) => `New exercise: ${I18N_EN[a] || a}`],
+  [/^Ný æfing: (?!veldu )(.+)$/, (m, a) => `New exercise: ${I18N_EN[a] || a}`],
   [/^(.+) er þegar í lotunni$/, (m, a) => `${I18N_EN[a] || a} is already in this session`],
   [/^Æfingin (.+) er mæld á annan hátt, svo (\d+) skráð sett eyðast\. Skipta samt\?$/, (m, a, b) => `${I18N_EN[a] || a} is measured differently, so ${b} logged ${b === '1' ? 'set' : 'sets'} will be deleted. Swap anyway?`],
   [/^Fjarlægja (.+) úr lotunni$/, (m, a) => `Remove ${I18N_EN[a] || a} from this session`],
@@ -1440,8 +1638,8 @@ const I18N_FN = [
   [/^(Infrarauð|Sauna|Gufa|Heitt|Kalt) (\d+) min$/, (m, a, b) => `${({ 'Infrarauð': 'Infrared', 'Sauna': 'Sauna', 'Gufa': 'Steam', 'Heitt': 'Hot tub', 'Kalt': 'Cold' })[a]} ${b} min`],
   [/^Sama og síðast: ([^,]+)(.*)$/, (m, a, b) => `Same as last time: ${I18N_EN[a] || a}${b.replace(' æfingar', ' exercises')}`],
 ];
-const I18N_FRAG = [[', það sem af er', ', so far'], ['Besti hraði', 'Best pace'], [' högg (', ' strokes ('], [' punktar, ', ' points, '], ['hækkun ', 'elevation '], ['fituprósenta ', 'body fat '], ['vöðvamassi ', 'muscle '], ['hvíldarpúls ', 'resting HR '], [' slög/mín', ' bpm'], [', erfitt', ', hard'], [', miðlungs', ', moderate'], [', rólegt', ', easy'], [' umf.', ' rds'], ['Unnum ', 'Won '], ['Töpuðum ', 'Lost '], ['sundlaugum og baðlónum landsins. Ýttu á landshluta til að sjá laugarnar.', 'pools and lagoons in Iceland. Tap a region to see its pools.'], [' mín / km', ' min / km'], ['mín/km', 'min/km'], [' mín / 100 m', ' min / 100 m'], [' mín / 500 m', ' min / 500 m'],
-  [' sett · ráðlagt 10–20 sett á viku á hvern vöðvahóp', ' sets · 10–20 sets per week per muscle group recommended'], [' æfingar · ', ' exercises · '], [' mín', ' min']];
+const I18N_FRAG = [[/, erfitt(?![a-záðéíóúýþæö])/, ', hard'], [/, létt(?![a-záðéíóúýþæö])/, ', easy'], [' (max)', ' (max)'], [/, (\d+) æfingar, (\d+) sett$/, ', $1 exercises, $2 sets'], ['Sigur ', 'Win '], [', það sem af er', ', so far'], ['Besti hraði', 'Best pace'], [' högg (', ' strokes ('], [' punktar, ', ' points, '], ['hækkun ', 'elevation '], ['fituprósenta ', 'body fat '], ['vöðvamassi ', 'muscle '], ['hvíldarpúls ', 'resting HR '], [' slög/mín', ' bpm'], [', erfitt', ', hard'], [', miðlungs', ', moderate'], [', rólegt', ', easy'], [' umf.', ' rds'], ['Unnum ', 'Won '], ['Töpuðum ', 'Lost '], ['sundlaugum og baðlónum landsins. Ýttu á landshluta til að sjá laugarnar.', 'pools and lagoons in Iceland. Tap a region to see its pools.'], [' mín / km', ' min / km'], ['mín/km', 'min/km'], [' mín / 100 m', ' min / 100 m'], [' mín / 500 m', ' min / 500 m'],
+  [' sett · ráðlagt 10–20 sett á viku á hvern vöðvahóp', ' sets · 10–20 sets per week per muscle group recommended'], [' æfingar · ', ' exercises · '], [/ mín(?![a-záðéíóúýþæö])/gi, ' min']];
 function i18nList(k){ if (!k.includes(', ')) return null; const parts = k.split(', '); const tr = parts.map(p => I18N_EN[p]); return tr.every(Boolean) ? tr.join(', ') : null; }
 function i18nText(t){
   const k = t.trim(); if (!k || k.length > 400) return t;
@@ -1450,24 +1648,37 @@ function i18nText(t){
   if (r == null){ for (const [re, rep] of I18N_PAT){ if (re.test(k)){ r = k.replace(re, rep); break; } } }
   if (r == null) r = i18nList(k);
   if (r == null){ const m = k.match(/^(.+?): (.+)$/); if (m && I18N_EN[m[2]]) r = `${m[1]}: ${I18N_EN[m[2]]}`; }
-  if (r == null && /[áðéíóúýþæö]/i.test(k)){ let x = k; for (const [a, b] of I18N_FRAG) x = x.split(a).join(b); if (k.length < 40) x = x.replace(/^([^\s,]+) og ([^\s,]+)$/, '$1 and $2'); if (x !== k) r = x; }
+  if (r == null && /[áðéíóúýþæö]/i.test(k)){ let x = k; for (const [a, b] of I18N_FRAG) x = typeof a === 'string' ? x.split(a).join(b) : x.replace(a, b); if (k.length < 40) x = x.replace(/^([^\s,]+) og ([^\s,]+)$/, '$1 and $2'); if (x !== k) r = x; }
   if (r == null || r === k) return t;
   return t.replace(k, r);
 }
+/* Upprunalegi textinn á hnútum sem voru þýddir, svo skelin (valmyndin) verði íslensk aftur án endurræsingar */
+const i18nWas = new WeakMap();
+const i18nRaw = p => !!p && (I18N_SKIP.has(p.nodeName) || !!(p.closest && p.closest('[translate="no"]')));   /* texti notenda (athugasemdir) er aldrei þýddur */
+const I18N_ATTR = ['placeholder', 'aria-label', 'title', 'alt'];
+function i18nTextNode(n){ if (i18nRaw(n.parentNode)) return; const v = i18nText(n.nodeValue); if (v !== n.nodeValue){ i18nWas.set(n, [n.nodeValue, v]); n.nodeValue = v; } }
+function i18nAttrs(n){
+  for (const a of I18N_ATTR){ const v = n.getAttribute && n.getAttribute(a); if (!v) continue; const t = i18nText(v);
+    if (t !== v){ const m = i18nWas.get(n) || {}; m[a] = [v, t]; i18nWas.set(n, m); n.setAttribute(a, t); } }
+}
+const i18nWalk = (n, fn) => { const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT); let c; while ((c = w.nextNode())) fn(c); };
 function i18nNode(n){
-  if (n.nodeType === 3){ const p = n.parentNode; if (p && I18N_SKIP.has(p.nodeName)) return; const v = i18nText(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+  if (n.nodeType === 3) return i18nTextNode(n);
   if (n.nodeType !== 1 || I18N_SKIP.has(n.nodeName) && n.nodeName !== 'INPUT' && n.nodeName !== 'TEXTAREA') return;
-  for (const a of ['placeholder', 'aria-label', 'title', 'alt']){ const v = n.getAttribute && n.getAttribute(a); if (v){ const t = i18nText(v); if (t !== v) n.setAttribute(a, t); } }
+  i18nAttrs(n);
   if (I18N_SKIP.has(n.nodeName)) return;
-  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-  let c; while ((c = w.nextNode())){ if (c.nodeType === 1){ for (const a of ['placeholder', 'aria-label', 'title', 'alt']){ const v = c.getAttribute(a); if (v){ const t = i18nText(v); if (t !== v) c.setAttribute(a, t); } } }
-    else { const p = c.parentNode; if (p && I18N_SKIP.has(p.nodeName)) continue; const v = i18nText(c.nodeValue); if (v !== c.nodeValue) c.nodeValue = v; } }
+  i18nWalk(n, c => c.nodeType === 1 ? i18nAttrs(c) : i18nTextNode(c));
+}
+function i18nBack(){
+  i18nWalk(document.body, c => { const m = i18nWas.get(c); if (!m) return; i18nWas.delete(c);
+    if (c.nodeType === 3){ if (c.nodeValue === m[1]) c.nodeValue = m[0]; }
+    else for (const a in m) if (c.getAttribute(a) === m[a][1]) c.setAttribute(a, m[a][0]); });
 }
 /* Þýðir stakan texta sem fer ekki um síðuna (t.d. staðfestingarglugga vafrans) */
 export const i18nTr = s => i18nOn ? i18nText(String(s)) : s;
 /* Kveikir eða slekkur á ensku. Fylgist með öllum breytingum á síðunni og þýðir nýjan texta jafnóðum. */
 export function setLangActive(v){
-  i18nOn = !!v;
+  const was = i18nOn; i18nOn = !!v; if (was && !i18nOn) i18nBack();
   if (i18nOn && !i18nObs){
     i18nObs = new MutationObserver(ms => { if (!i18nOn) return; for (const m of ms){
       if (m.type === 'characterData') i18nNode(m.target);

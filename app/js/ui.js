@@ -249,7 +249,7 @@ function sessionParts(s){
   if (isWod(s) && wodResult(s)) parts.push(`${s.wodFormat === 'fortime' ? 'tími' : WOD_FORMATS[s.wodFormat] || ''} ${wodResult(s)} ${s.rx === 'scaled' ? 'Scaled' : 'Rx'}`.trim());
   if (s.distance) parts.push(`${nf(s.distance, cfg.unit === 'm' ? 0 : 2)} ${cfg.unit}`);
   if (s.durationMin) parts.push(fmtDur(s.durationMin));
-  if ((s.prs || []).length) parts.push(`PB: ${s.prs.map(p => `${p.name} ${pbText(p)}`).join(', ')}`);
+  if ((s.prs || []).length) parts.push(`PB: ${s.prs.map(p => p.kind === 'kg' && p.value == null ? p.name : `${p.name} ${pbText(p)}`).join(', ')}`);
   if ((s.exercises || []).length && s.type !== 'lift') parts.push(`styrkur: ${s.exercises.map(e => e.name || exName(e.exId)).join(', ')}`);
   const p = paceText(s.type, s.distance, s.durationMin, s.sub); if (p) parts.push(`${p.v} ${p.l}`);
   if (s.elevation) parts.push(`hækkun ${nf(s.elevation)} m`);
@@ -264,7 +264,7 @@ const sportOn = k => settings.sports.includes(k);
 /* Golf: árangur miðað við par, t.d. +18, á pari eða −2 */
 const golfRel = r => r === 0 ? 'á pari' : r > 0 ? `+${r}` : `−${Math.abs(r)}`;
 const pbPill = s => s && s.pb ? `<span class="pbpill">${s.pb === 'long' ? 'Lengsti bolti!' : s.pb === 'cf' ? 'PB!' : s.pb === 'wod' ? 'WOD-met!' : 'Met!'}</span>` : '';
-const tc = t => `var(--c-${t})`;
+const tc = t => `var(--c-${String(t).replace(/[^\w-]/g, '')})`;
 /* Gufa og pottar. Hver ferð getur haft margar lotur, t.d. sauna, kalt, sauna, kalt. */
 const SPA = {
   hot:      { name: 'Heiti potturinn', short: 'Heitur pottur', color: '#14A39A', def: '15' },
@@ -424,7 +424,7 @@ let authMode = 'start', authErr = '', authInfo = '', authBusy = false, authShowP
 let about = null, measurements = [], measUnsub = null;
 let friendParam = ((new URLSearchParams(location.search).get('vinur')) || '').toUpperCase() || null;
 let social = { incoming: [], outgoing: [], friends: [] };
-let shared = {}, people = {}, challenges = [], myPerson = null;
+let shared = {}, people = {}, challenges = [], chAll = [], myPerson = null;
 let socialUnsub = null, chUnsub = null, sharedUnsubs = {}, ownSharedLoaded = false, socialStarted = false;
 
 const draftKey = () => 'aefingabokin.draft.' + (me ? me.uid : 'x');
@@ -515,7 +515,8 @@ function summary(s){
   return { title: titleOf(s), sub: parts.join(', ') || (spaOnly ? 'Gufa og pottar' : 'Skráð'), extra };
 }
 function lastPerformance(exId, excludeId, pid){
-  const list = mySessions(pid).filter(s => (s.exercises || []).length && s.id !== excludeId).sort(byDateDesc);
+  const to = draft && excludeId === draft.id ? draft.date : null;   /* eldri æfingu breytt: „Síðast“ er það sem var á undan henni */
+  const list = mySessions(pid).filter(s => (s.exercises || []).length && s.id !== excludeId && !(to && s.date > to)).sort(byDateDesc);
   for (const s of list){
     const e = (s.exercises || []).find(x => x.exId === exId);
     if (e && e.sets.some(realSet)) return {date: s.date, sets: e.sets.filter(realSet)};
@@ -534,10 +535,10 @@ function compare(st, prev, ex){
     return a > b ? {t: `+${a - b} sek`, up: true} : a === b ? {t: 'Sama', up: false} : {t: `−${b - a} sek`, up: false}; }
   const bw = ex && exKind(ex) === 'bw';   /* eigin þyngd: borið saman eftir aukaþyngd/léttingu, ekki líkamsþyngd þann daginn */
   const k = bw ? addOf(ex, st) : num(st.kg) || 0, r = num(st.reps) || 0, pk = bw ? addOf(ex, prev) : num(prev.kg) || 0, pr = num(prev.reps) || 0;
-  if (k > pk) return {t: `+${nf(k - pk, 1)} kg`, up: true};
+  if (k > pk) return {t: `+${nf(k - pk, 2)} kg`, up: true};
   if (k === pk && r > pr) return {t: `+${r - pr} reps`, up: true};
   if (k === pk && r === pr) return {t: 'Sama', up: false};
-  if (k < pk) return {t: `${nf(k - pk, 1)} kg`, up: false};
+  if (k < pk) return {t: `${nf(k - pk, 2)} kg`, up: false};
   return {t: `${r - pr} reps`, up: false};
 }
 /* Metur sjálfkrafa hvort hlaup var rólegt.
@@ -600,7 +601,11 @@ const ICON = {
   up: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 15l6-6 6 6"/></svg>',
   down: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg>'
 };
+let dayShown = '';
+/* Appið var opið yfir miðnætti: dagsetning, vika og markmið eiga við nýja daginn */
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gate === 'app' && dayShown && dayShown !== today()) softRender(); });
 function render(){
+  dayShown = today();
   applyLang(settings.lang);
   (window.requestAnimationFrame || setTimeout)(() => { if (typeof measureTabs === 'function') measureTabs(); });
   pendingRender = false;
@@ -609,7 +614,8 @@ function render(){
   document.body.dataset.editing = draft && ui.tab === 'log' ? '1' : '0';
   if (gate !== 'app'){ if (kp) kp.close(); viewFx(`gate:${gate}:${gate === 'login' ? authMode : ''}`); const tour = view.querySelector('.nwwh'); renderGate(); view.insertAdjacentHTML('afterbegin', langSwitch());
     const n = view.querySelector('.nwwh'); if (n){ if (tour) n.replaceWith(tour); else newsWheel(n); } return; }
-  if (settings.tabsHidden.includes(ui.tab)) ui.tab = 'home';
+  if (ui.tab !== ui.peek) ui.peek = null;   /* hnappar á borð við „Settu þér markmið“ opna flipann þótt hann sé falinn í valmyndinni */
+  if (settings.tabsHidden.includes(ui.tab) && !ui.peek) ui.tab = 'home';
   viewFx(`app:${ui.tab}:${ui.tab === 'log' ? (draft ? 'd' : ui.planPreview ? 'p' : 'n') : ''}`);
   const who = $('#who');
   who.hidden = ui.tab === 'settings';
@@ -815,7 +821,7 @@ function renderHome(){
 
   const parts = {
     week: `<section class="glass week ws-${weekStyleOf()}">
-      <div class="week-head"><b>${bothCount} ${state.profiles.length > 1 ? 'æfingar hjá ykkur' : 'æfingar'}</b>
+      <div class="week-head"><b>${bothCount} ${plural(bothCount, 'æfing', 'æfingar')}${state.profiles.length > 1 ? ' hjá ykkur' : ''}</b>
         <div class="navbtns"><button data-act="wprev" aria-label="Fyrri vika">${ICON.l}</button><button data-act="wnext" aria-label="Næsta vika" ${ui.weekOffset >= 0 ? 'disabled' : ''}>${ICON.r}</button></div></div>
       ${weekStyleOf() === 'bars'
         ? `<div class="week-grid nobars"><div></div>${days.map(d => { const x = parseYmd(d); return `<div class="wd ${d === t ? 'today' : ''}">${DAYS[x.getDay()]}<b>${x.getDate()}</b></div>`; }).join('')}</div>${weekBars(days, t)}`
@@ -895,7 +901,9 @@ function renderLog(){
 }
 const isNewDraft = () => !state.sessions.some(s => s.id === draft.id);
 /* Ný æfing í vinnslu með gögnum hvarf áður þegjandi ef önnur æfing var opnuð (t.d. til að skoða síðustu æfingu). Nú er spurt fyrst. */
-const draftHasData = () => !!draft && isNewDraft() && !!((draft.exercises || []).some(x => (x.sets || []).length) || (draft.cardio || []).length || draft.distRaw || draft.durRaw || (draft.notes || '').trim());
+const draftHasData = () => !!draft && isNewDraft() && !!((draft.exercises || []).some(x => (x.sets || []).length)
+  || ['cardio', 'spa', 'prs'].some(k => (draft[k] || []).length) || draft.stretchOn
+  || ['distRaw', 'durRaw', 'hrRaw', 'notes', 'title', 'course', 'grade', 'result', 'score', 'points', 'balls', 'longest', 'rounds', 'runs', 'elevation', 'wod', 'wodDesc', 'intensity', 'resTime', 'resRounds'].some(k => String(draft[k] ?? '').trim()));
 function okToDrop(){
   if (!draftHasData()) return true;
   if (!confirm('Þú ert með æfingu í gangi sem er ekki vistuð. Henda henni og halda áfram?')) return false;
@@ -1141,7 +1149,7 @@ function timedStart(){
   const ex = curEx(); if (!ex || exKind(ex) !== 'time') return;
   const sw = (draft.setType || 'normal') === 'fail', dur = sw ? null : parseSec(ex.cur.sec);
   if (!sw && !dur) return toast('Settu inn tíma');
-  draft.editSet = null; draft.timed = { ei: draft.cur, at: Date.now(), lead: TM_LEAD, dur };
+  dropEdit(); draft.timed = { ei: draft.cur, at: Date.now(), lead: TM_LEAD, dur };
   justLogged = null; beep(440, 1, 0.0002);   /* opnar hljóðið á meðan smellurinn er í gangi (vafrar leyfa ekki hljóð annars) */
   wakeOn(); saveDraft(); render(); timedRun();
 }
@@ -1151,7 +1159,7 @@ function timedFinish(sec, auto){
   draft.timed = null; timedHalt();
   if (auto){ beep(1320, 600, 0.25); buzz([220, 90, 220]); }
   if (!draft.exercises[tm.ei]){ saveDraft(); render(); return; }
-  draft.cur = tm.ei; draft.editSet = null; draft.editPrev = null;
+  leaveEdit(); draft.cur = tm.ei;
   const s = auto ? Math.round(sec) : Math.floor(sec + 1e-6);   /* stöðvað: heilar sekúndur sem náðust, eins og skeiðklukkan sýnir */
   if (s < 1){ saveDraft(); render(); return toast('Of stutt til að skrá'); }
   const ex = curEx(), name = ex.name || exName(ex.exId);
@@ -1389,6 +1397,8 @@ function startDraft(type, existing){
 function saveLog(){
   const d = draft;
   if (d.timed) return toast('Stöðvaðu tímatökuna fyrst');
+  if (d.type === 'lift' && !commitEdit()) return;   /* breytt sett sem er enn opið vistast með */
+  const was = state.sessions.find(x => x.id === d.id);
   const s = { id: d.id, profileId: d.profileId, type: d.type, date: d.date || today(),
     title: (d.title || '').trim() || null, notes: (d.notes || '').trim(), share: d.share || null,
     durationMin: parseDur(d.durRaw), createdAt: d.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString(),
@@ -1397,7 +1407,7 @@ function saveLog(){
     s.exercises = d.exercises.map(e => ({exId: e.exId, name: e.name || exName(e.exId), sets: e.sets.map(st => ({...(st.sec != null ? { sec: Math.round(num(st.sec) || 0) } : { kg: num(st.kg) ?? 0, reps: num(st.reps) ?? 0 }),
       ...(st.add != null ? { add: num(st.add) || 0 } : {}), ...(num(st.bw) ? { bw: num(st.bw) } : {}), ...(st.type && st.type !== 'normal' ? { type: st.type } : {}), ...((st.drops || []).length ? { drops: st.drops.map(x => ({ kg: num(x.kg) ?? 0, reps: num(x.reps) ?? 0 })) } : {})})), ...(e.ss ? { ss: e.ss } : {}), ...(e.t ? { t: { sets: e.t.sets, lo: e.t.lo, hi: e.t.hi, ...(e.t.reps != null ? { reps: e.t.reps } : {}), ...(e.t.rest != null ? { rest: e.t.rest } : {}), role: e.t.role || null, slot: e.t.slot || null } } : {})})).filter(e => e.sets.length);
     s.plan = d.plan || null;
-    if (!s.exercises.length) return toast('Kláraðu að minnsta kosti eitt sett');
+    if (!s.exercises.length && !(was && !(was.exercises || []).length)) return toast('Kláraðu að minnsta kosti eitt sett');   /* lyftingar úr úri eru án setta og má samt breyta */
     s.spa = spaParsed(); if (!s.spa.length) s.spa = null;
     s.stretch = stretchParsed();
     s.cardio = cardioParsed(); if (!s.cardio.length) s.cardio = null;
@@ -1439,16 +1449,17 @@ function saveLog(){
       s.effortAuto = classifyRun(s, runPool(s.profileId));
     }
   }
-  const i = state.sessions.findIndex(x => x.id === s.id);
+  const i = state.sessions.findIndex(x => x.id === s.id), held = i >= 0 ? goalsHeld() : [];
   /* Reitir sem þessi skjár sér ekki um (uppruni úr úri, `importKey`, púls á lyftingum, eldri CrossFit-reitir, reitir úr nýrri
      útgáfu á öðru tæki) haldast þegar æfingu er breytt. Án `importKey` yrði æfingin lesin inn aftur sem ný í næsta innlestri. */
   if (i >= 0){ const prev = state.sessions[i]; Object.keys(prev).forEach(k => { if (!(k in s) && prev[k] !== undefined && (prev.type === s.type || k === 'source' || k === 'importKey')) s[k] = prev[k]; }); }
   if (i >= 0) state.sessions[i] = s; else state.sessions.push(s);
+  goalsRecheck(held);
   lastSaveAt = Date.now();
   Store.putSession(hid, s).catch(fail('Vistun'));
   const wasNew = i < 0, lvl = shareLevel(s);
   if (Store.putShared && lvl !== 'none'){ const isNewShared = !(shared[s.profileId] || []).some(x => x.id === s.id);
-    Store.putShared(s.profileId, sharedOf(s, lvl), isNewShared).catch(e => console.warn(e)); }
+    pushShared(s.profileId, sharedOf(s, lvl), isNewShared).catch(e => console.warn(e)); }
   draft = null; saveDraft(); ui.tab = 'home'; ui.weekOffset = 0; render(); window.scrollTo(0, 0);
   if (wasNew){ trackSessions([s]); checkNewBadges(); }
   if (s.pb === 'cf' && wasNew && s.profileId === me.uid){ const p0 = s.prs[0], prev = pbBest(pbHistory(s.profileId, p0.key, s.id)), df = pbDiff(p0, prev);
@@ -1480,7 +1491,7 @@ function setSessionShare(id, v){
   s.share = v; s.updatedAt = new Date().toISOString(); Store.putSession(hid, s).catch(fail('Vistun'));
   const has = (shared[me.uid] || []).some(x => x.id === id);
   if (v === 'none'){ if (has) Store.deleteShared(me.uid, id).catch(() => {}); }
-  else Store.putShared(me.uid, sharedOf(s, v), !has).catch(e => console.warn(e));
+  else pushShared(me.uid, sharedOf(s, v), !has).catch(e => console.warn(e));
 }
 function applyVisibility(v, from){
   trackAppearance('vis', visOf(me.uid), v);
@@ -1538,7 +1549,7 @@ function doneSet(secDone){
     /* Síðasta vinnusett leiðrétt og næsta sett óbreytt tillaga út frá því: næsta sett fylgir leiðréttingunni */
     const prev = draft.editPrev, was = curOf(ex, old);
     if (prev && old.type !== 'warm' && !ex.sets.slice(draft.editSet + 1).some(x => x.type !== 'warm') && ['kg', 'reps', 'sec', 'mode'].every(k => String(prev[k] ?? '') === String(was[k] ?? ''))) draft.editPrev = null;
-    ex.sets[draft.editSet] = { ...st, ...(old.type ? { type: old.type } : {}), ...(old.drops ? { drops: old.drops } : {}) }; draft.editSet = null; ex.touched = false; toast('Sett uppfært'); }
+    ex.sets[draft.editSet] = { ...st, ...(old.type ? { type: old.type } : {}), ...(old.drops ? { drops: old.drops } : {}) }; draft.editSet = null; ex.touched = !!(draft.editPrev && draft.editTouched); draft.editTouched = false; toast('Sett uppfært'); }
   else if (draft.dropOf != null && ex.sets[draft.dropOf]){
     /* Drop: léttari þyngd í sama setti, engin hvíld */
     const base = ex.sets[draft.dropOf]; base.drops = base.drops || []; base.drops.push(st); ex.touched = false;
@@ -1584,8 +1595,8 @@ function flashLogged(ex, label, si){
   clearTimeout(justLoggedT); justLoggedT = setTimeout(() => {
     if (!draft || curEx() !== ex) return;
     const a = document.activeElement;
-    if (a && view.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){
-      /* Verið að skrifa í reit: full teikning tæki fókusinn (talnaborðið lokaðist í miðri tölu). Aðeins kvittunin er tekin af. */
+    if ((whl && whl.moving()) || (a && view.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){
+      /* Verið að skrifa í reit eða snúa hjólinu: full teikning tæki fókusinn (talnaborðið lokaðist í miðri tölu) og sleppti hjólinu. Aðeins kvittunin er tekin af. */
       const b = view.querySelector('.bigbtn.logged');
       if (b){ b.classList.remove('logged'); b.removeAttribute('aria-live'); if (b.dataset.lbl) b.textContent = b.dataset.lbl; }
       view.querySelectorAll('.done li.fresh').forEach(li => li.classList.remove('fresh'));
@@ -1770,7 +1781,9 @@ function exTop(){
   if (need > 0 && cap > 0) window.scrollTo(0, Math.min(need, cap));
 }
 /* Tala kom annars staðar frá en af hjólinu (talnaborð, lyklaborð, örvatakkar) */
-function whTyped(k){ if (!whC || !whl) return; const ex = curEx(), v = num(ex.cur[k]) || 0; whl.typed(k, v, String(ex.cur[k] ?? '')); if (k === 'kg') whText(); }
+function whTyped(k){ if (!whC || !whl) return; const ex = curEx(), v = num(ex.cur[k]) || 0; if (!whC[k]) return;
+  if (v > whC[k].list[whC[k].list.length - 1]) return whMount();   /* þyngra en hjólið náði: það lengist */
+  whl.typed(k, v, String(ex.cur[k] ?? '')); if (k === 'kg') whText(); }
 /* Notandinn sneri hjólinu */
 function whPick(k, v){
   const ex = curEx(); if (!ex || !ex.cur) return;
@@ -1905,7 +1918,7 @@ function renderProgress(){
         <div class="chart glass">${lineChart(h.map(x => ({label: fmtShort(x.date), a: x.best, b: x.rm})))}</div>
         <div class="legend"><span><i style="background:var(--c-lift)"></i>${bwk ? 'Mesta heildarþyngd (kg)' : 'Þyngsta sett (kg)'}</span><span><i style="background:var(--ink-3)"></i>Áætlað 1RM</span></div>
         <div class="kv">
-          <div class="glass"><div class="v">${nf(best.best, 1)} kg</div><div class="l">${bwk ? 'Mesta heildarþyngd' : 'Þyngsta sett'}</div></div>
+          <div class="glass"><div class="v">${nf(best.best, 2)} kg</div><div class="l">${bwk ? 'Mesta heildarþyngd' : 'Þyngsta sett'}</div></div>
           <div class="glass"><div class="v">${nf(Math.max(...h.map(x => x.rm)), 1)} kg</div><div class="l">Áætlað 1RM</div></div>
           <div class="glass"><div class="v">${Math.max(...h.map(x => x.maxReps))}</div><div class="l">Flest reps í setti</div></div>
           <div class="glass"><div class="v">${totVol >= 10000 ? nf(totVol/1000, 1) + ' t' : nf(totVol) + ' kg'}</div><div class="l">Samtals lyft</div></div>
@@ -2083,7 +2096,7 @@ function giveReact(r){
       const lv = shareLevel(s0);
       /* Ódeild æfing: áður var búið til yfirlit sem vinir eigandans gátu séð (og hrósið hvarf svo þegar hann opnaði appið) */
       if (lv === 'none') return toast(`${pname(t.owner)} deilir ekki þessari æfingu, svo hrósið kemst ekki til skila`);
-      Store.putShared(t.owner, sharedOf(s0, lv), true).catch(() => {});
+      pushShared(t.owner, sharedOf(s0, lv), true).catch(() => {});
     } else { doc.kudos = { ...(doc.kudos || {}) }; if (val) doc.kudos[me.uid] = val; else delete doc.kudos[me.uid]; }
     Store.setKudos(t.owner, t.id, me.uid, val).catch(fail('Hrós'));
   }
@@ -2094,7 +2107,7 @@ function giveReact(r){
 function receivedKudos(days){
   const since = ymd(addDays(new Date(), -days)), out = [];
   (shared[me.uid] || []).filter(x => x.date >= since).forEach(x => Object.entries(x.kudos || {}).forEach(([u, v]) => { if (u !== me.uid) out.push({ u, v, date: x.date, what: actTitle(x), sub: actSummary(x), key: 's' + x.id }); }));
-  myGoals.filter(g => g.kudos && g.status === 'achieved').forEach(g => Object.entries(g.kudos).forEach(([u, v]) => { if (u !== me.uid) out.push({ u, v, date: g.achievedAt || today(), what: `Markmið: ${goalTitle(g)}`, sub: 'Markmiði náð', key: 'g' + g.id }); }));
+  myGoals.filter(g => g.kudos && g.status === 'achieved' && (g.achievedAt || today()) >= since).forEach(g => Object.entries(g.kudos).forEach(([u, v]) => { if (u !== me.uid) out.push({ u, v, date: g.achievedAt || today(), what: `Markmið: ${goalTitle(g)}`, sub: 'Markmiði náð', key: 'g' + g.id }); }));
   return out.sort((a, b) => b.date.localeCompare(a.date));
 }
 function openKudosSheet(){
@@ -2117,7 +2130,8 @@ function sharedOf(s, vis){
     elevation: s.elevation ?? null, runs: s.runs ?? null, rounds: s.rounds ?? null, grade: s.grade || null, intensity: s.intensity || null,
     result: s.result || null, course: s.course || null, score: s.score ?? null, points: s.points ?? null, balls: s.balls ?? null,
     par: s.par ?? null, longest: s.longest ?? null, pb: s.pb || null, pool: s.pool || null, box: s.box || null,
-    prs: (s.prs || []).length ? s.prs : null, wod: s.wod || null, wodFormat: s.wodFormat || null, rx: s.rx || null, resTime: s.resTime ?? null, resRounds: s.resRounds ?? null, resReps: s.resReps ?? null, resScore: s.resScore || null,
+    prs: (s.prs || []).length ? (full ? s.prs : s.prs.map(p => p.kind === 'kg' ? { key: p.key, name: p.name, kind: p.kind } : p)) : null,   /* yfirlit lofar að sýna ekki þyngdir */
+    wod: s.wod || null, wodFormat: s.wodFormat || null, rx: s.rx || null, resTime: s.resTime ?? null, resRounds: s.resRounds ?? null, resReps: s.resReps ?? null, resScore: s.resScore || null,
     distance: s.distance ?? null, durationMin: s.durationMin ?? null,
     exerciseCount: (s.exercises || []).length, setCount: setCount(s), effort: effortOf(s), spa: spaTotals(s.spa),
     volume: full && s.type === 'lift' ? sessionVolume(s) : null,
@@ -2126,6 +2140,11 @@ function sharedOf(s, vis){
   if (s.stretch) d.stretch = { min: s.stretch.min > 0 ? s.stretch.min : null };
   d.sig = hashStr(JSON.stringify(d));
   return d;
+}
+/* Skrifað er ofan í skjalið sem fyrir er (merge), svo teygjur og þrektæki sem voru fjarlægð þarf að tæma */
+function pushShared(u, d, isNew){
+  const h = (shared[u] || []).find(x => x.id === d.id); if (h) ['cardio', 'stretch'].forEach(k => { if (h[k] && !(k in d)) d[k] = null; });
+  return Store.putShared(u, d, isNew);
 }
 /* Allar æfingar einhvers í hringnum ykkar, á sama formi */
 function actsOf(uid){
@@ -2140,7 +2159,7 @@ function actSummary(a){
   const parts = sessionParts(a);
   if (a.type === 'golf' && a.course) parts.push(a.course);
   if (a.pool) parts.push(a.pool);
-  if ((a.prs || []).length) parts.push(`PB: ${a.prs.map(p => `${p.name} ${pbText(p)}`).join(', ')}`);
+  if ((a.prs || []).length) parts.push(`PB: ${a.prs.map(p => p.kind === 'kg' && p.value == null ? p.name : `${p.name} ${pbText(p)}`).join(', ')}`);
   return parts.join(', ') || ((a.spa || []).length ? 'Gufa og pottar' : 'Skráð');
 }
 const actTitle = a => titleOf(a);
@@ -2159,17 +2178,26 @@ function loadPerson(uid){
   people[uid] = { ...(people[uid] || {}), loaded: true };
   Store.getPerson(uid).then(p => { if (p){ people[uid] = { ...people[uid], ...p, loaded: true }; softRender(); } }).catch(() => {});
 }
+/* Aðeins áskoranir frá þér, maka og vinum. Hver sem er getur skráð hvern sem er í áskorun, og appið sendir framvinduna sjálfkrafa:
+   án þessa gæti ókunnugur séð æfingatölur þess sem hann skráir. */
+function knownChallenges(){
+  const ok = new Set([me.uid, ...circle()]), day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  challenges = chAll.filter(c => ok.has(c.owner) && day(c.start) && day(c.end));
+}
+/* Áskrift sem var hafnað (t.d. vinátta samþykkt en ekki komin á netþjóninn) er reynd aftur, annars sæist vinurinn ekki fyrr en eftir endurræsingu */
+let subTries = {};
+function retrySub(k, again){ const n = subTries[k] = (subTries[k] || 0) + 1; if (n <= 6) setTimeout(() => { if (me && gate === 'app') again(); }, 1200 * n); }
 function refreshSharedSubs(){
-  refreshGoalSubs();
+  knownChallenges(); refreshGoalSubs();
   if (!Store.subscribeShared) return;
   const want = new Set(circle()), since = ymd(addDays(new Date(), -42));
   want.forEach(u => {
     if (sharedUnsubs[u]) return;
     sharedUnsubs[u] = Store.subscribeShared(u, u === me.uid ? null : since, list => {
-      shared[u] = list;
+      shared[u] = list; delete subTries[`s${u}`];
       if (u === me.uid){ ownSharedLoaded = true; scheduleSync(); }
       softRender();
-    }, e => console.warn('shared', u, e));
+    }, e => { console.warn('shared', u, e); delete sharedUnsubs[u]; retrySub(`s${u}`, refreshSharedSubs); });
   });
   Object.keys(sharedUnsubs).forEach(u => { if (!want.has(u)){ sharedUnsubs[u](); delete sharedUnsubs[u]; delete shared[u]; } });
 }
@@ -2183,13 +2211,13 @@ function attachSocial(){
     social.outgoing.forEach(r => loadPerson(r.to));
     refreshSharedSubs(); softRender();
   }, e => console.warn('social', e));
-  chUnsub = Store.subscribeChallenges(me.uid, list => { challenges = list; scheduleSync(); softRender(); }, e => console.warn('challenges', e));
+  chUnsub = Store.subscribeChallenges(me.uid, list => { chAll = list; knownChallenges(); scheduleSync(); softRender(); }, e => console.warn('challenges', e));
   Store.ensurePerson(me, pname(me.uid)).then(p => { myPerson = p; softRender(); }).catch(e => console.warn('person', e));
 }
 function detachSocial(){
   [socialUnsub, chUnsub].forEach(f => f && f());
   Object.values(sharedUnsubs).forEach(f => f());
-  socialUnsub = chUnsub = null; sharedUnsubs = {}; shared = {}; people = {}; challenges = []; myPerson = null; ownSharedLoaded = false; socialStarted = false;
+  socialUnsub = chUnsub = null; sharedUnsubs = {}; shared = {}; people = {}; challenges = []; chAll = []; subTries = {}; myPerson = null; ownSharedLoaded = false; socialStarted = false;
   social = { incoming: [], outgoing: [], friends: [] };
 }
 
@@ -2204,7 +2232,7 @@ function syncShared(){
   (shared[me.uid] || []).forEach(x => have[x.id] = x);
   mine.forEach(s => { const lvl = shareLevel(s); if (lvl === 'none') return;   // ekki deilt: yfirlitið er fjarlægt hér fyrir neðan
     const d = sharedOf(s, lvl), h = have[s.id];
-    if (!h || h.sig !== d.sig) Store.putShared(me.uid, d, !h).catch(e => console.warn(e));
+    if (!h || h.sig !== d.sig) pushShared(me.uid, d, !h).catch(e => console.warn(e));
     delete have[s.id]; });
   Object.keys(have).forEach(id => Store.deleteShared(me.uid, id).catch(() => {}));
   challenges.forEach(c => { const v = Math.round(challengeValue(c, mine) * 10) / 10;
@@ -2284,7 +2312,7 @@ function friendsChallenges(){
       const rows = (c.members || []).map(u => ({ u, v: prog[u] || 0 })).sort((x, y) => y.v - x.v);
       const top = Math.max(c.target || 0, rows.length ? rows[0].v : 0) || 1;
       const left = Math.round((parseYmd(c.end) - parseYmd(t)) / 86400000);
-      const status = c.start > t ? `Hefst ${fmtDate(c.start)}` : left < 0 ? 'Lokið' : left === 0 ? 'Síðasti dagurinn' : `${left} dagar eftir`;
+      const status = c.start > t ? `Hefst ${fmtDate(c.start)}` : left < 0 ? 'Lokið' : left === 0 ? 'Síðasti dagurinn' : `${left} ${plural(left, 'dagur', 'dagar')} eftir`;
       return `<section class="glass chcard">
         <div class="row-h"><h3>${esc(c.title)}</h3><span class="tiny">${status}</span></div>
         <div class="tiny" style="margin-top:2px">${M.name}${c.target ? `, markmið ${nf(c.target, M.dec)}${M.unit ? ` ${M.unit}` : ''}` : ''}. ${fmtDate(c.start)} – ${fmtDate(c.end)}</div>
@@ -2299,7 +2327,7 @@ function openFriendDetail(uid, id){
   const det = a.detail;
   openSheet(`${nameOf(uid)}: ${actTitle(a)}`, `<div style="display:flex;justify-content:center;margin-bottom:8px">${avatar(uid, 64)}</div><p class="muted" style="margin-top:0;text-align:center">${fmtDate(a.date)}, ${esc(actSummary(a))}</p>${a.spa && a.spa.length ? `<div style="display:flex;justify-content:center">${spaPills(a.spa, a.stretch)}</div>` : ''}
     ${det ? `${(det.exercises || []).map(e => `<div class="grp">${esc(e.name || exName(e.exId))}</div><p style="margin:2px 0 8px">${(e.sets || []).map(setTxt).join(', ')}</p>`).join('')}
-      ${det.notes ? `<div class="grp">Athugasemd</div><p style="margin:2px 0">${esc(det.notes)}</p>` : ''}`
+      ${det.notes ? `<div class="grp">Athugasemd</div><p style="margin:2px 0" translate="no">${esc(det.notes)}</p>` : ''}`
     : `<p class="tiny">${esc(nameOf(uid))} deilir bara yfirliti, ekki einstökum settum og þyngdum.</p>`}
     ${Object.keys(a.kudos).length ? `<p class="tiny" style="text-align:center">Hrós: ${Object.values(a.kudos).map(v => `${REACTS[kReact(v)].e} ${esc(kName(v))}`).join(', ')}</p>` : ''}
     ${commentsBlock(uid, id, a)}
@@ -2574,7 +2602,7 @@ function renderBody(){
     const base = [...pts].reverse().find(e => e.date <= cutoff) || (pts.length > 1 ? pts[0] : null);
     let delta = '';
     if (base && base !== last){ const dv = lv - mval(m, base), sign = dv > 0 ? '+' : dv < 0 ? '−' : '';
-      delta = `${sign}${nf(Math.abs(dv), m.dec)}${m.unit && m.unit !== '%' ? ' ' + m.unit : m.unit} ${base.date <= cutoff ? 'á 30 dögum' : 'frá ' + fmtShort(base.date)}`; }
+      delta = `${sign}${nf(Math.abs(dv), m.dec)}${m.unit && m.unit !== '%' ? ' ' + m.unit : m.unit} ${base.date <= cutoff && base.date >= ymd(addDays(parseYmd(last.date), -45)) ? 'á 30 dögum' : 'frá ' + fmtShort(base.date)}`; }
     const target = m.key === 'weight' ? a.targetWeight : m.key === 'bodyFat' ? a.targetBodyFat : null;
     const tgt = target ? `Markmið ${nf(target, m.dec)} ${m.unit}` : '';
     return `<button class="mtile glass" data-bm2="${m.key}" aria-pressed="${ui.bodyMetric === m.key}">
@@ -2742,7 +2770,8 @@ const GOAL_TYPES = {
   runtime:  { name: 'Hraði',         hint: 'T.d. 10 km undir 50 mínútum', color: 'var(--c-run)' },
   total:    { name: 'Heildarmarkmið', hint: 'T.d. 500 km eða 150 æfingar fyrir áramót', color: 'var(--c-swim)' }
 };
-const yearEnd = () => `${new Date().getFullYear()}-12-31`;
+const lateYear = new Date().getMonth() === 11, goalYear = new Date().getFullYear() + (lateYear ? 1 : 0);   /* í desember eiga ársmarkmið við næsta ár */
+const yearEnd = () => `${goalYear}-12-31`;
 const GOAL_PRESETS = [
   { label: '5 æfingar á viku',        g: { type: 'weekly', activity: 'all', metric: 'sessions', target: 5 } },
   { label: '3 æfingar á viku',        g: { type: 'weekly', activity: 'all', metric: 'sessions', target: 3 } },
@@ -2753,8 +2782,8 @@ const GOAL_PRESETS = [
   { label: '5 km undir 25 mín',       g: { type: 'runtime', distance: 5, timeMin: 25 } },
   { label: '10 km undir 50 mín',      g: { type: 'runtime', distance: 10, timeMin: 50 } },
   { label: 'Bekkpressa 100 kg',       g: { type: 'strength', exId: 'x_bekkpressa', kg: 100, reps: 1 } },
-  { label: '500 km fyrir áramót',     g: { type: 'total', activity: 'all', metric: 'distance', target: 500 } },
-  { label: '150 æfingar fyrir áramót', g: { type: 'total', activity: 'all', metric: 'sessions', target: 150 } }
+  { label: lateYear ? '500 km á næsta ári' : '500 km fyrir áramót',     g: { type: 'total', activity: 'all', metric: 'distance', target: 500, ...(lateYear ? { start: `${goalYear}-01-01` } : {}) } },
+  { label: lateYear ? '150 æfingar á næsta ári' : '150 æfingar fyrir áramót', g: { type: 'total', activity: 'all', metric: 'sessions', target: 150, ...(lateYear ? { start: `${goalYear}-01-01` } : {}) } }
 ];
 let myGoals = [], myGoalsLoaded = false, myGoalsUnsub = null, goalsBy = {}, goalUnsubs = {}, lastSaveAt = 0, goalDraft = null;
 const plural = (n, one, many) => (Math.round(n) % 10 === 1 && Math.round(n) % 100 !== 11) ? one : many;
@@ -2786,7 +2815,7 @@ function goalTitle(g){
   if (g.title) return g.title;
   const act = g.activity && g.activity !== 'all' ? ACTS[g.activity] : '';
   if (g.type === 'weekly') return `${act ? act + ' ' : ''}${amountText(g, g.target)} á viku`;
-  if (g.type === 'strength') return `${g.exName || exName(g.exId)} ${nf(g.kg, 1)} kg${(g.reps || 1) > 1 ? ` × ${g.reps}` : ''}`;
+  if (g.type === 'strength') return `${g.exName || exName(g.exId)} ${nf(g.kg, 2)} kg${(g.reps || 1) > 1 ? ` × ${g.reps}` : ''}`;
   if (g.type === 'runtime') return `${nf(g.distance, 1)} km undir ${fmtDur(g.timeMin)}`;
   if (g.type === 'total') return `${act ? act + ': ' : ''}${amountText(g, g.target)} fyrir ${fmtDate(g.end)}`;
   return 'Markmið';
@@ -2812,8 +2841,8 @@ function computeGoal(g, list){
       if (r >= (g.reps || 1)){ if (!best || kg > best.kg) best = { kg, reps: r, date: s.date }; if (!first && kg >= g.kg) first = s.date; }
     })));
     const achieved = !!(best && best.kg >= g.kg);
-    return { pct: best ? best.kg / g.kg : 0, valueText: best ? `${nf(best.kg, 1)} kg${(g.reps || 1) > 1 ? ` × ${g.reps}` : ''}` : 'Ekkert skráð',
-      sub: achieved ? `Náð ${fmtDate(first)}` : best ? `Vantar ${nf(g.kg - best.kg, 1)} kg. Besta: ${setTxt(best)}, ${fmtDate(best.date)}` : `Skráðu ${g.exName || exName(g.exId)} með ${g.reps || 1} ${plural(g.reps || 1, 'endurtekningu', 'endurtekningum')} eða fleiri`,
+    return { pct: best ? best.kg / g.kg : 0, valueText: best ? `${nf(best.kg, 2)} kg${(g.reps || 1) > 1 ? ` × ${g.reps}` : ''}` : 'Ekkert skráð',
+      sub: achieved ? `Náð ${fmtDate(first)}` : best ? `Vantar ${nf(g.kg - best.kg, 2)} kg. Besta: ${setTxt(best)}, ${fmtDate(best.date)}` : `Skráðu ${g.exName || exName(g.exId)} með ${g.reps || 1} ${plural(g.reps || 1, 'endurtekningu', 'endurtekningum')} eða fleiri`,
       achieved, achievedAt: first };
   }
   if (g.type === 'runtime'){
@@ -2833,7 +2862,7 @@ function computeGoal(g, list){
     const span = Math.max(1, (parseYmd(g.end) - parseYmd(g.start)) / 86400000 + 1), gone = Math.min(span, Math.max(0, (parseYmd(t) - parseYmd(g.start)) / 86400000 + 1));
     const diff = v / g.target - gone / span, achieved = v >= g.target;
     return { pct: v / g.target, valueText: `${g.metric === 'distance' ? nf(v, 1) : nf(v)} af ${amountText(g, g.target, 'þgf')}`,
-      sub: achieved ? 'Markmiði náð' : t > g.end ? 'Tímabilinu er lokið' : Math.abs(diff) < 0.02 ? 'Á áætlun' : `${Math.round(Math.abs(diff) * 100)}% ${diff > 0 ? 'á undan' : 'á eftir'} áætlun`,
+      sub: achieved ? 'Markmiði náð' : t > g.end ? 'Tímabilinu er lokið' : t < g.start ? `Hefst ${fmtDate(g.start)}` : Math.abs(diff) < 0.02 ? 'Á áætlun' : `${Math.round(Math.abs(diff) * 100)}% ${diff > 0 ? 'á undan' : 'á eftir'} áætlun`,
       achieved, achievedAt: achieved ? t : null };
   }
   return { pct: 0, valueText: '', sub: '' };
@@ -2856,7 +2885,7 @@ function goalCard(g, owner, compact){
   const inner = achieved ? '✓' : `${Math.min(999, Math.round((p.pct || 0) * 100))}%`;
   const meta = [];
   if (g.type === 'weekly' && p.streak) meta.push(`<span class="gbadge streak">${FLAME}${p.streak} ${plural(p.streak, 'vika', 'vikur')} í röð</span>`);
-  if (g.deadline && !achieved){ const dl = Math.round((parseYmd(g.deadline) - parseYmd(today())) / 86400000); meta.push(`<span class="gbadge">${dl < 0 ? 'Fresturinn liðinn' : dl === 0 ? 'Síðasti dagurinn' : `${dl} dagar eftir`}</span>`); }
+  if (g.deadline && !achieved){ const dl = Math.round((parseYmd(g.deadline) - parseYmd(today())) / 86400000); meta.push(`<span class="gbadge">${dl < 0 ? 'Fresturinn liðinn' : dl === 0 ? 'Síðasti dagurinn' : `${dl} ${plural(dl, 'dagur', 'dagar')} eftir`}</span>`); }
   if (owner === me.uid && !g.shared) meta.push(`<span class="gbadge">${LOCK}Aðeins þú</span>`);
   if (achieved && g.achievedAt) meta.push(`<span class="gbadge gold">${TROPHY}${fmtDate(g.achievedAt)}</span>`);
   return `<button class="gcard glass" data-gopen="${esc(owner)}|${esc(g.id)}">
@@ -2891,7 +2920,7 @@ function renderGoals(){
     ${arch.length ? `<details class="arch"><summary>Geymd markmið (${arch.length})</summary><div class="glist">${arch.map(g => goalCard(g, me.uid, true)).join('')}</div></details>` : ''}`;
 }
 function homeGoalsCard(){
-  const act = activeGoals(myGoals).slice(0, 4);
+  const act = activeGoals(myGoals).filter(g => !(g.type === 'total' && g.end && g.end < ymd(addDays(new Date(), -7)))).slice(0, 4);   /* útrunnin markmið víkja af forsíðunni eftir viku */
   if (!act.length) return `<button class="glass gprompt" data-act="goalsopen">${TROPHY}<span><b>Settu þér markmið</b><span class="tiny">T.d. 5 æfingar á viku eða 10 km undir 50 mín</span></span></button>`;
   return `<section class="glass ghome"><div class="week-head" style="margin:0 0 8px"><b>Markmiðin þín</b><button class="btn ghost" data-act="goalsopen" style="min-height:36px;padding:0 6px">Öll</button></div>
     <div class="grow">${act.map(g => { const p = progOf(g, me.uid);
@@ -2940,7 +2969,7 @@ function openGoalForm(){
     <button class="cta" data-act="goalsave">${myGoals.some(x => x.id === g.id) ? 'Vista breytingar' : 'Setja markmið'}</button>`);
 }
 function readGoalForm(){
-  const g = goalDraft, v = id => { const el = $('#' + id); return el ? el.value : null; };
+  const g = goalDraft; if (!g) return; const v = id => { const el = $('#' + id); return el ? el.value : null; };
   if (v('gf_target') != null) g.target = num(v('gf_target'));
   if (v('gf_start') != null) g.start = v('gf_start'); if (v('gf_end') != null) g.end = v('gf_end');
   if (v('gf_ex') != null){ g.exId = v('gf_ex'); g.exName = exName(g.exId); }
@@ -2952,7 +2981,7 @@ function readGoalForm(){
   const sh = $('#gf_shared'); if (sh) g.shared = sh.checked;
 }
 function saveGoal(){
-  readGoalForm(); const g = goalDraft;
+  readGoalForm(); const g = goalDraft; if (!g) return;
   if ((g.type === 'weekly' || g.type === 'total') && !(g.target > 0)) return toast('Settu inn markmið');
   if (g.type === 'total' && (!g.start || !g.end || g.end < g.start)) return toast('Athugaðu dagsetningarnar');
   if (g.type === 'strength' && !(g.kg > 0)) return toast('Settu inn þyngd');
@@ -2964,7 +2993,7 @@ function saveGoal(){
   const i = myGoals.findIndex(x => x.id === g.id); if (i >= 0) myGoals[i] = { ...g }; else myGoals.push({ ...g });
   Store.putGoal(me.uid, { ...g }, false).catch(fail('Vistun markmiðs'));
   if (i < 0) bump('totals', { goals: { [g.type]: 1 }, ...(g.status === 'achieved' ? { goalsAchieved: { [g.type]: 1 } } : {}) });
-  goalDraft = null; closeSheet(); ui.tab = 'progress'; ui.progMode = 'goals'; render();
+  goalDraft = null; closeSheet(); ui.tab = ui.peek = 'progress'; ui.progMode = 'goals'; render();
   toast(p.achieved && g.type !== 'weekly' ? 'Þessu markmiði er þegar náð!' : 'Markmið sett');
 }
 function progressSnap(p){
@@ -3010,7 +3039,7 @@ function saveFocus(){
 }
 /* Prófíll annars notanda (vinar eða maka) */
 function openProfile(uid_){
-  if (uid_ === me.uid){ closeSheet(); ui.tab = 'progress'; ui.progMode = 'goals'; render(); window.scrollTo(0, 0); return; }
+  if (uid_ === me.uid){ closeSheet(); ui.tab = ui.peek = 'progress'; ui.progMode = 'goals'; render(); window.scrollTo(0, 0); return; }
   const list = goalsBy[uid_] || [], acts = actsOf(uid_), ws = ymd(weekStart(new Date()));
   const wk = acts.filter(a => a.date >= ws), km = wk.reduce((v, a) => v + kmOf(a), 0);
   const act = activeGoals(list), done = list.filter(g => g.status === 'achieved').sort((a, b) => (b.achievedAt || '').localeCompare(a.achievedAt || ''));
@@ -3033,6 +3062,14 @@ function celebrate(title, sub){
   document.body.appendChild(el);
 }
 /* Heldur framvindu markmiða á prófílnum í takt við æfingarnar (vinir sjá þetta yfirlit) */
+/* Æfing leiðrétt eða henni eytt: markmið sem hún ein stóð undir verður virkt aftur. `goalsHeld` er lesið á undan breytingunni, svo
+   markmið sem náðust á annan hátt (t.d. eldri gögn sem vantar) eru aldrei tekin til baka. */
+const goalsHeld = () => { const mine = state.sessions.filter(s => s.profileId === me.uid); return myGoals.filter(g => g.status === 'achieved' && g.type !== 'weekly' && computeGoal(g, mine).achieved); };
+function goalsRecheck(held){
+  const mine = state.sessions.filter(s => s.profileId === me.uid);
+  held.filter(g => !computeGoal(g, mine).achieved).forEach(g => { g.status = 'active'; g.achievedAt = null; g.progress = progressSnap(computeGoal(g, mine));
+    Store.putGoal(me.uid, { id: g.id, status: 'active', achievedAt: null, progress: g.progress }, true).catch(e => console.warn(e)); });
+}
 function syncGoals(){
   if (!myGoalsLoaded || !me || !Store.putGoal) return;
   const mine = state.sessions.filter(s => s.profileId === me.uid), recent = Date.now() - lastSaveAt < 120000;
@@ -3056,7 +3093,7 @@ function attachGoals(){
 function refreshGoalSubs(){
   if (!Store.subscribeGoals) return;
   const want = new Set(circle().filter(u => u !== me.uid));
-  want.forEach(u => { if (!goalUnsubs[u]) goalUnsubs[u] = Store.subscribeGoals(u, false, list => { goalsBy[u] = list; softRender(); }, e => console.warn('goals', u, e)); });
+  want.forEach(u => { if (!goalUnsubs[u]) goalUnsubs[u] = Store.subscribeGoals(u, false, list => { goalsBy[u] = list; delete subTries[`g${u}`]; softRender(); }, e => { console.warn('goals', u, e); delete goalUnsubs[u]; retrySub(`g${u}`, refreshGoalSubs); }); });
   Object.keys(goalUnsubs).forEach(u => { if (!want.has(u)){ goalUnsubs[u](); delete goalUnsubs[u]; delete goalsBy[u]; } });
 }
 function detachGoals(){
@@ -3081,15 +3118,17 @@ async function runImport(file){
     const res = await readImportFile(file, p => { const el = $('#impprog'); if (el) el.textContent = `Les ${file.name}… ${Math.round(p * 100)}%`; });
     const mine = state.sessions.filter(s => s.profileId === me.uid);
     const keys = new Set(mine.map(s => s.importKey).filter(Boolean));
+    const taken = new Set();   /* hver handskráð æfing tekur aðeins við einni úr úrinu, annars tapaðist sú seinni */
     const items = res.items.filter(it => it && it.date && TYPES[it.type]).map(it => {
       const dupe = keys.has(it.importKey) || mine.some(s => s.importKey && s.date === it.date && s.type === it.type && (
         (it.distance && s.distance && Math.abs(s.distance - it.distance) / it.distance < 0.05) ||
         (it.durationMin && s.durationMin && Math.abs(s.durationMin - it.durationMin) < 3)));
       /* Handskráð æfing sama dag, sömu íþrótt og svipaðrar lengdar: gögnin úr úrinu eru nákvæmari og taka við */
-      const merge = dupe ? null : mine.find(s => !s.importKey && s.date === it.date && s.type === it.type && (
+      const merge = dupe ? null : mine.find(s => !s.importKey && !taken.has(s.id) && s.date === it.date && s.type === it.type && (
         (it.distance && s.distance && Math.abs(s.distance - it.distance) / it.distance <= 0.2) ||
         (!s.distance && it.durationMin && s.durationMin && Math.abs(s.durationMin - it.durationMin) <= 15) ||
         (!s.distance && !s.durationMin)));
+      if (merge) taken.add(merge.id);
       return { ...it, dupe, merge: merge ? merge.id : null, pick: !dupe };
     }).sort((a, b) => (b.startISO || b.date).localeCompare(a.startISO || a.date));
     if (!items.length) return openSheet('Engar æfingar fundust', `<p class="muted" style="margin-top:0">Skráin var lesin en engar æfingar fundust í henni. Athugaðu að þetta sé rétt skrá, sjá leiðbeiningarnar.</p>
@@ -3261,7 +3300,7 @@ function commentsBlock(owner, sid, a){
   return `<section class="cmts" data-ckey="${esc(key)}">
     <div class="cmh"><b>Athugasemdir</b>${list.length ? `<span class="tiny">${list.length}</span>` : ''}</div>
     ${list.length ? `<ul class="cmlist">${list.map(c => `<li class="cm ${c.from === me.uid ? 'mine' : ''}">${avatar(c.from, 30, c.name)}
-      <div class="cmb"><div class="cmm"><b>${esc(c.from === me.uid ? 'Þú' : c.name)}</b><span class="tiny">${timeAgo(c.at)}</span></div><p>${esc(c.text)}</p></div>
+      <div class="cmb"><div class="cmm"><b>${esc(c.from === me.uid ? 'Þú' : c.name)}</b><span class="tiny">${timeAgo(c.at)}</span></div><p translate="no">${esc(c.text)}</p></div>
       ${c.from === me.uid || own ? `<button class="xbtn" data-act="cmdel" data-owner="${esc(owner)}" data-sid="${esc(sid)}" data-cid="${esc(c.id)}" aria-label="Eyða athugasemd">${ICON.x}</button>` : ''}</li>`).join('')}</ul>`
       : `<p class="tiny" style="margin:4px 0 10px">${own ? 'Engar athugasemdir ennþá.' : `Skrifaðu eitthvað hvetjandi til ${esc(nameOf(owner))}.`}</p>`}
     <div class="cmquick">${quickReplies(a, own).map(q => `<button class="chip sm" data-act="cmquick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -3302,11 +3341,12 @@ function sendComment(owner, sid){
 /* Athugasemdir við eigin æfingu, opnaðar úr tilkynningu */
 function openOwnComments(sid){
   const s0 = state.sessions.find(x => x.id === sid) || (shared[me.uid] || []).find(x => x.id === sid);
-  if (!s0) return toast('Æfingin fannst ekki');
+  const seen = () => { const un = inbox.filter(n => !n.read && n.sid === sid).map(n => n.id);
+    if (un.length && Store.markRead){ inbox.forEach(n => { if (un.includes(n.id)) n.read = true; }); Store.markRead(me.uid, un).catch(() => {}); } };
+  if (!s0){ seen(); render(); return toast('Æfingin fannst ekki'); }   /* æfingunni var eytt: spjaldið á ekki að sitja eftir */
   watchComments(me.uid, sid, refreshComments);
   openSheet(titleOf(s0), `<p class="muted" style="margin-top:0">${fmtDate(s0.date)}, ${esc(sessionParts(s0).slice(0, 3).join(', '))}</p>${commentsBlock(me.uid, sid, null)}`);
-  const unread = inbox.filter(n => !n.read && n.sid === sid).map(n => n.id);
-  if (unread.length && Store.markRead){ inbox.forEach(n => { if (unread.includes(n.id)) n.read = true; }); Store.markRead(me.uid, unread).catch(() => {}); }
+  seen();
 }
 function commentCard(){
   if (state.active !== me.uid) return '';
@@ -3318,7 +3358,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.16';
+const APP_VERSION = '3.16.1';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3489,11 +3529,11 @@ const CF_PB = [
 ];
 const PB_KIND = { kg: 'Þyngd', time: 'Tími', reps: 'Reps', rounds: 'Umferðir' };
 const pbDef = key => { const d = CF_PB.find(x => x[0] === key); return d ? { key, name: d[1], kind: d[2] } : null; };
-const pbText = p => p.kind === 'kg' ? `${nf(p.value, 1)} kg` : p.kind === 'time' ? fmtDur(p.value) : p.kind === 'rounds' ? `${p.rounds} umf.${p.reps ? ` + ${p.reps}` : ''}` : `${nf(p.value)} reps`;
+const pbText = p => p.kind === 'kg' ? `${nf(p.value, 2)} kg` : p.kind === 'time' ? fmtDur(p.value) : p.kind === 'rounds' ? `${p.rounds} umf.${p.reps ? ` + ${p.reps}` : ''}` : `${nf(p.value)} reps`;
 const pbScore = p => p.kind === 'time' ? -p.value : p.kind === 'rounds' ? (p.rounds || 0) * 1000 + (p.reps || 0) : p.value;
 function pbDiff(p, prev){
   if (!prev) return '';
-  if (p.kind === 'kg') return `${p.value - prev.value >= 0 ? '+' : '−'}${nf(Math.abs(p.value - prev.value), 1)} kg`;
+  if (p.kind === 'kg') return `${p.value - prev.value >= 0 ? '+' : '−'}${nf(Math.abs(p.value - prev.value), 2)} kg`;
   if (p.kind === 'time') return `${p.value <= prev.value ? '−' : '+'}${fmtDur(Math.abs(prev.value - p.value))}`;
   if (p.kind === 'reps') return `${p.value - prev.value >= 0 ? '+' : '−'}${Math.abs(p.value - prev.value)} reps`;
   return '';
@@ -3634,7 +3674,7 @@ let planSetup = null;
 function planHist(id){
   return mySessions().filter(s => (s.exercises || []).some(e => e.exId === id)).sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || '').localeCompare(a.createdAt || '')).slice(0, 6)
     .map(s => { const e = s.exercises.find(x => x.exId === id), bw = exKind(e) === 'bw';   /* eigin þyngd: framvinda í aukaþyngd */
-      return { date: s.date, sets: (e.sets || []).filter(st => st.type !== 'warm').map(st => ({ kg: bw ? addOf(e, st) : num(st.kg) || 0, reps: num(st.reps) || 0 })), t: e.t || null }; });
+      return { date: s.date, sets: (e.sets || []).filter(st => st.type !== 'warm').map(st => ({ kg: bw ? addOf(e, st) : num(st.kg) || 0, reps: num(st.reps) || 0 })), t: e.t || null, body: bw ? bwGuess(s.profileId) || 0 : 0 }; });
 }
 function planRecent(id){ const h = planHist(id)[0]; return h ? Math.round((parseYmd(today()) - parseYmd(h.date)) / 86400000) : null; }
 /* Hve langt síðan hver vöðvaflokkur var tekinn (til að mæla með næsta flokki) */
@@ -3697,9 +3737,9 @@ function renderPlanPreview(){
       <div class="pnum">${i + 1}</div>
       <div class="pbody"><div class="ptop"><b>${esc(x.name)}</b><span class="tiny">${ROLE_NAME[x.role] || ''} · ${esc(GROUPS[(EXMETA[x.exId] || {}).m] ? GROUPS[EXMETA[x.exId].m].name : '')}</span></div>
         <div class="prx"><span><b>${x.sets} × ${x.lo}–${x.hi}</b> endurtekningar</span><span>Hvíld ${restTxt(x.rest)}</span>
-          <span>${x.kg != null ? (x.kg > 0 ? `<b>${nf(x.kg, 1)} kg</b>${x.trend ? ` <em class="up">${x.trend}</em>` : ''}` : 'Líkamsþyngd') : '<b>Ný æfing</b>'}</span></div>
+          <span>${x.kg != null ? (x.kg > 0 || (x.kg < 0 && exKind(x) === 'bw') ? `<b>${exKind(x) === 'bw' ? addTxt(x.kg) : `${nf(x.kg, 2)} kg`}</b>${x.trend ? ` <em class="up">${x.trend}</em>` : ''}` : 'Líkamsþyngd') : '<b>Ný æfing</b>'}</span></div>
         ${x.note ? `<div class="tiny pnote">${esc(x.note)}</div>` : ''}
-        ${i === 0 && o.goal === 'strength' && x.kg ? `<div class="tiny pnote">Upphitun: ${nf(Math.round(x.kg * 0.5 / 2.5) * 2.5, 1)} kg × 8, ${nf(Math.round(x.kg * 0.7 / 2.5) * 2.5, 1)} kg × 4, ${nf(Math.round(x.kg * 0.85 / 2.5) * 2.5, 1)} kg × 2</div>` : ''}</div>
+        ${i === 0 && o.goal === 'strength' && x.kg && exKind(x) === 'reps' ? `<div class="tiny pnote">Upphitun: ${nf(Math.round(x.kg * 0.5 / 2.5) * 2.5, 1)} kg × 8, ${nf(Math.round(x.kg * 0.7 / 2.5) * 2.5, 1)} kg × 4, ${nf(Math.round(x.kg * 0.85 / 2.5) * 2.5, 1)} kg × 2</div>` : ''}</div>
       <div class="pacts"><button class="btn ghost" data-act="planswap" data-i="${i}" aria-label="Skipta út ${esc(x.name)}">Skipta</button>
         <button class="xbtn" data-act="planrm" data-i="${i}" aria-label="Fjarlægja ${esc(x.name)}">${ICON.x}</button></div></li>`).join('')}</ol>
     <div class="plbtns"><button class="btn" data-act="planadd">+ Bæta við æfingu</button><button class="btn" data-act="planshuffle">Nýjar aukaæfingar</button></div>
@@ -3707,13 +3747,13 @@ function renderPlanPreview(){
     <p class="tiny" style="text-align:center">Aðalæfingarnar haldast eins milli skipta svo þú sjáir framfarir. Þegar þú nærð efri mörkum í öllum settum hækkar þyngdin næst.</p>`;
 }
 function openPlanSwap(i){
-  const P = ui.planPreview, x = P.items[i], alts = alternatives(x);
+  const P = ui.planPreview, x = P.items[i], have = new Set(P.items.map(y => y.exId)), alts = alternatives(x).filter(id => !have.has(id));
   openSheet(`Skipta út: ${x.name}`, `<p class="muted" style="margin-top:0">Æfingar fyrir sama vöðvahóp. Efst eru þær sem passa best í þetta hólf.</p>
     <ul class="pick">${alts.map(id => { const m = EXMETA[id], d = planRecent(id);
       return `<li><button data-act="planpick" data-i="${i}" data-id="${esc(id)}"><span><b>${esc(m.name)}</b><span class="tiny">${m.kind === 'c' ? 'Fjölliða' : 'Einangrun'} · ${{ bar: 'Stöng', db: 'Handlóð', kb: 'Ketilbjalla', mach: 'Vél', cable: 'Kapall', bw: 'Eigin þyngd' }[m.eq]}${m.lvl === 3 ? ' · Tæknileg' : ''}${d != null ? ` · Síðast fyrir ${d} d.` : ''}</span></span>${ICON.r}</button></li>`; }).join('')}</ul>`);
 }
 function planReplace(i, id){
-  const P = ui.planPreview, x = P.items[i], rx = rxFor(P.opt.goal, x.role, P.opt.level);
+  const P = ui.planPreview, x = P.items[i], rx = rxFor(P.opt.goal, x.role, P.opt.level); if (P.items.some((y, j) => j !== i && y.exId === id)) return closeSheet();
   P.items[i] = { ...x, exId: id, name: EXMETA[id].name, ...prescribe(id, rx, planHist(id)), alts: [x.exId, ...x.alts.filter(a => a !== id)] };
   closeSheet(); render();
 }
@@ -3732,7 +3772,7 @@ function startPlan(){
   startDraft('lift');
   draft.plan = { groups: P.opt.combo ? COMBOS[P.opt.combo].groups : P.opt.groups, combo: P.opt.combo || null, goal: P.opt.goal, level: P.opt.level, mins: P.opt.mins, name: planTitle(P.opt) };
   draft.exercises = P.items.map(x => ({ exId: x.exId, name: x.name, sets: [], t: { sets: x.sets, lo: x.lo, hi: x.hi, rest: x.rest, kg: x.kg, reps: x.reps, note: x.note, trend: x.trend, role: x.role, slot: x.slot },
-    cur: exKind(x) === 'bw' ? { ...suggestion({ exId: x.exId, name: x.name, sets: [] }), reps: String(x.reps) } : { kg: x.kg != null ? fmtIn(x.kg) : '', reps: String(x.reps) } }));
+    cur: exKind(x) === 'bw' ? { ...(x.kg == null ? suggestion({ exId: x.exId, name: x.name, sets: [] }) : { kg: x.kg ? fmtIn(Math.abs(x.kg)) : '', mode: x.kg > 0 ? 'plus' : x.kg < 0 ? 'assist' : 'body' }), reps: String(x.reps) } : { kg: x.kg != null ? fmtIn(x.kg) : '', reps: String(x.reps) } }));
   draft.cur = 0; ui.planPreview = null; saveDraft(); closeSheet();
   bump('totals', { plans: { [P.opt.combo || P.opt.groups.join('+')]: 1 }, planGoal: { [P.opt.goal]: 1 }, planLevel: { [P.opt.level]: 1 } });
   render(); window.scrollTo(0, 0);
@@ -3742,7 +3782,7 @@ function planTargetBox(ex){
   const wn = ex.sets.filter(st => st.type !== 'warm').length, done = wn >= t.sets;
   return `<div class="ptarget glass ${done ? 'done' : ''}"><div><span class="tiny">Markmið</span><b>${t.sets} × ${t.lo}–${t.hi}</b></div>
     ${t.rest ? `<div><span class="tiny">Hvíld</span><b>${restTxt(t.rest)}</b></div>` : ''}
-    <div><span class="tiny">Tillaga</span><b>${exKind(ex) === 'bw' ? (t.kg > 0 ? `+${nf(t.kg, 1)} kg` : 'Eigin þyngd') : t.kg ? `${nf(t.kg, 1)} kg` : t.kg === 0 ? 'Eigin þyngd' : 'Finndu þyngd'}</b>${t.trend ? `<em class="up">${t.trend}</em>` : ''}</div>
+    <div><span class="tiny">Tillaga</span><b>${exKind(ex) === 'bw' ? addTxt(t.kg || 0) : t.kg ? `${nf(t.kg, 2)} kg` : t.kg === 0 ? 'Eigin þyngd' : 'Finndu þyngd'}</b>${t.trend ? `<em class="up">${t.trend}</em>` : ''}</div>
     <div class="pset">${done ? `${ICON.r} Öll ${t.sets} sett búin` : `Sett ${Math.min(wn + 1, t.sets)} af ${t.sets}`}</div></div>`;
 }
 
@@ -3879,7 +3919,7 @@ function periodData(from, to){
   const mins = Math.round(ss.reduce((a, s) => a + minsOf(s), 0)), km = ss.reduce((a, s) => a + kmOf(s), 0), vol = ss.reduce((a, s) => a + sessionVolume(s), 0);
   const byType = {}; ss.forEach(s => { const k = TYPES[s.type] ? s.type : 'other'; byType[k] = (byType[k] || 0) + 1; });
   const types = Object.entries(byType).sort((a, b) => b[1] - a[1]);
-  const pbs = ss.filter(s => s.pb).length + ss.reduce((a, s) => a + (s.prs || []).length, 0);
+  const pbs = ss.reduce((a, s) => a + ((s.prs || []).length || (s.pb ? 1 : 0)), 0);   /* CrossFit-æfing með metum hefur líka pb: 'cf', ekki telja hana tvisvar */
   const days = new Set(ss.map(s => s.date)).size;
   const pools = {}; ss.forEach(s => { if (s.pool) pools[s.pool] = (pools[s.pool] || 0) + 1; });
   const topPool = Object.entries(pools).sort((a, b) => b[1] - a[1])[0];
@@ -3954,6 +3994,14 @@ function openYear(year){
    Með „minnka hreyfingu“ birtast sömu skjáir án hreyfinga og talna sem telja upp. */
 const YR_MIN = 5;
 const DAYSDAT = ['sunnudögum', 'mánudögum', 'þriðjudögum', 'miðvikudögum', 'fimmtudögum', 'föstudögum', 'laugardögum'];
+/* Árið sem „Árið þitt“ sýnir: í janúar, og þar til YR_MIN æfingar eru komnar á nýju ári, er það árið sem leið (ef eitthvað var skráð þá) */
+function yrShown(now = new Date()){
+  const y = now.getFullYear(), n = k => periodData(`${k}-01-01`, `${k}-12-31`).n;
+  return (now.getMonth() === 0 || n(y) < YR_MIN) && n(y - 1) >= YR_MIN ? y - 1 : y;
+}
+/* Mánudagsvikur sem árið snertir fram að deginum í dag. 2026 snertir 53, svo fast „52“ gaf „53 af 52 vikum“ */
+function yrWeeks(y){ const end = ymd(new Date(y, 11, 31)), to = today() < end ? today() : end;
+  return Math.max(1, Math.round((weekStart(parseYmd(to)) - weekStart(new Date(y, 0, 1))) / 6048e5) + 1); }
 const yrWindow = (now = new Date()) => now.getMonth() === 11 && now.getDate() >= 24;
 /* Lítill hnappur efst á forsíðunni á sama tíma (24.–31. desember), líka eftir að uppgjörið hefur birst sjálfkrafa */
 function yearChip(now){
@@ -3978,10 +4026,10 @@ function yearStats(y){
   const wk = [...new Set(d.ss.map(s => ymd(weekStart(parseYmd(s.date)))))].sort();
   let run = 0, bestRun = 0, prev = null;
   wk.forEach(w => { run = prev && ymd(addDays(parseYmd(prev), 7)) === w ? run + 1 : 1; bestRun = Math.max(bestRun, run); prev = w; });
-  const now = new Date(), totWeeks = y < now.getFullYear() ? 52 : Math.max(1, Math.min(52, Math.ceil(((now - new Date(y, 0, 1)) / 864e5 + 1) / 7)));
+  const now = new Date(), totWeeks = yrWeeks(y);
   const dow = Array(7).fill(0); new Set(d.ss.map(s => s.date)).forEach(ds => dow[parseYmd(ds).getDay()]++);
   const bestD = dow.indexOf(Math.max(...dow));
-  const S = { kind: 'year', title: `Árið mitt ${y}`, sub: y < now.getFullYear() ? 'janúar – desember' : `1. jan. – ${fmtDate(today())}`, from, to, d, best: capM, streak: weekStreak() };
+  const S = { kind: 'year', title: `Árið mitt ${y}`, sub: y < now.getFullYear() ? 'janúar – desember' : `1. jan. – ${fmtDate(today())}`, from, to, d, best: capM, streak: y < now.getFullYear() ? 0 : weekStreak() };
   return { y, d, months, bestM, capM, weeks: wk.length, totWeeks, bestRun, dow, bestD, S };
 }
 /* Mínúturnar settar í samhengi */
@@ -4106,11 +4154,11 @@ async function shareFonts(){ try { if (document.fonts && document.fonts.load) aw
 async function paintSharePicks(){
   const S = ui.share; if (!S) return; await shareFonts();
   for (const [k] of SHARE_STYLES){
-    const slot = document.querySelector(`[data-shth="${k}"]`); if (!slot || ui.share !== S) return;
+    const slots = document.querySelectorAll(`[data-shth="${k}"]`); if (!slots.length || ui.share !== S) return;   /* líka í uppgjöri ársins, þótt lokaður gluggi með sömu reitum sé enn á síðunni */
     const c = drawShare(S, k); if (!c) return;
     const t = document.createElement('canvas'); t.width = 270; t.height = 480; const tg = t.getContext('2d'); if (!tg) return;
     tg.drawImage(c, 0, 0, 270, 480);
-    const img = new Image(); img.alt = ''; img.src = t.toDataURL('image/jpeg', 0.85); slot.replaceChildren(img);
+    const img = new Image(); img.alt = ''; img.src = t.toDataURL('image/jpeg', 0.85); slots.forEach((el, i) => el.replaceChildren(i ? img.cloneNode() : img));
     await new Promise(r => setTimeout(r, 0));
   }
 }
@@ -4170,8 +4218,8 @@ function domType(list){ const m = {}; list.forEach(s => { const k = TYPES[s.type
 function shareRing(S){
   const d = S.d;
   if (S.kind === 'year'){
-    const y = +S.from.slice(0, 4), now = new Date(), weeks = new Set(d.ss.map(s => ymd(weekStart(parseYmd(s.date))))).size;
-    const tot = y < now.getFullYear() ? 52 : Math.max(1, Math.min(52, Math.ceil(((now - new Date(y, 0, 1)) / 864e5 + 1) / 7)));
+    const y = +S.from.slice(0, 4), weeks = new Set(d.ss.map(s => ymd(weekStart(parseYmd(s.date))))).size;
+    const tot = yrWeeks(y);
     return { v: weeks, pct: weeks / tot, lbl: `af ${tot} vikum með æfingu` };
   }
   const g = state.active === me.uid ? activeGoals(myGoals).find(x => x.type === 'weekly' && (!x.activity || x.activity === 'all') && (x.metric === 'sessions' || x.metric === 'minutes') && x.target > 0) : null;
@@ -4183,10 +4231,12 @@ function shareHighlight(S){
   const d = S.d, inP = s => s.date >= S.from && s.date <= S.to, recs = [];
   const hist = {};
   mySessions().filter(s => s.type === 'lift' && s.date <= S.to).sort((a, b) => a.date.localeCompare(b.date)).forEach(s => (s.exercises || []).forEach(ex => {
-    let best = null; (ex.sets || []).forEach(st => { const kg = num(st.kg); if (realSet(st) && kg > 0 && (!best || kg > best.kg || (kg === best.kg && (num(st.reps) || 0) > best.reps))) best = { kg, reps: num(st.reps) || 0 }; });
+    /* Eigin þyngd: borin er saman aukaþyngdin. Eldri sett geyma hana í `kg`, nýrri (3.9) heildarþyngd í `kg` og aukaþyngd í `add` */
+    const bw = exKind(ex) === 'bw';
+    let best = null; (ex.sets || []).forEach(st => { const kg = bw ? addOf(ex, st) : num(st.kg); if (realSet(st) && kg > 0 && (!best || kg > best.kg || (kg === best.kg && (num(st.reps) || 0) > best.reps))) best = { kg, reps: num(st.reps) || 0, body: bw ? num(st.bw) || 75 : 0 }; });
     if (!best) return;
     const h = hist[ex.exId] = hist[ex.exId] || { max: 0, n: 0 };
-    if (inP(s) && h.n >= PR_MIN - 1 && best.kg > h.max) recs.push({ id: ex.exId, title: ex.name || exName(ex.exId), val: `${nf(best.kg, 1)} kg${best.reps > 1 ? ` × ${best.reps}` : ''}`, sub: `+${nf(best.kg - h.max, 1)} kg frá fyrra meti`, score: (best.kg - h.max) / h.max });
+    if (inP(s) && h.n >= PR_MIN - 1 && best.kg > h.max) recs.push({ id: ex.exId, title: ex.name || exName(ex.exId), val: `${bw ? '+' : ''}${nf(best.kg, 2)} kg${best.reps > 1 ? ` × ${best.reps}` : ''}`, sub: `+${nf(best.kg - h.max, 2)} kg frá fyrra meti`, score: (best.kg - h.max) / (h.max + best.body) });
     h.max = Math.max(h.max, best.kg); h.n++;
   }));
   const lift = {}; recs.forEach(r => { if (!lift[r.id] || r.score >= lift[r.id].score) lift[r.id] = r; });
@@ -4205,11 +4255,12 @@ function drawShare(S, style){
   let c, g;
   try { c = document.createElement('canvas'); c.width = 1080; c.height = 1920; g = c.getContext('2d'); } catch(e){ return null; }
   if (!g) return null;
+  if (curLang === 'en'){ const ft = g.fillText.bind(g), mt = g.measureText.bind(g); g.fillText = (t, ...a) => ft(i18nTr(t), ...a); g.measureText = t => mt(i18nTr(t)); S = { ...S, title: i18nTr(S.title), sub: i18nTr(S.sub) }; }
   const font = (w, s) => `${w} ${s}px "Plus Jakarta Sans", system-ui, sans-serif`;
   const sp = v => { try { g.letterSpacing = v; } catch(e){} };
   const rr = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
   const fit = (t, w, size, max) => { g.font = font(w, size); while (size > 20 && g.measureText(t).width > max){ size -= 4; g.font = font(w, size); } return size; };
-  const wrap = (t, x, y, max, lh) => { const words = t.split(' '); let line = ''; for (const wd of words){ const tryL = line ? line + ' ' + wd : wd; if (g.measureText(tryL).width > max && line){ g.fillText(line, x, y); y += lh; line = wd; } else line = tryL; } g.fillText(line, x, y); return y; };
+  const wrap = (t, x, y, max, lh) => { const words = i18nTr(t).split(' '); let line = ''; for (const wd of words){ const tryL = line ? line + ' ' + wd : wd; if (g.measureText(tryL).width > max && line){ g.fillText(line, x, y); y += lh; line = wd; } else line = tryL; } g.fillText(line, x, y); return y; };
   const grad = (a, b) => { const bg = g.createLinearGradient(0, 0, 1080, 1920); bg.addColorStop(0, a); bg.addColorStop(1, b); g.fillStyle = bg; g.fillRect(0, 0, 1080, 1920); };
   const d = S.d, year = S.kind === 'year', top = d.types.length ? d.types[0][0] : 'other';
   const foot = col => { sp('0px'); g.fillStyle = col; g.font = font(600, 36); g.textAlign = 'left'; g.fillText('aefingabokin.github.io', 96, 1840); };
@@ -4232,8 +4283,8 @@ function drawShare(S, style){
     if (H){
       const y0 = 980, h = 300; rr(96, y0, 888, h, 44); g.fillStyle = 'rgba(245,208,107,0.14)'; g.fill(); g.lineWidth = 4; g.strokeStyle = 'rgba(245,208,107,0.6)'; g.stroke();
       g.textAlign = 'left'; sp('5px'); g.fillStyle = '#F5D06B'; g.font = font(800, 34); g.fillText(H.tag, 146, y0 + 76);
-      sp('0px'); g.fillStyle = '#FFFFFF'; const line = `${H.title} ${H.val}`; fit(line, 800, 66, 788); g.fillText(line, 146, y0 + 162);
-      g.fillStyle = '#C9DCEA'; const sub = H.more ? `${H.sub} · og ${H.more} ${plural(H.more, 'annað met', 'önnur met')}` : H.sub; fit(sub, 600, 38, 788); g.fillText(sub, 146, y0 + 228);
+      sp('0px'); g.fillStyle = '#FFFFFF'; const line = `${i18nTr(H.title)} ${i18nTr(H.val)}`; fit(line, 800, 66, 788); g.fillText(line, 146, y0 + 162);
+      g.fillStyle = '#C9DCEA'; const sub = H.more ? `${i18nTr(H.sub)} · og ${H.more} ${plural(H.more, 'annað met', 'önnur met')}` : H.sub; fit(sub, 600, 38, 788); g.fillText(sub, 146, y0 + 228);
     }
     statRow(shareStats(S, 'n'), 1600, true);
     foot('#9FC3DA');
@@ -4314,7 +4365,7 @@ function badgeState(){
   const check = date => all.forEach(([id, , , , k, th]) => { if (got[id]) return; const v = k === 'pools' ? pools.size : k === 'types' ? types.size : k === 'capPools' ? [...pools].filter(p => cap.has(p)).length : cur[k];
     if (v != null && v >= th && k !== 'streak' && k !== 'goals') got[id] = date; });
   ss.forEach(s => {
-    cur.n++; cur.km += kmOf(s); cur.elev += s.elevation || 0; cur.vol += sessionVolume(s); cur.pbs += (s.pb ? 1 : 0) + (s.prs || []).length;
+    cur.n++; cur.km += kmOf(s); cur.elev += s.elevation || 0; cur.vol += sessionVolume(s); cur.pbs += (s.prs || []).length || (s.pb ? 1 : 0);
     if ((s.spa || []).length) cur.spa++; if (s.pool) pools.add(s.pool); types.add(s.type);
     if (s.type === 'golf' && s.sub === 'h18' && s.score && s.score < 100) cur.golf100 = 1;
     if (s.type === 'golf' && s.score && s.par && s.score <= s.par) cur.golfpar = 1;
@@ -4325,7 +4376,7 @@ function badgeState(){
   const weeks = [...new Set(ss.map(s => ymd(weekStart(parseYmd(s.date)))))].sort();
   let run = 0, best = 0, prev = null;
   weeks.forEach(w => { run = prev && ymd(addDays(parseYmd(prev), 7)) === w ? run + 1 : 1; prev = w; if (run > best) best = run;
-    BADGES[1][1].forEach(([id, , , , , th]) => { if (!got[id] && run >= th) got[id] = ymd(addDays(parseYmd(w), 6)); }); });
+    BADGES[1][1].forEach(([id, , , , , th]) => { if (!got[id] && run >= th) { const e = ymd(addDays(parseYmd(w), 6)); got[id] = e < today() ? e : today(); } }); });
   const achieved = myGoals.filter(g => g.status === 'achieved').sort((a, b) => (a.achievedAt || '').localeCompare(b.achievedAt || ''));
   [['g1', 1], ['g5', 5]].forEach(([id, th]) => { if (achieved.length >= th) got[id] = achieved[th - 1].achievedAt || today(); });
   const progress = { ...cur, pools: pools.size, types: types.size, capPools: [...pools].filter(p => cap.has(p)).length, streak: best, goals: achieved.length };
@@ -4344,9 +4395,9 @@ function checkNewBadges(){
   bump('totals', { badges: Object.fromEntries(fresh.map(id => [id, 1])) });
 }
 function renderBadges(){
-  const { got, progress, total } = badgeState(), n = Object.keys(got).length, y = new Date().getFullYear();
+  const { got, progress, total } = badgeState(), n = Object.keys(got).length, y = yrShown();
   view.innerHTML = `<h1 style="margin-top:6px">Framfarir</h1>${progressSeg()}
-    <button class="glass yearcard" data-act="yearopen"><span class="sumic">${TROPHY}</span><span><b>Árið þitt ${y}</b><span class="tiny">Samantekt ársins sem þú getur deilt</span></span>${ICON.r}</button>
+    <button class="glass yearcard" data-act="yearopen" data-y="${y}"><span class="sumic">${TROPHY}</span><span><b>Árið þitt ${y}</b><span class="tiny">Samantekt ársins sem þú getur deilt</span></span>${ICON.r}</button>
     <div class="bhead"><b>${n} af ${total} merkjum</b><span class="mbar big"><i style="width:${n / total * 100}%"></i></span></div>
     ${BADGES.map(([grp, list]) => `<h2>${grp}</h2><div class="bgrid">${list.map(([id, ic, name, desc, k, th]) => { const d = got[id], v = progress[k] || 0;
       return `<div class="badge ${d ? 'got' : ''}"><span class="bic" aria-hidden="true">${ic}</span><b>${name}</b><span class="tiny">${desc}</span>
@@ -4381,7 +4432,7 @@ function draftFrom(src){
   startDraft(src.type);
   COPY_FIELDS.forEach(f => { if (src[f] != null) draft[f] = src[f]; });
   if (src.distance != null) draft.distRaw = fmtIn(src.distance);
-  if (src.durationMin != null) draft.durRaw = fmtDur(src.durationMin);
+  if (src.durationMin != null && !(draft.type === 'lift' && draft.startedAt)) draft.durRaw = fmtDur(src.durationMin);   /* lyftingar í dag: klukkan ræður, ekki tíminn síðast */
   if ((src.spa || []).length) draft.spa = src.spa.map(x => ({ kind: x.kind, raw: String(Math.round(x.min)) }));
   if ((src.exercises || []).length){
     draft.exercises = src.exercises.map(e => { const ex = { exId: e.exId, name: e.name || exName(e.exId), sets: [] }; ex.cur = suggestion(ex); if (draft.type !== 'lift') ex.sets.push({ ...ex.cur }); return ex; });
@@ -4576,6 +4627,19 @@ function openExMenu(ei){
     <button class="btn block" data-act="exswap" data-ei="${ei}">Skipta út fyrir aðra æfingu</button>
     <button class="btn block danger" style="margin-top:10px" data-act="exremove" data-ei="${ei}">Fjarlægja úr lotunni</button>`);
 }
+/* Farið úr breytingu á setti án þess að vista hana: tölurnar sem voru í vinnslu fyrir næsta sett koma aftur */
+function dropEdit(){
+  if (!draft || draft.editSet == null) return; const ex = curEx(), prev = draft.editPrev;
+  if (ex){ ex.cur = prev || suggestion(ex); ex.touched = !!(prev && draft.editTouched); }
+  draft.editSet = null; draft.editPrev = null; draft.editTouched = false;
+}
+/* Sett í breytingu vistað ef tölunum var breytt. false: ekki hægt, t.d. vantar reps (doneSet segir frá því) */
+function commitEdit(){
+  if (!draft || draft.editSet == null) return true; const ex = curEx();
+  if (ex && ex.touched && ex.sets[draft.editSet]){ doneSet(); return draft.editSet == null; }
+  dropEdit(); return true;
+}
+const leaveEdit = () => { if (!commitEdit()) dropEdit(); };
 function resetSetEdit(){ draft.editSet = null; draft.editPrev = null; draft.dropOf = null; draft.setType = 'normal'; }
 function removeExercise(ei){
   const exs = draft.exercises, ex = exs[ei]; if (!ex) return;
@@ -4608,9 +4672,10 @@ function addExercise(id){
   draft.exercises = draft.exercises || [];
   const at = draft.exercises.findIndex(x => x.exId === id);
   if (draft.type === 'lift' && draft.dropOf != null) endDropSilently();   /* drop-sett fylgir ekki yfir í aðra æfingu */
+  leaveEdit();
   if (at >= 0) draft.cur = at;
   else { const ex = {exId: id, name: e.name, sets: []}; ex.cur = suggestion(ex); if (draft.type !== 'lift') ex.sets.push({ ...ex.cur }); draft.exercises.push(ex); draft.cur = draft.exercises.length - 1; }
-  draft.editSet = null; saveDraft(); closeSheet(); render(); exTop();
+  saveDraft(); closeSheet(); render(); exTop();
 }
 function openSettings(){
   if (ui.tab !== 'settings') prevTab = ui.tab;
@@ -4847,7 +4912,8 @@ async function loadAbout(){
 async function loadSettings(){
   if (!Store.getSettings) return;
   try {
-    const remote = await Store.getSettings(me.uid);
+    const remote = await Store.getSettings(me.uid), last = LS.get('aefingabokin.uid'); LS.set('aefingabokin.uid', me.uid);
+    if (!remote && last && last !== me.uid) settings = normalize({ palette: settings.palette, theme: settings.theme, lang: settings.lang });   /* nýr notandi á tæki sem annar átti: aðeins útlit og tungumál fylgja */
     if (remote){ settings = normalize(remote); applyAppearance(settings); writeLocal(settings); }
     else Store.saveSettings(me.uid, settings).catch(() => {});
   } catch(e){ console.warn('settings', e); }
@@ -4868,13 +4934,23 @@ function clearParam(name){
   try { const u = new URL(location.href); u.searchParams.delete(name); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch(e){}
 }
 function clearJoinParam(){ joinTarget = null; clearParam('join'); }
+/* Gögn úr afriti eða síma maka: reitir sem fara beint í HTML (tegund setts, súpersett, tölur plansins) eru aðeins teknir á réttu formi */
+function cleanSess(x){
+  (Array.isArray(x.exercises) ? x.exercises : []).forEach(e => {
+    if (!e) return; if (e.ss != null && !/^[A-H]$/.test(e.ss)) delete e.ss;
+    if (e.t && typeof e.t === 'object'){ ['sets', 'lo', 'hi', 'rest', 'kg', 'reps'].forEach(k => { if (e.t[k] != null && typeof e.t[k] !== 'number') e.t[k] = num(e.t[k]); });
+      if (e.t.trend && !/^[+−-]?[\d.,]+ kg$/.test(e.t.trend)) e.t.trend = ''; }
+    (Array.isArray(e.sets) ? e.sets : []).forEach(st => { if (st && st.type != null && !['warm', 'drop', 'fail'].includes(st.type)) delete st.type; });
+  });
+  return x;
+}
 function applyData(data){
   if (data.household){
     household = data.household;
     const profs = household.profiles || {};
     state.profiles = (household.members || []).map(id => ({id, name: (profs[id] && profs[id].name) || ''}));
   }
-  if (data.sessions) state.sessions = data.sessions;
+  if (data.sessions) state.sessions = data.sessions.map(cleanSess);
   if (data.exercises) state.customExercises = data.exercises.map(e => ({...e, custom: true, g: e.g || 'Mínar æfingar'}));
   if (me) state.profiles.forEach(p => { if (p.id !== me.uid && Store.getPerson) loadPerson(p.id); });
   const saved = LS.get(activeKey());
@@ -4963,7 +5039,7 @@ document.addEventListener('click', async e => {
   const d = b.dataset;
   if (d.react !== undefined && b.closest('#reactPop')){ giveReact(d.react); return; }
   if (d.tab){ ui.tab = d.tab; render(); exTop(); return; }
-  if (d.pid){ if (d.pid !== state.active) nextFx = 'swap'; setActive(d.pid); if (draft && isNewDraft()){ draft.profileId = d.pid; draft.bwRaw = null; (draft.exercises || []).forEach(x => { if (!x.sets.length) x.cur = suggestion(x); }); saveDraft(); } render(); return; }
+  if (d.pid){ if (d.pid !== state.active){ nextFx = 'swap'; ui.planPreview = null; } setActive(d.pid);   /* óbyrjað plan er reiknað fyrir hinn prófílinn */ if (draft && isNewDraft()){ draft.profileId = d.pid; draft.bwRaw = null; (draft.exercises || []).forEach(x => { if (!x.sets.length && !x.t) x.cur = suggestion(x); }); saveDraft(); } render(); return; }
   if (d.newtype){ ui.moreOpen = false; startDraft(d.newtype); return; }
   if (d.edit){ const s = state.sessions.find(x => x.id === d.edit); if (s){ if (!okToDrop()) return; closeSheet(); if (s.profileId !== state.active) setActive(s.profileId); startDraft(s.type, s); } return; }
   if (d.wday){ const [pid, day] = d.wday.split('|'); openDay(pid, day); return; }
@@ -5012,13 +5088,14 @@ document.addEventListener('click', async e => {
         clearJoinParam(); await loadSettings(); newSignup = true; if (d.act === 'join') bump('totals', { couples: 1 });
         setupName = name; setupTo('look'); if (d.act === 'join') toast('Velkomin í heimilið');
       } catch(err){ console.error(err); b.disabled = false;
+        if (d.act === 'join' && navigator.onLine !== false && /permission|not-found/.test(err.code || '')){ setupName = name; clearJoinParam(); render(); }   /* hlekkurinn er ónýtur: hægt að byrja án hans */
         toast(d.act === 'join' ? 'Gat ekki gengið í heimilið. Er hlekkurinn réttur og ekki þegar tveir í því?' : 'Gat ekki stofnað heimili'); }
       break; }
     case 'invite': invite(); break;
     case 'sheetclose': closeSheet(); break;
     case 'langtoggle': setSetting('lang', curLang === 'en' ? 'is' : 'en'); render(); break;
     case 'sumopen': openSummary(); break;
-    case 'yearopen': openYear(); break;
+    case 'yearopen': openYear(+d.y || yrShown()); break;
     case 'yrplay': openYearReview(+d.y); break;
     case 'exguide': openExGuide(d.id); break;
     case 'sharecard': shareCard(); break;
@@ -5033,7 +5110,7 @@ document.addEventListener('click', async e => {
     case 'tpldel': setSetting('templates', (settings.templates || []).filter(x => x.id !== d.id)); openTemplates(); toast('Sniðmáti eytt'); break;
     case 'verifyhide': ui.verifyHidden = true; render(); break;
     case 'verifyresend': (Store.resendVerification ? Store.resendVerification() : Promise.resolve()).then(() => toast(`Póstur sendur á ${me.email}`)).catch(fail('Sending')); break;
-    case 'verifycheck': (Store.refreshUser ? Store.refreshUser() : Promise.resolve(true)).then(ok => { if (ok){ me.emailVerified = true; toast('Netfangið er staðfest. Takk!'); render(); } else toast('Ekki staðfest ennþá. Athugaðu líka ruslpóstinn.'); }).catch(fail('Athugun')); break;
+    case 'verifycheck': (Store.refreshUser ? Store.refreshUser() : Promise.resolve(true)).then(ok => { if (ok){ me.emailVerified = true; if (Store.ensurePerson) Store.ensurePerson(me, pname(me.uid)).catch(() => {}); toast('Netfangið er staðfest. Takk!'); render(); } else toast('Ekki staðfest ennþá. Athugaðu líka ruslpóstinn.'); }).catch(fail('Athugun')); break;
     case 'planopen': openPlanSetup(); break;
     case 'planclose': ui.planPreview = null; render(); break;
     case 'plgroup': { const o = planSetup; if (o.combo){ o.combo = null; o.groups = []; } const i = o.groups.indexOf(d.v);
@@ -5093,11 +5170,11 @@ document.addEventListener('click', async e => {
     case 'setback': ui.reorder = false; ui.tab = prevTab && prevTab !== 'settings' ? prevTab : 'home'; render(); window.scrollTo(0, 0); break;
     case 'addfriend': openAddFriend(''); break;
     case 'photopick': pickPhoto(); break;
-    case 'goalsopen': ui.tab = 'progress'; ui.progMode = 'goals'; render(); window.scrollTo(0, 0); break;
+    case 'goalsopen': ui.tab = ui.peek = 'progress'; ui.progMode = 'goals'; render(); window.scrollTo(0, 0); break;
     case 'goalnew': openGoalNew(); break;
     case 'goalpreset': goalDraft = newGoalDraft(JSON.parse(JSON.stringify(GOAL_PRESETS[+d.i].g))); openGoalForm(); break;
     case 'goaltype': goalDraft = newGoalDraft({ type: d.t, ...(d.t === 'runtime' ? { distance: 10, timeMin: 50 } : d.t === 'strength' ? { exId: 'x_bekkpressa', kg: null } : d.t === 'total' ? { metric: 'distance', target: 500 } : {}) }); openGoalForm(); break;
-    case 'gfset': readGoalForm(); goalDraft[d.k] = d.k === 'distance' ? parseFloat(d.v) : d.v;
+    case 'gfset': if (!goalDraft) break; readGoalForm(); goalDraft[d.k] = d.k === 'distance' ? parseFloat(d.v) : d.v;
       if (d.k === 'activity' && !actHasDist(d.v) && goalDraft.metric === 'distance'){ goalDraft.metric = 'sessions'; goalDraft.target = goalDraft.type === 'weekly' ? 3 : 100; }
       if (d.k === 'metric') goalDraft.target = d.v === 'sessions' ? (goalDraft.type === 'weekly' ? 3 : 100) : d.v === 'minutes' ? (goalDraft.type === 'weekly' ? 150 : 3000) : (goalDraft.activity === 'swim' ? (goalDraft.type === 'weekly' ? 2000 : 50000) : (goalDraft.type === 'weekly' ? 20 : 500));
       openGoalForm(); break;
@@ -5128,7 +5205,7 @@ document.addEventListener('click', async e => {
     case 'measurenew': openMeasure(null); break;
     case 'measuresave': saveMeasure(d.id || null); break;
     case 'measuredel': if (confirm('Eyða þessari mælingu?')){ measurements = measurements.filter(x => x.id !== d.id); Store.deleteMeasurement(me.uid, d.id).catch(fail('Eyðing')); closeSheet(); render(); toast('Mælingu eytt'); } break;
-    case 'bodyopen': ui.tab = 'progress'; ui.progMode = 'body'; render(); window.scrollTo(0, 0); break;
+    case 'bodyopen': ui.tab = ui.peek = 'progress'; ui.progMode = 'body'; render(); window.scrollTo(0, 0); break;
     case 'photosave': savePhoto(); break;
     case 'photoremove': removePhoto(); break;
     case 'sharecode': shareFriendCode(); break;
@@ -5141,15 +5218,15 @@ document.addEventListener('click', async e => {
     case 'fwnext': if (ui.fWeekOffset < 0){ ui.fWeekOffset++; render(); } break;
     case 'newch': openNewChallenge(); break;
     case 'createch': createChallenge(); break;
-    case 'leavech': if (confirm('Hætta í áskoruninni?')){ Store.leaveChallenge(d.cid, me.uid).catch(fail('Breyting')); challenges = challenges.filter(c => c.id !== d.cid); render(); } break;
-    case 'delch': if (confirm('Eyða áskoruninni fyrir alla?')){ Store.deleteChallenge(d.cid).catch(fail('Eyðing')); challenges = challenges.filter(c => c.id !== d.cid); render(); } break;
+    case 'leavech': if (confirm('Hætta í áskoruninni?')){ Store.leaveChallenge(d.cid, me.uid).catch(fail('Breyting')); chAll = chAll.filter(c => c.id !== d.cid); knownChallenges(); render(); } break;
+    case 'delch': if (confirm('Eyða áskoruninni fyrir alla?')){ Store.deleteChallenge(d.cid).catch(fail('Eyðing')); chAll = chAll.filter(c => c.id !== d.cid); knownChallenges(); render(); } break;
     case 'newlog': ui.tab = 'log'; render(); window.scrollTo(0, 0); break;
     case 'wprev': ui.weekOffset--; nextFx = 'wkp'; render(); break;
     case 'wnext': if (ui.weekOffset < 0){ ui.weekOffset++; nextFx = 'wkn'; render(); } break;
     case 'pickex': openExPicker(); break;
     case 'exjump': { const l = $('#exlist'), h = [...l.querySelectorAll('[data-grp]')].find(x => x.dataset.grp === d.g); if (!h) break; exJumped = d.g;
       l.scrollTop += h.getBoundingClientRect().top - l.getBoundingClientRect().top - 4; break; }
-    case 'curex': if (draft.dropOf != null) endDropSilently(); draft.cur = +d.ei; draft.editSet = null; saveDraft(); render(); exTop(); break;
+    case 'curex': leaveEdit(); if (draft.dropOf != null) endDropSilently(); draft.cur = +d.ei; saveDraft(); render(); exTop(); break;
     case 'settype': draft.setType = d.v; saveDraft(); render(); break;
     case 'dropend': endDrop(); break;
     case 'ssopen': openSsPair(); break;
@@ -5171,12 +5248,14 @@ document.addEventListener('click', async e => {
     case 'exkind': { const ex = curEx(), c = ex && (state.customExercises || []).find(e => e.id === ex.exId); if (!c || ex.sets.length || !['reps', 'bw', 'time'].includes(d.v)) break;
       c.kind = d.v; Store.putExercise(hid, c).catch(fail('Vistun æfingar')); ex.cur = suggestion(ex); saveDraft(); render(); break; }
     case 'donelast': doneLast(); break;
-    case 'editset': { if (draft.dropOf != null) endDropSilently(); const ex = curEx(), st = ex.sets[+d.si]; if (draft.editSet == null) draft.editPrev = { ...ex.cur };
-      draft.editSet = +d.si; ex.cur = curOf(ex, st); if (st.add != null && num(st.bw)) draft.bwRaw = fmtIn(st.bw); saveDraft(); render(); exTop(); break; }
-    case 'canceledit': { const ex = curEx(); draft.editSet = null; ex.cur = draft.editPrev || suggestion(ex); draft.editPrev = null; saveDraft(); render(); break; }
+    case 'editset': { if (draft.dropOf != null) endDropSilently(); if (draft.editSet != null && draft.editSet !== +d.si) leaveEdit();
+      const ex = curEx(), st = ex.sets[+d.si]; if (draft.editSet == null){ draft.editPrev = { ...ex.cur }; draft.editTouched = !!ex.touched; }
+      draft.editSet = +d.si; ex.cur = curOf(ex, st); ex.touched = false; if (st.add != null && num(st.bw)) draft.bwRaw = fmtIn(st.bw); saveDraft(); render(); exTop(); break; }
+    case 'canceledit': dropEdit(); saveDraft(); render(); break;
     case 'editdropstop': break;
-    case 'rmset': { const ex = curEx(); ex.sets.splice(+d.si, 1); if (draft.editSet != null) ex.cur = draft.editPrev || ex.cur;
-      draft.editSet = null; draft.editPrev = null; draft.dropOf = null; draft.setType = 'normal'; if (!ex.cur) ex.cur = suggestion(ex); saveDraft(); render(); break; }
+    case 'rmset': { const ex = curEx(), inDrop = draft.dropOf != null; dropEdit(); if (inDrop) endDropSilently(); ex.sets.splice(+d.si, 1); draft.setType = 'normal';
+      if (inDrop){ const lw = ex.sets.filter(x => x.type !== 'warm').slice(-1)[0]; ex.cur = lw ? keptCur(ex, lw) : suggestion(ex); ex.touched = false; }   /* léttari þyngd droppsins fylgir ekki í næsta sett */
+      if (!ex.cur) ex.cur = suggestion(ex); saveDraft(); render(); break; }
     case 'rmex': removeExercise(draft.cur); break;
     case 'exremove': removeExercise(+d.ei); break;
     case 'exswap': openExPicker(+d.ei); break;
@@ -5230,12 +5309,11 @@ document.addEventListener('click', async e => {
     case 'cdfirst': closeSheet(); if (draft){ draft.cdPre = true; saveDraft(); } render(); window.scrollTo(0, 0); break;
     case 'seteffort': draft.effort = d.e || ''; saveDraft(); updatePace(); break;
     case 'cancel': {
-      const hasData = isNewDraft() && ((draft.exercises || []).some(x => x.sets.length) || draft.distRaw || draft.durRaw || draft.notes);
-      if (hasData && !confirm('Henda þessari skráningu?')) break;
+      if (draftHasData() && !confirm('Henda þessari skráningu?')) break;
       draft = null; saveDraft(); ui.tab = 'home'; render(); break; }
     case 'savelog': saveLog(); break;
     case 'dellog': if (confirm('Eyða þessari æfingu? Það er ekki hægt að afturkalla.')){ const id = draft.id;
-      const owner = draft.profileId; state.sessions = state.sessions.filter(s => s.id !== id); Store.deleteSession(hid, id).catch(fail('Eyðing'));
+      const owner = draft.profileId, held = goalsHeld(); state.sessions = state.sessions.filter(s => s.id !== id); goalsRecheck(held); Store.deleteSession(hid, id).catch(fail('Eyðing'));
       if (Store.deleteShared) Store.deleteShared(owner, id).catch(() => {});
       draft = null; saveDraft(); ui.tab = 'history'; render(); toast('Æfingu eytt'); } break;
     case 'hme': ui.histBoth = false; render(); break;
@@ -5283,12 +5361,13 @@ setTimeout(measureTabs, 300);
 /* „Klára æfingu“: skráir settið ef tölur eru í reitunum, og fer svo í næstu æfingu (eða opnar val á næstu) */
 function doneLast(){
   if (whl) whl.settle();
+  if (!commitEdit()) return;
   const ex = curEx(); if (!ex) return;
   /* „Næsta æfing“ skráir tölurnar á skjánum sem sett aðeins ef ekkert sett er komið, eða ef notandinn breytti þeim eftir síðasta skráða sett.
      Annars eru þetta bara tillögur að næsta setti og ekki á að skrá þær (ábending 29. nóv.: auka sett skráðist við „Næsta æfing“). */
   if (exKind(ex) !== 'time' && num(ex.cur.reps) && (!ex.sets.length || ex.touched)){ const n = ex.sets.length; doneSet(); if (ex.sets.length === n) return; }
   else if (!ex.sets.length) return toast('Skráðu að minnsta kosti eitt sett fyrst');
-  draft.editSet = null; if (draft.dropOf != null) endDropSilently();
+  if (draft.dropOf != null) endDropSilently();
   const g = ssGroup(draft.exercises, draft.cur); if (g) draft.cur = g.idx[g.idx.length - 1];
   if (draft.cur < draft.exercises.length - 1){ draft.cur++; saveDraft(); render(); exTop(); toast(`Næst: ${curEx().name || exName(curEx().exId)}`); }
   else { saveDraft(); render(); openExPicker(); }
@@ -5347,7 +5426,7 @@ document.addEventListener('input', e => {
     else { const p = { ...durParts(), [t.dataset.durp]: t.value }; p.raw = draft.durRaw = durJoin(p); draft.durParts = p; }
     saveDraft(); updatePace(); return;
   }
-  const f = t.dataset.field; if (!f) return;
+  const f = t.dataset.field; if (!f || (f === 'date' && !t.value)) return;   /* tæmdur dagsetningarreitur: dagurinn sem var gildir áfram */
   if (f === 'distance'){ draft.distRaw = t.value; document.querySelectorAll('[data-act="distpre"]').forEach(x => x.setAttribute('aria-pressed', String(+x.dataset.v === num(t.value)))); } else if (f === 'dur') draft.durRaw = t.value; else if (f === 'hr') draft.hrRaw = t.value; else draft[f] = t.value;
   if (f === 'bwRaw') paintBwTot();
   if (f === 'course' && draft.type === 'golf' && !num(draft.par)){
@@ -5361,7 +5440,7 @@ document.addEventListener('change', e => {
   if (t.id === 'pex'){ ui.progEx = t.value; render(); return; }
   if (d.durp && draft){ const p = durParts(); [['h', '#durh'], ['m', '#dur'], ['s', '#durs']].forEach(([k, sel]) => { const el = $(sel); if (el && el !== document.activeElement) el.value = p[k]; }); if (t.value.includes(':')) t.value = p[d.durp]; return; }
   if (d.cur === 'sec' && draft){ const v = parseSec(t.value), ex = curEx(); if (v != null && ex && ex.cur){ ex.cur.sec = t.value = secRaw(v); saveDraft(); paintTimedLbl(); } return; }
-  if (d.impi != null && importState){ importState.items[+d.impi].pick = t.checked; const n = importState.items.filter(x => x.pick).length;
+  if (d.impi != null && importState){ importState.items[+d.impi].pick = t.checked; const from = importState.range === 'all' ? '0000' : ymd(addDays(new Date(), -parseInt(importState.range, 10))), n = importState.items.filter(x => x.pick && x.date >= from).length;
     const go = $('[data-act="impgo"]'); if (go){ go.disabled = !n; go.textContent = `Lesa inn ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'æfingu' : 'æfingar'}`; } return; }
   if (d.settoggle){ setSetting(d.settoggle, t.checked ? d.on : d.off); return; }
   if (d.setnum){ const v = num(t.value); setSetting(d.setnum, v); if (t.value && settings[d.setnum] == null) toast('Gildið er utan marka'); return; }

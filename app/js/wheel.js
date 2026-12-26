@@ -79,7 +79,7 @@ export function createWheel(o){
   const spring = (s, k, c, dt) => { s.v += (-(s.x - s.t) * k - s.v * c) * dt; s.x += s.v * dt; };
   let C = null, root = null, el = {}, W = 380;
   let clip = sp(500), clipAt = 500, clipOn = false, sparks = [], bounce = sp(0), disks = [], droop = sp(0), db = sp(0), pin = sp(1), lift = sp(0), glow = sp(0), tilt = sp(0), tint = null, swing = 0;
-  let mode = 'kg', pos = 0, vel = 0, to = null, mine = false, drag = false, glide = null, busy = false, t0 = 0, typedT = 0, sizer = null;
+  let mode = 'kg', pos = 0, vel = 0, to = null, mine = false, drag = false, glide = null, busy = false, t0 = 0, typedT = 0, sizer = null, held = false;
   const pull = () => C && C.sides === 1 ? 1 : 2;
 
   /* Hvar plöturnar byrja og hvar pinninn endar. Plötutæki með tveimur örmum er speglað um miðjuna. */
@@ -341,7 +341,7 @@ export function createWheel(o){
   function bind(){
     const c = el.dial; let id = null, x0 = 0, lx = 0, lt = 0, live = false, caught = false;
     c.addEventListener('pointerdown', e => {
-      if (e.button || id != null) return; glide = null;
+      if (e.button || id != null) return; glide = null; held = true;
       const a = document.activeElement; if (a && a.matches && a.matches('input, textarea')) a.blur();      /* talnaborðið lokast þegar gripið er í hjólið */
       id = e.pointerId; try { c.setPointerCapture(id); } catch(_){}
       caught = to != null && Math.abs(vel) > 1; if (caught){ to = null; mine = false; }      /* fingur á ferð stöðvar hjólið */
@@ -355,7 +355,7 @@ export function createWheel(o){
       pos = Math.max(-3, Math.min(L.length + 2, pos - s)); vel = vel * .6 - dx / GAP / dt * .4; emit();
     });
     const end = e => {
-      if (e.pointerId !== id) return; id = null;
+      if (e.pointerId !== id) return; id = null; held = false;
       if (!live){ drag = false; if (e.type === 'pointerup'){ if (caught) go(Math.round(pos)); else { const r = c.getBoundingClientRect(); go(Math.round(pos + (e.clientX - r.left - r.width / 2) / GAP)); } } else if (caught) go(Math.round(pos)); return; }
       drag = false; if (e.timeStamp - lt > 90) vel = 0; vel = Math.max(-400, Math.min(400, vel)); go(Math.round(pos + vel * .13));
     };
@@ -380,7 +380,7 @@ export function createWheel(o){
     const run = !fresh && mine && to != null ? to : null;
     C = cfg; colors();
     if (moved){
-      root = node; el = { gear: node.querySelector('.whg'), dial: node.querySelector('.whdial') }; drag = false; bind();
+      held = false; root = node; el = { gear: node.querySelector('.whg'), dial: node.querySelector('.whdial') }; drag = false; bind();
       if (sizer) sizer.disconnect(); sizer = new ResizeObserver(() => { if (C && root && root.isConnected) wake(); });
       sizer.observe(el.gear); sizer.observe(el.dial); W = el.gear.clientWidth / (el.gear.clientHeight || 1) * VH || W;
     }
@@ -411,7 +411,7 @@ export function createWheel(o){
   new MutationObserver(themed).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
   { const q = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null; if (q && q.addEventListener) q.addEventListener('change', themed); }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (C) wake(); });
-  return { set, typed, setMode, settle, bump, thumb, glideTo, get mode(){ return mode; } };
+  return { set, typed, setMode, settle, bump, thumb, glideTo, moving: () => !!C && (held || drag || (mine && to != null)), get mode(){ return mode; } };
 }
 
 /* Hjólið spilað sjálft, fyrir „Nýtt í appinu“ og forsíðuna: sama hjól og í skráningunni, með tilbúnum tölum.

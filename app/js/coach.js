@@ -219,8 +219,8 @@ export function prescribe(id, rx, hist){
       out.kg = top.kg; out.reps = Math.min(hi, Math.max(lo, minReps + 1)); out.note = `Sama þyngd. Reyndu að ná ${out.reps}+ endurtekningum í hverju setti.`;
     }
   } else {
-    const mid = Math.round((lo + hi) / 2), est = e1rm(top.kg, top.reps);
-    const w = est / (1 + (mid + 2) / 30); out.kg = kb ? kbNear(w) : roundTo(w, meta.eq === 'db' ? 2 : 2.5); out.reps = mid;
+    const mid = Math.round((lo + hi) / 2), body = last.body || 0, est = e1rm(top.kg + body, top.reps);   /* eigin þyngd: líkaminn er hluti af byrðinni */
+    const w = est / (1 + (mid + 2) / 30) - body; out.kg = kb ? kbNear(w) : roundTo(w, meta.eq === 'db' ? 2 : 2.5); out.reps = mid;
     out.note = 'Áætlað út frá síðustu skiptum. Stilltu ef þetta er of létt eða þungt.';
   }
   return out;

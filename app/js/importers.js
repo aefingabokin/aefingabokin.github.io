@@ -97,7 +97,7 @@ function parseCsv(text){
         durationMin: (numLoose(r[iM >= 0 && numLoose(r[iM]) ? iM : iE]) || 0) / 60 || null, avgHr: numLoose(r[iHr]), elevation: numLoose(r[iEl]) };
       if (m.type === 'other' && r[iN]) it.title = r[iN];
       if (m.type === 'hike' && r[iN]) it.title = r[iN];
-      it.distance = fixDistance(it, numLoose(r[iDist]));
+      const km = numLoose(r[iDist]); it.distance = fixDistance(it, m.type === 'swim' && km >= 50 ? km / 1000 : km);   /* 50 eða meira í sundi eru metrar, ekki km */
       return it; }).filter(Boolean) };
   }
   // Garmin Connect: Activities.csv (Export CSV)

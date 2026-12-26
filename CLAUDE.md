@@ -50,7 +50,19 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.16, CACHE v84)
+## Staða (útgáfa 3.16.1, CACHE v85)
+3.16.1: villuleit á öllu appinu (þrír sjálfstæðir yfirlestrar, handahófskennd notkun í Chrome, allir skjáir á báðum málum). Flestar villurnar eiga próf í `dev/test-villur.mjs` (villurnar í plani, hjóli og drop voru sannreyndar með sérstökum skriftum, ekki í safninu).
+- Lyftingar: sett sem er opið í breytingu vistast með „Vista“ og þegar skipt er um æfingu (`commitEdit`/`leaveEdit`/`dropEdit`). Hjólið er ekki teiknað upp á nýtt á meðan því er haldið
+  (`whl.moving()`). Æfingaplön skila aukaþyngd/léttingu í eigin þyngd rétt. „Síðast“ miðar við dagsetningu æfingarinnar. Lyftingar úr úri má vista án setta.
+- Öryggi: lyklar úr `metrics/` fara varðir í HTML á stjórnborðinu (`sportVar`). `knownChallenges`: appið sendir framvindu aðeins í áskoranir frá þér, maka og vinum (hver sem er getur
+  skráð hvern sem er í áskorun). `cleanSess` hreinsar reiti sem fara beint í HTML. „Yfirlit“ sendir ekki lengur þyngdir úr CrossFit-PB. Reglurnar: `emails` krefst staðfests netfangs.
+- Áskrift að vini sem er hafnað er reynd aftur (`retrySub`). Vinabeiðni og athugasemd eru skrifaðar í einni lotu (`writeBatch`). `pushShared` tæmir teygjur/þrektæki sem voru fjarlægð.
+- Áramót: `yrShown` (árið sem leið í „Árið þitt“ í janúar), `yrWeeks` (2026 snertir 53 vikur), ársmarkmið í desember eiga við næsta ár, nýr dagur teiknast þegar appið er opnað aftur.
+- Innlestur: tvær líkar æfingar úr úri renna ekki saman í eina. ✕ spyr alltaf ef eitthvað er skráð (`draftHasData`). Markmið verður virkt aftur ef æfingin undir því er leiðrétt (`goalsRecheck`).
+- Ræsing: „Þetta tekur lengri tíma en venjulega“ með „Reyna aftur“ ef skrár hlaðast ekki (skrifta neðst í `app/index.html`).
+- Enska: um 200 textar bættust við (uppgjör ársins, deilimyndir). `i18nWas` geymir upprunalega textann svo skelin verði íslensk aftur. `translate="no"` = texti notenda, aldrei þýddur.
+- Prófanir: 41 af 46. Þekkt: test-admin, test-fb og test-import (vantar gögn), test-cf (prófar eldra WOD-form, `wodEditor`, sem er ekki lengur notað) og test-share (fellur aðeins
+  24.–31. des. því uppgjör ársins er þá líka opið með sínu útlitsvali).
 3.16: ketilbjöllur. Nýr flokkur í `LIB` („Ketilbjöllur“, 25 æfingar; „Ketilbjöllusveifla“ fluttist úr „Alhliða“ með sama auðkenni) með `EXMETA` (`eq: 'kb'`).
 - Búnaður `kb1` og `kb2` (bjalla í hvorri hendi, `KB2` í ui.js; þyngdin er á hvorri bjöllu eins og með handlóð). `drawKb` í wheel.js: keppnislitir (`KBC`), þyngdir á milli
   fá lit þeirrar léttari og dökkan hring. Bjallan vaggar þegar þyngd breytist (`tilt`) og sveiflast þegar sett er skráð (`swing`).
@@ -70,7 +82,6 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - Uppsetning (`setupSteps`): `look → front → sports → gym (ef lyftingar) → about → done`, hvert skref er gátt (`gate`). Skrefið geymist í `settings.setup` svo haldið er
   áfram eftir endurræsingu. „Sleppa“ fer beint í appið með sjálfgefnum gildum. Próf: dev/test-setup.mjs.
 - `DEFAULTS.palette = 'mono'`; vistaðar stillingar án þema fá áfram `glacier`.
-- Prófanir: 41 af 44 með þekktu þremur undanskildum. test-cf og test-share nefna „FAIL“ í lok desember (líka í 3.14.6, tengist dagsetningunni eða prófunargögnum).
 3.14.6: næsta sett heldur alltaf reps úr settinu sem var skráð, líka í æfingaplani (ósk Arons 26. des.; breytir 3.7.1).
   Ef síðasta vinnusett er leiðrétt fylgir næsta sett með, nema notandinn hafi þegar breytt tölum þess.
 3.14.5: talnaborð appsins í öllum talnareitum (vegalengd, tími, púls, kaloríur, gufa, markmið, mælingar, PB, stillingar).

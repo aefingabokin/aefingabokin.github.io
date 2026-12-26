@@ -198,6 +198,7 @@ service cloud.firestore {
       allow list: if false;
       allow create, update: if signedIn()
         && request.auth.token.email != null
+        && request.auth.token.email_verified == true
         && em == request.auth.token.email.lower()
         && request.resource.data.uid == me();
       allow delete: if signedIn() && resource.data.uid == me();

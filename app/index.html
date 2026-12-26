@@ -420,7 +420,7 @@ details.girth summary{cursor:pointer;font-weight:700;min-height:36px;display:fle
 .seg4 button[aria-pressed="true"]{background:var(--solid);color:var(--solid-ink)}
 button.wname{border:0;background:none;padding:0;color:var(--ink);font-size:14px;font-weight:700;text-align:left;min-height:32px;cursor:pointer}
 .glist{display:flex;flex-direction:column;gap:10px;margin-top:12px}
-.gcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border-radius:24px;color:var(--ink)}
+.gcard{display:flex;align-items:center;gap:14px;width:100%;box-sizing:border-box;text-align:left;padding:14px 16px;border-radius:24px;color:var(--ink)}
 .ring{flex:none;display:block}
 .gbody{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .gt{font-weight:800;font-size:16px;line-height:1.25}
@@ -1464,6 +1464,7 @@ button, a, summary, label, input, select, textarea{-webkit-tap-highlight-color:t
 .sheet-bg{display:block;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease, visibility 0s linear .22s}
 .sheet-bg.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .24s ease, visibility 0s}
 .sheet{display:flex;visibility:hidden;translate:0 104%;transition:translate .22s var(--e-in), visibility 0s linear .22s}
+.sheet:not(.open){pointer-events:none}   /* gluggi á leiðinni niður tekur ekki við smellum (tvísmellur á „Vista“) */
 .sheet.open{visibility:visible;translate:0 0;transition:translate .36s var(--e-out), visibility 0s}
 .sheet.drag{transition:none}
 .grab, .sheet-h{touch-action:none}
@@ -1718,6 +1719,15 @@ html.yr-open, html.yr-open body{overflow:hidden}
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script>
+/* Ef appið kemst ekki í gang (t.d. nýjar og gamlar skrár blandast í lélegu sambandi) situr hleðsluskjárinn ekki eftir að eilífu */
+(function(){
+  function show(){ var v = document.getElementById('view'); if (!v || !v.querySelector('.gate.boot')) return;
+    v.innerHTML = '<div class="gate glass"><h1>Þetta tekur lengri tíma en venjulega</h1><p>Athugaðu netsambandið og reyndu aftur.</p><button class="cta" onclick="location.reload()">Reyna aftur</button></div>'; }
+  addEventListener('error', function(e){ if ((e.target && e.target.tagName === 'SCRIPT') || e.message) setTimeout(show, 1500); }, true);
+  setTimeout(show, 25000);
+})();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

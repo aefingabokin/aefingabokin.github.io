@@ -20,7 +20,7 @@
 <link rel="icon" href="myndir/merki.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="canonical" href="app/">
+<link rel="canonical" href="https://aefingabokin.github.io/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="is_IS">
 <meta property="og:title" content="Æfingabókin: æfingadagbók fyrir ræktina og allt hitt">
@@ -756,7 +756,8 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     };
     const frame = t => {
       requestAnimationFrame(frame);
-      if (!ready || !inView(s)) return;
+      if (!inView(s)) return;
+      if (!ready){ setStep(cl(Math.floor(prog(s) * 8 + .28), 0, 7)); return; }   /* textarnir fylgja skruninu þótt myndirnar séu ekki komnar */
       const dt = Math.min(.04, (t - last) / 1000 || .016); last = t;
       const { w, h, d } = fit(c, 2), P = prog(s) * 8, mob = w < 760, k = h * (mob ? .35 : .54) / .45, ease = r => RM ? 1 : 1 - Math.exp(-dt * r);
       setStep(cl(Math.floor(P + .28), 0, 7));
@@ -775,7 +776,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
       /* lóðin */
       const cx = w * (mob ? .33 : .56), cy = h * ((mob ? .47 : .37) + y), X = m => cx + m * AX * k, Y = m => cy + m * AY * k;
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
-      const put = (im, m) => { const q = k / 2200, W = im.width * q, H = im.height * q; g.drawImage(im, X(m) - W / 2, Y(m) - H / 2, W, H); };
+      const put = (im, m) => { if (!im) return; const q = k / 2200, W = im.width * q, H = im.height * q; g.drawImage(im, X(m) - W / 2, Y(m) - H / 2, W, H); };
       const sleeve = m => {   /* endinn á stönginni aftur ofan á plötuna, svo hún virðist þrædd upp á */
         if (m > .41) return;
         const r = .0262 * k; g.save(); g.beginPath(); g.ellipse(X(m), Y(m), r * .64, r, Math.atan2(AY, AX) * .6, 0, 7); g.rect(X(m), Y(m) - r * 1.6, w, r * 3.2 + k * .1); g.clip(); put(img.bar, 0); g.restore();
@@ -792,7 +793,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
       const sy = gap / 144, sx = fw / num.offsetWidth;   /* 144 = hæð tölustafs í 200 px letri */
       num.style.transform = `translate(${pad}px,${(29 * sy - under).toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`; num.style.opacity = 1;
     };
-    Promise.all(['bar', '25', '20', '15', '10', '5', 'las'].map(async k => { img[k] = await load(`myndir/lod/${k}.webp`); }))
+    Promise.all(['bar', '25', '20', '15', '10', '5', 'las'].map(async k => { img[k] = await load(`myndir/lod/${k}.webp`).catch(() => null); }))
       .then(() => document.fonts.load('900 200px Anybody').catch(() => {})).then(() => { ready = true; s.dataset.ready = 1; }).catch(() => {});
     setStep(0); requestAnimationFrame(frame);
   })(document.getElementById('lod'));
