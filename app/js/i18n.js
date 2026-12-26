@@ -2,6 +2,17 @@
    svo öll forritunin heldur áfram að nota íslensku. Nýr texti: bætið við EN eða PAT. */
 export const I18N_EN = {
 "(valfrjálst)": "(optional)",
+"Þú ert núna inni í öðru appi": "You're inside another app",
+"Opnaðu Æfingabókina í vafranum þínum til að skrá þig inn með Google og setja hana á heimaskjáinn.": "Open Æfingabókin in your browser to sign in with Google and add it to your home screen.",
+"Opna í Safari": "Open in Safari",
+"Opna í vafranum þínum": "Open in your browser",
+"Google leyfir ekki innskráningu hér inni. Svona opnar þú Æfingabókina í vafranum:": "Google doesn't allow sign-in here. To open Æfingabókin in your browser:",
+"Héðan er ekki hægt að setja appið á heimaskjáinn. Svona opnar þú Æfingabókina í vafranum:": "The app can't be added to the home screen from here. To open Æfingabókin in your browser:",
+"Ýttu á punktana þrjá (⋯ eða ⋮) í horninu á skjánum.": "Tap the three dots (⋯ or ⋮) in the corner of the screen.",
+"Veldu að opna síðuna í vafra (Open in browser).": "Choose to open the page in a browser (Open in browser).",
+"Skráðu þig inn þar.": "Sign in there.",
+"Skráðu þig inn þar með sama netfangi og settu appið á heimaskjáinn.": "Sign in there with the same email and add the app to your home screen.",
+"Afrita hlekkinn": "Copy the link",
 "+ Bæta við lyftu": "+ Add lift",
 "+ Bæta við æfingu": "+ Add exercise",
 "+ Skrá æfingu á þennan dag": "+ Log a workout on this day",
@@ -1515,6 +1526,8 @@ const tr1 = x => I18N_EN[x] || x;
 const yrCmp = c => c.replace(/^jafn þungt og (.+?) (steypireyð\S*|afrísk\S+ f\S+|fólksb\S+)$/, (m, n, w) => `as heavy as ${n} ${w.startsWith('steypi') ? 'blue whale' : w.startsWith('afr') ? 'African elephant' : 'car'}${n === '1' ? '' : 's'}`)
   .replace(/^jafnt og (.+) maraþon$/, 'the same as $1 marathons').replace('meira en hálfmaraþon', 'more than a half marathon').replace('lengra en hringvegurinn!', 'longer than Iceland’s ring road!').replace(/^(\d+)% af hringveginum$/, '$1% of Iceland’s ring road');
 const I18N_FN = [
+  [/^Þú ert núna inni í (Instagram|Facebook|Messenger|Threads|TikTok|Snapchat|LinkedIn)$/, (m, a) => `You're inside ${a}`],
+  [/^Ef þú finnur ekki punktana geturðu afritað hlekkinn og límt hann í (Safari|Chrome)\.$/, (m, a) => `If you can't find the dots, copy the link and paste it into ${a}.`],
   /* 3.16.1 */
   [/^(\d+)% náð$/, (m, a) => `${a}% done`],
   [/^(\d+) dag(?:ur|ar) eftir$/, (m, a) => `${a} day${a === '1' ? '' : 's'} left`],

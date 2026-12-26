@@ -1,11 +1,11 @@
 /* Service worker: appið opnast án nets og bíður ekki eftir lélegu neti.
    Eigin skrár: net fyrst, en afritið tekur við ef netið svarar ekki innan NET_WAIT (ræktin í kjallara) eða er úti.
    Firebase-kóðinn, Excel-hlutinn og letrið: afrit fyrst (útgáfurnar eru festar) og fylgja með milli útgáfa. */
-const CACHE = 'aefingabokin-v87';
+const CACHE = 'aefingabokin-v88';
 /* Appið er í app/ en service workerinn liggur í rótinni svo hann nái líka yfir forsíðuna (./). Eldri uppsetningar á heimaskjá
    opna ./ og forsíðan sendir þá áfram í appið, líka án nets (forsíðan er í afritinu). */
 const SHELL = ['./', './index.html', './app/', './app/index.html', './app/js/main.js', './app/js/ui.js', './app/js/store.js', './app/js/settings.js',
-  './app/js/importers.js', './app/js/pools.js', './app/js/coach.js', './app/js/keypad.js', './app/js/wheel.js', './app/js/i18n.js', './app/js/firebase-config.js',
+  './app/js/importers.js', './app/js/pools.js', './app/js/coach.js', './app/js/keypad.js', './app/js/wheel.js', './app/js/vafri.js', './app/js/i18n.js', './app/js/firebase-config.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './app/img/vodvakort.png'];
 const ROOT = new URL('./', self.location).pathname, APP = ROOT + 'app/';
 

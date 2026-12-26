@@ -9,6 +9,7 @@ import { GROUPS, COMBOS, GOALS, LEVELS, EXMETA, buildPlan, prescribe, alternativ
 import { PALETTES, HOME_CARDS, OPTIONAL_TABS, SCHEMA, PLATE_KG, normalize, readLocal, writeLocal, applyAppearance, prefersDark } from './settings.js';
 import { createKeypad, barHtml, plateColor, platesFor, plateText } from './keypad.js';
 import { createWheel, wheelTour } from './wheel.js';
+import { inApp, outsideUrl } from './vafri.js';
 
 export function startApp(Store){
 
@@ -664,6 +665,8 @@ function renderGate(){
       : friendParam ? 'Vinur bauð þér í Æfingabókina. Búðu til aðgang eða skráðu þig inn til að tengjast.' : '';
     const err = authErr ? `<div class="autherr" role="alert">${esc(authErr)}</div>` : '';
     const info = authInfo ? `<div class="authinfo" role="status">${esc(authInfo)}</div>` : '';
+    const app = inApp();   /* inni í Instagram, Facebook o.fl.: Google lokar á innskráningu þar */
+    const mailBtn = cls => `<button class="${cls}" data-act="authmode" data-m="signup">${MAIL}<span>Búa til aðgang með netfangi</span></button>`;
     const googleBtn = label => `<button class="gbtn" data-act="signin" ${authBusy ? 'disabled' : ''}>${GOOGLE_G}<span>${label}</span></button>`;
     if (authMode === 'start'){
       view.innerHTML = `<div class="welcome">
@@ -671,16 +674,17 @@ function renderGate(){
         <h1 class="wtitle">Æfingabókin</h1>
         <p class="wsub">Skráðu æfingarnar, fylgstu með framförum og æfðu með þínu fólki.</p>
         ${invite ? `<div class="authinfo">${esc(invite)}</div>` : ''}
+        ${app ? outCard(app, mailBtn('btn')) : ''}
         <ul class="wfeat">
           <li><span style="color:var(--c-lift)">${sportIcon('lift', 20)}</span><span><b>Allar æfingar á einum stað</b>Lyftingar, hlaup, sund, golf og fleira, með því sem þú tókst síðast.</span></li>
           <li><span style="color:var(--c-walk)">${TROPHY}</span><span><b>Markmið og framfarir</b>Settu þér markmið og sjáðu þróunina í línuritum.</span></li>
           <li><span style="color:var(--c-run)">${HAND}</span><span><b>Með maka og vinum</b>Deildu því sem þú vilt, hrósaðu og kepptu í áskorunum.</span></li>
         </ul>
         ${err}
-        <div class="wbtns">
+        ${app ? '' : `<div class="wbtns">
           ${googleBtn('Halda áfram með Google')}
-          <button class="ebtn" data-act="authmode" data-m="signup">${MAIL}<span>Búa til aðgang með netfangi</span></button>
-        </div>
+          ${mailBtn('ebtn')}
+        </div>`}
         <p class="wlink">Ertu þegar með aðgang? <button class="linkbtn" data-act="authmode" data-m="signin">Skrá inn</button></p>
         ${installCard('welcome')}
         <p class="tiny wpriv">${LOCK}<span>Gögnin þín eru aðeins sýnileg þér og þeim sem þú velur að deila með.</span></p>
@@ -717,8 +721,8 @@ function renderGate(){
         <button class="cta" type="submit" ${authBusy ? 'disabled' : ''}>${authBusy ? 'Augnablik…' : up ? 'Búa til aðgang' : 'Skrá inn'}</button>
       </form>
       ${up ? '' : `<p class="wlink" style="margin:12px 0 0"><button class="linkbtn" data-act="authmode" data-m="reset">Gleymt lykilorð?</button></p>`}
-      <div class="ordiv"><span>eða</span></div>
-      ${googleBtn(up ? 'Búa til aðgang með Google' : 'Skrá inn með Google')}
+      ${app ? outCard(app) : `<div class="ordiv"><span>eða</span></div>
+      ${googleBtn(up ? 'Búa til aðgang með Google' : 'Skrá inn með Google')}`}
     </div>`;
   } else if (gate === 'onboard'){
     const first = ((me && me.name) || pendingName || '').split(' ')[0];
@@ -3363,7 +3367,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.16.3';
+const APP_VERSION = '3.16.4';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3618,7 +3622,7 @@ function installEnv(){
 }
 const canOfferInstall = () => !standalone() && (installEnv().mobile || window.__forceInstall);
 function installCard(where){
-  if (!canOfferInstall()) return '';
+  if (!canOfferInstall() || (where === 'welcome' && inApp())) return '';
   if (where === 'home' && LS.get('aefingabokin.installDismissed')) return '';
   return `<div class="installcard glass ${where}"><div class="iapp" aria-hidden="true">${sportIcon('lift', 24)}</div>
     <div class="itext"><b>Settu Æfingabókina á heimaskjáinn</b><span class="tiny">Opnast eins og app, í fullum skjá, og virkar líka án nets.</span></div>
@@ -3650,7 +3654,23 @@ async function startInstall(){
   }
   openInstallHelp();
 }
+/* Inni í Instagram, Facebook o.fl.: hnappurinn er hlekkur sem reynir að opna vafrann og glugginn með leiðbeiningunum opnast um leið, því hlekkurinn virkar ekki alls staðar */
+const outBtn = (app, cls) => `<a class="${cls}" data-act="outside" href="${esc(outsideUrl(app))}">${app.ios ? 'Opna í Safari' : 'Opna í vafranum þínum'}</a>`;
+function outCard(app, more = ''){
+  return `<div class="outcard"><b>${app.name ? `Þú ert núna inni í ${app.name}` : 'Þú ert núna inni í öðru appi'}</b>
+    <span>Opnaðu Æfingabókina í vafranum þínum til að skrá þig inn með Google og setja hana á heimaskjáinn.</span>
+    ${outBtn(app, 'btn primary')}${more}</div>`;
+}
+function openOutside(app){
+  const br = app.ios ? 'Safari' : 'Chrome';
+  openSheet('Opna í vafranum þínum', `<p class="muted" style="margin:0">${gate === 'login' ? 'Google leyfir ekki innskráningu hér inni. Svona opnar þú Æfingabókina í vafranum:' : 'Héðan er ekki hægt að setja appið á heimaskjáinn. Svona opnar þú Æfingabókina í vafranum:'}</p>
+    <ol class="isteps"><li><span>Ýttu á punktana þrjá (⋯ eða ⋮) í horninu á skjánum.</span></li><li><span>Veldu að opna síðuna í vafra (Open in browser).</span></li>
+      <li><span>${gate === 'login' ? 'Skráðu þig inn þar.' : 'Skráðu þig inn þar með sama netfangi og settu appið á heimaskjáinn.'}</span></li></ol>
+    <button class="btn block" style="margin-top:14px" data-act="outcopy">Afrita hlekkinn</button>
+    <p class="tiny" style="margin-top:10px">Ef þú finnur ekki punktana geturðu afritað hlekkinn og límt hann í ${br}.</p>`);
+}
 function openInstallHelp(tab){
+  const app = inApp(); if (app) return openOutside(app);
   const t = tab || defaultInstallTab(), info = INSTALL_STEPS[t];
   openSheet('Setja upp á heimaskjá', `<div class="ihero"><div class="iapp big" aria-hidden="true">${sportIcon('lift', 34)}</div>
       <p class="muted" style="margin:10px 0 0">Æfingabókin opnast þá beint af heimaskjánum, í fullum skjá eins og hvert annað app, og virkar líka án nets.</p></div>
@@ -5146,6 +5166,10 @@ document.addEventListener('click', async e => {
       saveDraft(); updatePace(); break; }
     case 'install': startInstall(); break;
     case 'installhelp': openInstallHelp(); break;
+    case 'outside': { const app = inApp(); if (app) openOutside(app); break; }   /* hlekkurinn sjálfur (href) reynir að opna vafrann */
+    case 'outcopy': { const link = location.origin + location.pathname + location.search;
+      try { await navigator.clipboard.writeText(link); toast('Hlekkur afritaður'); }
+      catch(err){ if (!$('#outlink')) b.insertAdjacentHTML('afterend', `<input class="in" id="outlink" style="margin-top:10px" readonly value="${esc(link)}">`); $('#outlink').select(); } break; }
     case 'installtab': openInstallHelp(d.v); break;
     case 'installlater': LS.set('aefingabokin.installDismissed', '1'); render(); toast('Þú finnur þetta líka í Stillingum'); break;
     case 'poolpick': openPoolPicker(); break;

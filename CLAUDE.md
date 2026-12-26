@@ -10,6 +10,7 @@ Forsíðan (kynningarsíðan) er í rótinni og appið sjálft í `app/` (síða
 - `js/coach.js` – æfingaplan/einkaþjálfari (vöðvaflokkar, plön, markmið, tvöföld framvinda).
 - `js/importers.js` – innlestur úr úrum (Garmin, Strava, Apple Health, GPX/TCX). `js/pools.js` – 128 sundlaugar.
 - `js/wheel.js` – þyngdarhjólið og teikningar af búnaði (3.15), án tengsla við önnur skjöl. Líka notað á forsíðunni (`wheelTour`).
+- `js/vafri.js` – þekkir innbyggða vafra (Instagram o.fl., 3.16.4). Líka notað á forsíðunni.
 - `js/keypad.js` – talnaborð appsins (3.7) og plötureikningur. `ui.js` sér um samhengið (`kpCtx`) og aðgerðirnar (`kpAct`).
 - `admin/` + `app/js/admin.js`, `app/js/admin-view.js` – stjórnborð (aðeins nafnlausar samtölur í `metrics/`).
 - `firestore.rules` – öryggisreglur. Í opna kóðanum stendur `NETFANG_STJORNANDA`; raunverulega netfangið er aðeins í reglunum sem eru birtar í Firebase. Aldrei setja raunverulegt netfang í gagnasafnið.
@@ -53,7 +54,13 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.16.3, CACHE v87)
+## Staða (útgáfa 3.16.4, CACHE v88)
+3.16.4: innbyggðir vafrar í öðrum öppum (Instagram, Facebook, Messenger, Threads, TikTok, Snapchat, LinkedIn og óþekkt „webview“). Þar lokar Google á innskráningu og ekki er hægt að
+setja appið á heimaskjá. Þetta á við um þá sem smella á auglýsingu og um vina- og makaboð sem eru opnuð í Messenger.
+- `js/vafri.js`: `inApp()` (null í venjulegum vafra og í uppsettu appi) og `outsideUrl()` (`x-safari-https:` í iPhone, `intent:` í Android). Engin örugg leið er til að opna vafrann sjálfkrafa,
+  svo leiðbeiningarnar (`openOutside`) opnast alltaf um leið og ýtt er á hlekkinn. Boðskóðinn í slóðinni fylgir með.
+- Innskráning: `outCard` kemur í stað Google-hnappsins, netfang virkar áfram. „Setja upp á heimaskjá“ sýnir leiðbeiningarnar í stað skrefanna. Forsíðan gerir það sama í „Setja upp“ (`outside`).
+- Lagað á forsíðunni: „Setja upp núna“ sást alltaf, líka í iPhone þar sem hnappurinn gerir ekkert (`.btn` yfirskrifaði `hidden`). Próf: dev/test-vafri.mjs. Prófanir: 43 af 48, sömu fimm þekktar.
 3.16.3: forsíðan löguð fyrir fartölvuskjái (sjá „Forsíða“ að ofan) og allur texti hennar yfirfarinn með humanizer. Í appinu breyttist aðeins hjólið: „0“ og „20“ runnu saman
 á kvarðanum þegar stöngin var tóm (`crowd` í `drawDial`), nú er aðeins önnur talan skrifuð.
 3.16.2: tölfræði um útlit og deilingar, og spurning um þyngdarhjólið. Allt nafnlausar samtölur, háð rofanum „Nafnlaus notkunartölfræði“. Þarf ekki nýjar reglur í Firebase.
