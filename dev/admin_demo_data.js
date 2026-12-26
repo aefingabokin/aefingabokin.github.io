@@ -43,6 +43,11 @@ function demoMetrics(){
     { id: 'f3', type: 'idea', text: 'Planki og aðrar æfingar mældar í sekúndum.', at: ago(2), version: '2.0', platform: 'android', status: 'new' },
     { id: 'f4', type: 'other', text: 'Elska hrósin! Við hjónin keppum núna í hverri viku 😄', at: ago(4), version: '2.0', platform: 'android', status: 'new' },
     { id: 'f5', type: 'bug', text: 'Innlestur úr Garmin sýndi sund í km í stað metra.', at: ago(9), version: '1.8', platform: 'desktop', screen: 'log', status: 'done' }];
+  /* Útlit virkra í vikunni, deilingar og svör við spurningunni um þyngdarhjólið (3.16.2) */
+  const split = (n, pre, w) => Object.fromEntries(Object.entries(w).map(([k, v]) => [`${pre}_${k}`, Math.round(n * v)]));
+  const look = n => ({ ...split(n, 'palette', { mono: .38, glacier: .27, aurora: .15, wc: .09, sunset: .07, lava: .04 }), ...split(n, 'theme', { system: .52, dark: .33, light: .15 }), ...split(n, 'weekStyle', { dots: .55, rings: .2, bars: .15, tiles: .1 }) });
+  days.forEach(d => { d.shares = { friend: Math.round(rnd() * 2), partner: rnd() < .3 ? 1 : 0, week: Math.round(rnd() * 1.4), year: rnd() < .2 ? 1 : 0 }; d.arrivals = { friend_new: rnd() < .5 ? 1 : 0, friend_old: rnd() < .25 ? 1 : 0, partner: rnd() < .15 ? 1 : 0 }; });
+  totals.poll = { wheel_shown: 41, wheel_great: 17, wheel_good: 9, wheel_ok: 3, wheel_old: 2 };
   return { feedback, totals, cohorts, custom: { names: { 'ketilbjöllu sveifla rússnesk': 23, 'sled push': 19, 'farmers walk': 17, 'planki': 15, 'battle ropes': 11, 'hip abduction standandi': 7, 'wall balls': 6 } },
-    days, weeks: Object.entries(weeks).map(([k, v]) => ({ id: `week-${k}`, active: v })) };
+    days, weeks: Object.entries(weeks).map(([k, v]) => ({ id: `week-${k}`, active: v, look: look(v) })) };
 }

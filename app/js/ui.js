@@ -419,7 +419,7 @@ let ui = { tab: 'home', weekOffset: 0, histFilter: 'all', histBoth: false, progM
 let settings = readLocal(), prevTab = 'home', setSaveT = null;
 let whl = null;   /* þyngdarhjólið (wheel.js) */
 let kp = null, kpLift = null;   /* talnaborð appsins (keypad.js) og samhengi núverandi setts */
-let newSignup = false;
+let newSignup = false, freshUser = false;   /* freshUser: nýskráning í þessari lotu, líka eftir að uppsetningunni lýkur */
 let authMode = 'start', authErr = '', authInfo = '', authBusy = false, authShowPw = false, authEmail = '', pendingName = '';
 let about = null, measurements = [], measUnsub = null;
 let friendParam = ((new URLSearchParams(location.search).get('vinur')) || '').toUpperCase() || null;
@@ -603,7 +603,7 @@ const ICON = {
 };
 let dayShown = '';
 /* Appið var opið yfir miðnætti: dagsetning, vika og markmið eiga við nýja daginn */
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gate === 'app' && dayShown && dayShown !== today()) softRender(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && gate === 'app' && dayShown && dayShown !== today()){ softRender(); setTimeout(maybePoll, 1500); } });
 function render(){
   dayShown = today();
   applyLang(settings.lang);
@@ -1787,7 +1787,7 @@ function whTyped(k){ if (!whC || !whl) return; const ex = curEx(), v = num(ex.cu
 /* Notandinn sneri hjólinu */
 function whPick(k, v){
   const ex = curEx(); if (!ex || !ex.cur) return;
-  ex.cur[k] = v ? fmtIn(v) : ''; ex.touched = true;
+  ex.cur[k] = v ? fmtIn(v) : ''; ex.touched = true; whUsed();
   const inp = view.querySelector(`input[data-cur="${k}"]`); if (inp) inp.value = ex.cur[k];
   if (k === 'kg') whText();
   clearTimeout(whSaveT); whSaveT = setTimeout(saveDraft, 200);
@@ -2459,9 +2459,9 @@ async function sendFriendRequest(){
 async function shareFriendCode(){
   if (!myPerson) return toast('Kóðinn er ekki tilbúinn, reyndu aftur eftir smá');
   const link = `${location.origin}${location.pathname}?vinur=${myPerson.code}`;
-  try { if (navigator.share){ await navigator.share({ title: 'Æfingabókin', text: `Ég er að skrá æfingarnar mínar í Æfingabókinni. Vertu með, þá sjáum við hreyfinguna hjá hvort öðru og getum keppt í áskorunum! Vinakóðinn minn er ${myPerson.code}.`, url: link }); return; } }
+  try { if (navigator.share){ await navigator.share({ title: 'Æfingabókin', text: `Ég er að skrá æfingarnar mínar í Æfingabókinni. Vertu með, þá sjáum við hreyfinguna hjá hvort öðru og getum keppt í áskorunum! Vinakóðinn minn er ${myPerson.code}.`, url: link }); trackShare('friend'); return; } }
   catch(e){ if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(link); toast('Vinahlekkur afritaður'); }
+  try { await navigator.clipboard.writeText(link); trackShare('friend'); toast('Vinahlekkur afritaður'); }
   catch(e){ toast(`Kóðinn þinn: ${myPerson.code}`); }
 }
 function createChallenge(){
@@ -3255,6 +3255,8 @@ function trackSessions(list){
 async function activePing(){
   if (!statsOn()) return;
   const k = 'aefingabokin.ping.' + me.uid, last = JSON.parse(LS.get(k) || '{}'), t = today(), wk = weekKey();
+  /* Útlit þeirra sem opna appið, einu sinni í viku: sýnir hvað er í notkun núna, líka hjá þeim sem hafa aldrei breytt neinu */
+  if (last.look !== wk){ bump(`week-${wk}`, { look: { [`palette_${settings.palette}`]: 1, [`theme_${settings.theme}`]: 1, [`weekStyle_${settings.weekStyle}`]: 1 } }); last.look = wk; LS.set(k, JSON.stringify(last)); }
   if (last.day === t) return;
   bump(dayKey(), { active: 1, platform: { [platformOf()]: 1 }, installed: standalone() ? 1 : 0 });
   if (last.week !== wk){
@@ -3265,8 +3267,11 @@ async function activePing(){
         if (weeks >= 0 && weeks <= 26) bump('cohorts', { [weekKey(j)]: { [`w${weeks}`]: 1 } }); }
     } catch(e){}
   }
-  LS.set(k, JSON.stringify({ day: t, week: wk }));
+  LS.set(k, JSON.stringify({ day: t, week: wk, look: wk }));
 }
+/* Deilingar: aðeins fjöldinn, aldrei hver deildi eða hverjum. Hætt við = ekki talið. `arrivals` er fólk sem opnar appið um slíkan hlekk. */
+const trackShare = kind => bump(dayKey(), { shares: { [kind]: 1 } });
+const trackArrival = kind => bump(dayKey(), { arrivals: { [kind]: 1 } });
 function trackAppearance(key, from, to){ if (from !== to) bump('totals', { appearance: { [`${key}_${to}`]: 1, [`${key}_${from}`]: -1 } }); }
 
 /* ---------- Athugasemdir við æfingar ---------- */
@@ -3358,7 +3363,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.16.1';
+const APP_VERSION = '3.16.2';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -4332,9 +4337,9 @@ async function shareCard(){
   const c = drawShare(S, shareStyle()); if (!c) return toast('Vafrinn styður ekki myndir');
   const blob = await new Promise(r => c.toBlob(r, 'image/png')); if (!blob) return toast('Tókst ekki að búa til mynd');
   const file = new File([blob], S.kind === 'year' ? 'arid-mitt.png' : 'vikan-min.png', { type: 'image/png' });
-  try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: S.title }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })){ await navigator.share({ files: [file], title: S.title }); trackShare(S.kind === 'year' ? 'year' : 'week'); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Mynd vistuð');
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000); trackShare(S.kind === 'year' ? 'year' : 'week'); toast('Mynd vistuð');
 }
 
 /* ================= Merki og áfangar ================= */
@@ -4795,7 +4800,7 @@ function renderSettings(){
 
     <div class="sec-h">Persónuvernd</div>
     <div class="glass sgroup">
-      <label class="srow"><span>Nafnlaus notkunartölfræði<div class="tiny">Hjálpar til við að bæta appið, t.d. hvaða íþróttir og æfingar eru mest notaðar. Aðeins samtölur eru sendar, aldrei nafn þitt, æfingarnar sjálfar eða mælingar.</div></span>
+      <label class="srow"><span>Nafnlaus notkunartölfræði<div class="tiny">Hjálpar til við að bæta appið, t.d. hvaða íþróttir, æfingar og útlit eru mest notuð og hve oft appinu er deilt. Aðeins samtölur eru sendar, aldrei nafn þitt, æfingarnar sjálfar eða mælingar.</div></span>
         <input type="checkbox" class="switch" data-settoggle="analytics" data-on="on" data-off="off" ${settings.analytics !== 'off' ? 'checked' : ''}></label>
     </div>
 
@@ -4841,9 +4846,9 @@ function setupReorder(list){
 async function invite(){
   const link = inviteLink(), text = 'Vertu með í Æfingabókinni minni';
   try {
-    if (navigator.share){ await navigator.share({title: 'Æfingabókin', text, url: link}); return; }
+    if (navigator.share){ await navigator.share({title: 'Æfingabókin', text, url: link}); trackShare('partner'); return; }
   } catch(e){ if (e && e.name === 'AbortError') return; }
-  try { await navigator.clipboard.writeText(link); toast('Hlekkur afritaður'); }
+  try { await navigator.clipboard.writeText(link); trackShare('partner'); toast('Hlekkur afritaður'); }
   catch(e){ openSheet('Boðshlekkur', `<p class="muted" style="margin-top:0">Sendu makanum þennan hlekk:</p><input class="in" readonly value="${esc(link)}">`); }
 }
 
@@ -4971,8 +4976,8 @@ function attach(tab){
     if (!socialStarted){ socialStarted = true; attachSocial(); setTimeout(activePing, 2000); }
     refreshSharedSubs(); scheduleSync();
     if (gate !== 'app'){ gate = 'app'; render();
-      if (friendParam){ const c = friendParam; friendParam = null; clearParam('vinur'); setTimeout(() => openFriendInvite(c), 300); }
-      else setTimeout(() => { maybeShowNews(); setTimeout(maybeShowYear, 600); }, 900);
+      if (friendParam){ const c = friendParam; friendParam = null; clearParam('vinur'); trackArrival(freshUser ? 'friend_new' : 'friend_old'); setTimeout(() => openFriendInvite(c), 300); }
+      else setTimeout(() => { maybeShowNews(); setTimeout(maybeShowYear, 600); setTimeout(maybePoll, 1200); }, 900);
     } else softRender();
   }, err => { console.error(err); if (gate !== 'app'){ gate = 'error'; gateMsg = 'Náði ekki í gögnin. Athugaðu netsambandið.'; render(); } else toast('Samstilling rofnaði'); });
 }
@@ -4991,7 +4996,7 @@ async function afterAuth(user){
   await loadAbout();
   if (joinTarget && joinTarget !== hid) toast('Þú ert nú þegar í öðru heimili');
   clearJoinParam();
-  if (settings.setup){ newSignup = true; gate = settings.setup; render(); return; }      /* uppsetningin var ekki kláruð */
+  if (settings.setup){ newSignup = freshUser = true; gate = settings.setup; render(); return; }      /* uppsetningin var ekki kláruð */
   attach();
 }
 
@@ -5085,7 +5090,7 @@ document.addEventListener('click', async e => {
       b.disabled = true;
       try {
         hid = d.act === 'create' ? await Store.createHousehold(me, name) : await Store.joinHousehold(me, joinTarget, name);
-        clearJoinParam(); await loadSettings(); newSignup = true; if (d.act === 'join') bump('totals', { couples: 1 });
+        clearJoinParam(); await loadSettings(); newSignup = freshUser = true; if (d.act === 'join'){ bump('totals', { couples: 1 }); trackArrival('partner'); }
         setupName = name; setupTo('look'); if (d.act === 'join') toast('Velkomin í heimilið');
       } catch(err){ console.error(err); b.disabled = false;
         if (d.act === 'join' && navigator.onLine !== false && /permission|not-found/.test(err.code || '')){ setupName = name; clearJoinParam(); render(); }   /* hlekkurinn er ónýtur: hægt að byrja án hans */
@@ -5147,6 +5152,8 @@ document.addEventListener('click', async e => {
     case 'fbopen': fbDraft.text = ''; openFeedback(d.v); break;
     case 'fbtype': { const tx = $('#fbtext'); if (tx) fbDraft.text = tx.value; const ct = $('#fbcontact'); if (ct) fbDraft.contact = ct.checked; openFeedback(d.v); break; }
     case 'fbsend': sendFeedback(); break;
+    case 'pollpick': pollPick = d.v; document.querySelectorAll('.pollopt').forEach(x => x.setAttribute('aria-checked', String(x.dataset.v === d.v))); $('[data-act="pollsend"]').disabled = false; break;
+    case 'pollsend': sendPoll(); break;
     case 'reorder': ui.reorder = !ui.reorder; render(); break;
     case 'cmsend': sendComment(d.owner, d.sid); break;
     case 'cmquick': { const t = $('#cmtext'); if (t){ t.value = d.q; t.focus(); updateCount(); } break; }
@@ -5489,6 +5496,40 @@ function openShortcuts(){
 const NEWS = '3.15';
 const NW_FOLD = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M12 4v16"/></svg>';
 const NW_GEAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+/* ---------- Spurning um þyngdarhjólið (3.16.2) ----------
+   Birtist einu sinni á hverjum reikningi frá og með `from`, aðeins hjá þeim sem hafa snúið hjólinu síðustu `days` daga á þessu tæki.
+   Svarið er nafnlaust: talning í metrics (`poll`), og textinn, ef einhver er, fer með ábendingunum. Ný spurning: nýtt `id`. */
+const POLL = { id: 'wheel', from: '2027-01-09', to: '2027-02-28', days: 14 };
+const POLL_OPTS = [['great', 'Mjög gott'], ['good', 'Gott'], ['ok', 'Í lagi'], ['old', 'Vil frekar − og + takkana']];
+const whUseKey = () => 'aefingabokin.whused.' + me.uid;
+let whDay = '', pollPick = '';
+function whUsed(){ const t = today(); if (whDay === t || !me) return; whDay = t; LS.set(whUseKey(), t); }
+function pollDue(){
+  const t = today(), last = me && LS.get(whUseKey());
+  return gate === 'app' && statsOn() && t >= POLL.from && t <= POLL.to && !settings.asked.includes(POLL.id) && !!last && last >= ymd(addDays(new Date(), -POLL.days));
+}
+function maybePoll(){
+  if (!pollDue() || draft) return;   /* aldrei í miðri skráningu */
+  if (sheetOpen() || document.querySelector('.celebrate, .yr')) return setTimeout(maybePoll, 4000);
+  setSettingQuiet('asked', [...settings.asked, POLL.id]);
+  bump('totals', { poll: { [`${POLL.id}_shown`]: 1 } });
+  openPoll();
+}
+function openPoll(){
+  pollPick = '';
+  openSheet('Hvernig finnst þér þyngdarhjólið?', `<p class="muted" style="margin-top:0">Þú hefur notað það undanfarið til að velja þyngdir og sjá plöturnar fara á stöngina.</p>
+    <div role="radiogroup" aria-label="Svar">${POLL_OPTS.map(([k, l]) => `<button class="shareopt pollopt" role="radio" aria-checked="false" data-act="pollpick" data-v="${k}"><b>${l}</b></button>`).join('')}</div>
+    <div class="ff"><label for="polltext">Hvað mætti vera betra? (valfrjálst)</label><textarea class="in" id="polltext" rows="3" maxlength="500"></textarea></div>
+    <button class="cta" data-act="pollsend" disabled>Senda svar</button>
+    <p class="tiny" style="text-align:center;margin-top:10px">Svarið er nafnlaust og þú færð spurninguna aðeins einu sinni.</p>`);
+}
+function sendPoll(){
+  if (!pollPick) return;
+  const text = ($('#polltext').value || '').trim(), old = pollPick === 'old';
+  bump('totals', { poll: { [`${POLL.id}_${pollPick}`]: 1 } });
+  if (text && Store.sendFeedback) Store.sendFeedback({ type: 'other', text: text.slice(0, 500), version: APP_VERSION, platform: platformOf(), installed: standalone(), screen: `Könnun um þyngdarhjólið: ${(POLL_OPTS.find(o => o[0] === pollPick) || [])[1]}` }).catch(fail('Sending'));
+  openSheet('Takk fyrir!', `<p class="muted" style="margin-top:0">${old ? 'Þú getur slökkt á hjólinu í Stillingum undir Skráning. Þá koma − og + takkarnir í staðinn.' : 'Svarið er komið til skila.'}</p><button class="btn block" data-act="sheetclose">Loka</button>`);
+}
 function maybeShowNews(){
   if (gate !== 'app' || !me || settings.news === NEWS) return;
   if (sheetOpen() || document.querySelector('.celebrate')) return setTimeout(maybeShowNews, 4000);

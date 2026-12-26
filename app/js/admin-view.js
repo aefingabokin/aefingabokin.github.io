@@ -2,6 +2,7 @@
    Stjórnborð Æfingabókarinnar: teiknar nafnlausar samtölur úr metrics/.
    renderDashboard(el, m) þar sem m = { totals, custom, cohorts, days: [{id, ...}], weeks: [{id, ...}] }
    ===================================================================== */
+import { PALETTES } from './settings.js';
 const SPORTS = { lift: 'Lyftingar', run: 'Hlaup', walk: 'Ganga', hike: 'Fjallganga', swim: 'Sund', bike: 'Hjól', ski: 'Skíði', class: 'Hóptími',
   yoga: 'Jóga og teygjur', ball: 'Boltaíþróttir', racket: 'Spaðaíþróttir', golf: 'Golf', row: 'Róður', climb: 'Klifur', combat: 'Bardagaíþróttir', dance: 'Dans', other: 'Annað' };
 const SUBS = { golf_h18: 'Golf: 18 holur', golf_h9: 'Golf: 9 holur', golf_range: 'Golf: driving range', golf_short: 'Golf: stutta spilið',
@@ -17,6 +18,10 @@ const VIS = { none: 'Ekkert', ask: 'Spyrja í hvert skipti', summary: 'Alltaf yf
 const GOALS = { weekly: 'Vikuleg venja', strength: 'Styrkur', runtime: 'Hraði', total: 'Heildarmarkmið' };
 const SOURCES = { garmin: 'Garmin', apple: 'Apple Watch', strava: 'Strava', gpx: 'GPX-skrá', tcx: 'TCX-skrá' };
 const PLAT = { android: 'Android', ios: 'iPhone', desktop: 'Tölva' };
+const LOOK = { palette: Object.fromEntries(PALETTES.map(p => [p.id, p.name])), theme: { system: 'Eins og síminn', light: 'Ljóst', dark: 'Dökkt' }, weekStyle: { dots: 'Punktar', bars: 'Súlurit', tiles: 'Flísar', rings: 'Hringir' } };
+const SHARES = { friend: 'Vinahlekkur', partner: 'Boð til maka', week: 'Mynd af vikunni', year: 'Mynd af árinu' };
+const ARRIVE = { friend_new: 'Nýir um vinahlekk', partner: 'Makar um boð', friend_old: 'Áttu þegar aðgang' };
+const POLL = { great: 'Mjög gott', good: 'Gott', ok: 'Í lagi', old: 'Vil frekar − og + takkana' };
 const DAYS = ['Sunnudagur', 'Mánudagur', 'Þriðjudagur', 'Miðvikudagur', 'Fimmtudagur', 'Föstudagur', 'Laugardagur'];
 const DSHORT = ['sun', 'mán', 'þri', 'mið', 'fim', 'fös', 'lau'];
 const DPL = ['sunnudögum', 'mánudögum', 'þriðjudögum', 'miðvikudögum', 'fimmtudögum', 'föstudögum', 'laugardögum'];
@@ -106,8 +111,14 @@ export function renderDashboard(el, m, opt = {}){
   if (goalsN) tips.push(`Markmið sett: ${nf(goalsN)}, og <b>${pct(achN, goalsN)}</b> þeirra hafa náðst. ${sorted(T.goals)[0] ? `Vinsælust: ${esc(GOALS[sorted(T.goals)[0][0]] || '')}.` : ''}`);
   const vis = sorted(T.visibility); if (vis.length) tips.push(`Algengasta deilingarstillingin er <b>${esc(VIS[vis[0][0]] || vis[0][0])}</b> (${pct(vis[0][1], sumMap(T.visibility))}).`);
   const imp = sumMap(T.imports); if (imp) tips.push(`Æfingar lesnar inn úr úrum: <b>${nf(imp)}</b>, flestar úr ${esc(SOURCES[sorted(T.imports)[0][0]] || '')}.`);
-  const wsty = sorted(Object.fromEntries(Object.entries(T.appearance || {}).filter(([k]) => k.startsWith('weekStyle_'))));
-  if (wsty.length) tips.push(`Vinsælasta útlit vikurits er <b>${esc(wsty[0][0].replace('weekStyle_', ''))}</b>.`);
+  /* Útlit: helst þeirra sem opnuðu appið í vikunni (eða vikunni á undan ef hún er rétt byrjuð), annars val fólks frá upphafi */
+  const part = (o, pre) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => k.startsWith(pre + '_')).map(([k, v]) => [k.slice(pre.length + 1), v]));
+  const lookN = w => sumMap(part(w.look, 'palette')), lookWk = weeks.filter(w => lookN(w)).slice(-2).sort((a, b) => lookN(b) - lookN(a))[0];
+  const look = k => sorted(part(lookWk ? lookWk.look : T.appearance, k)), pal = look('palette');
+  if (pal.length) tips.push(`Vinsælasta þemað er <b>${esc(LOOK.palette[pal[0][0]] || pal[0][0])}</b> (${pct(pal[0][1], pal.reduce((a, [, v]) => a + v, 0))}).`);
+  /* Deilingar á tímabilinu */
+  const inSpan = days.filter(d => span.includes(d.id.slice(4))), tally = k => inSpan.reduce((o, d) => { Object.entries(d[k] || {}).forEach(([x, v]) => { if (typeof v === 'number') o[x] = (o[x] || 0) + v; }); return o; }, {});
+  const shares = tally('shares'), arr = tally('arrivals'), poll = part(T.poll, 'wheel'), shown = poll.shown || 0; delete poll.shown; const answers = sumMap(poll);
 
   const lbl = span.map(d => `${+d.slice(8)}/${+d.slice(5, 7)}`);
   el.innerHTML = `
@@ -161,6 +172,16 @@ export function renderDashboard(el, m, opt = {}){
     <section class="glass acard"><h2>Markmið</h2><dl class="adl"><div><dt>Sett</dt><dd>${nf(goalsN)}</dd></div><div><dt>Náð</dt><dd>${nf(achN)} <small>${pct(achN, goalsN)}</small></dd></div></dl>
       ${bars(sorted(T.goals), k => GOALS[k] || k, () => 'var(--c-walk)')}</section>
     <section class="glass acard"><h2>Deiling með vinum</h2><p class="tiny">Núverandi stilling notenda</p>${bars(sorted(T.visibility), k => VIS[k] || k, () => 'var(--c-swim)')}</section>
+  </div>
+
+  <div class="agrid3">
+    <section class="glass acard"><h2>Útlit í notkun</h2><p class="tiny">${lookWk ? `Hjá ${nf(lookN(lookWk))} sem opnuðu appið í viku ${esc(String(lookWk.id).split('-W')[1] || '')}` : 'Það sem fólk hefur valið frá upphafi. Tölur um virka notendur bætast við í hverri viku.'}</p>
+      ${bars(pal, k => LOOK.palette[k] || k, () => 'var(--c-other)')}<p class="tiny">Ljóst eða dökkt:</p>${bars(look('theme'), k => LOOK.theme[k] || k, () => 'var(--c-lift)')}
+      <p class="tiny">Útlit vikurits:</p>${bars(look('weekStyle'), k => LOOK.weekStyle[k] || k, () => 'var(--c-walk)')}</section>
+    <section class="glass acard"><h2>Appinu deilt</h2><p class="tiny">Síðustu ${range} dagar. Aðeins fjöldinn, ekki hver deildi eða hverjum.</p>${bars(sorted(shares), k => SHARES[k] || k, () => 'var(--c-run)')}
+      <p class="tiny">Komu inn um hlekk:</p>${bars(sorted(arr), k => ARRIVE[k] || k, () => 'var(--c-swim)')}</section>
+    <section class="glass acard"><h2>Spurning: þyngdarhjólið</h2>${shown || answers ? `<p class="tiny">${nf(answers)} ${answers % 10 === 1 && answers % 100 !== 11 ? 'svar' : 'svör'}, spurningin birtist hjá ${nf(shown)}. Skrifuð svör eru efst með ábendingunum.</p>${bars(sorted(poll), k => POLL[k] || k, () => 'var(--c-lift)')}`
+      : '<p class="tiny">Birtist frá 9. janúar hjá þeim sem hafa notað hjólið síðustu tvær vikurnar á undan. Engin svör ennþá.</p>'}</section>
   </div>
 
   <div class="agrid4">

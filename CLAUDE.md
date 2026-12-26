@@ -50,7 +50,13 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.16.1, CACHE v85)
+## Staða (útgáfa 3.16.2, CACHE v86)
+3.16.2: tölfræði um útlit og deilingar, og spurning um þyngdarhjólið. Allt nafnlausar samtölur, háð rofanum „Nafnlaus notkunartölfræði“. Þarf ekki nýjar reglur í Firebase.
+- `look` í `metrics/week-…`: þema, birta og vikurit hjá hverjum sem opnar appið, einu sinni í viku (`activePing`). `appearance` í `totals` (val frá upphafi) er til vara á stjórnborðinu.
+- `shares` og `arrivals` í `metrics/day-…` (`trackShare`, `trackArrival`): vinahlekkur, boð til maka, mynd af viku/ári; og hverjir koma inn um hlekk. Hætt við deilingu telst ekki.
+- `POLL` í ui.js: spurning um hjólið frá 9. janúar til 28. febrúar 2027, einu sinni á reikning (`settings.asked`), aðeins hjá þeim sem hafa snúið hjólinu síðustu 14 daga
+  á því tæki (`whUsed`, localStorage). Aldrei í miðri skráningu. Svör í `totals.poll`, textinn fer nafnlaus með ábendingunum. Ný spurning: nýtt `id`. Próf: dev/test-tolfraedi.mjs.
+- Stjórnborð: `.abars .av` erfði hvítan lit af prófílmyndunum (`.av`), svo tölurnar sáust ekki í ljósu útliti. Lagað. Prófanir: 42 af 47, sömu fimm þekktar og í 3.16.1.
 3.16.1: villuleit á öllu appinu (þrír sjálfstæðir yfirlestrar, handahófskennd notkun í Chrome, allir skjáir á báðum málum). Flestar villurnar eiga próf í `dev/test-villur.mjs` (villurnar í plani, hjóli og drop voru sannreyndar með sérstökum skriftum, ekki í safninu).
 - Lyftingar: sett sem er opið í breytingu vistast með „Vista“ og þegar skipt er um æfingu (`commitEdit`/`leaveEdit`/`dropEdit`). Hjólið er ekki teiknað upp á nýtt á meðan því er haldið
   (`whl.moving()`). Æfingaplön skila aukaþyngd/léttingu í eigin þyngd rétt. „Síðast“ miðar við dagsetningu æfingarinnar. Lyftingar úr úri má vista án setta.

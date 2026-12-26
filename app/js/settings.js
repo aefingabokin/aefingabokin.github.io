@@ -33,6 +33,7 @@ export const DEFAULTS = {
   barEx: {},            // stöng fyrir einstakar æfingar, t.d. { 'Tvíhöfðakrulla með stöng': '10' }
   plates: [25, 20, 15, 10, 5, 2.5, 2, 1.5, 1.25, 1, 0.5],   // plötur sem eru til í ræktinni (kg)
   news: '',             // síðasta útgáfa sem notandinn hefur séð kynningu á („Nýtt í appinu“)
+  asked: [],            // spurningar sem notandinn hefur þegar séð (sjá POLL í ui.js), birtast aðeins einu sinni
   yearSeen: '',         // ár sem uppgjör ársins hefur birst sjálfkrafa fyrir (t.d. '2026')
   sports: ['lift', 'run', 'walk', 'swim', 'bike', 'other']   // íþróttir sem birtast sem flísar við skráningu
 };
@@ -120,6 +121,7 @@ export function normalize(s){
   o.plates = Array.isArray(o.plates) ? PLATE_KG.filter(p => o.plates.map(Number).includes(p)) : DEFAULTS.plates.slice();
   if (!o.plates.length) o.plates = DEFAULTS.plates.slice();
   o.news = typeof o.news === 'string' ? o.news.slice(0, 12) : '';
+  o.asked = (Array.isArray(o.asked) ? o.asked : []).filter(x => typeof x === 'string' && x.length <= 20).slice(-20);
   o.yearSeen = /^\d{4}$/.test(String(o.yearSeen)) ? String(o.yearSeen) : '';
   return o;
 }
