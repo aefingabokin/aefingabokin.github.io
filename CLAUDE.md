@@ -42,6 +42,9 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - Tvær hreyfingar sem skrunið stýrir, báðar í skriftunni „Hreyfingarnar tvær“ neðst: `#lod` (plötur hlaðast á stöng, talan kremst, stöngin lyftist) og `#arid`
   (WebGL-norðurljós, hver geisli er dagur í dæmi um ár, súmmað niður í eitt sett). Textarnir eru venjulegt HTML í `.ord`, eitt `div` á hvert skref (8 og 6 skref; fjöldinn er bundinn í kóðanum).
   Lykkjurnar teikna aðeins það sem er í sýn. Án WebGL hverfur `#arid`; með „minnka hreyfingu“ skiptir allt um stöðu án sveiflu. Hæðin er `100dvh` vegna vafrastikunnar í símum.
+- `#lod` er til í tveimur uppsetningum, sama skilyrði í CSS og skriftunni (`STACK`): háir og mjóir skjáir hafa textann efst og töluna neðst; breiðir skjáir (fartölvur) hafa
+  textann í dálki vinstra megin og stöng og tölu hægra megin. `lay(w,h)` reiknar staðina út frá breidd **og hæð**, svo talan lendir aldrei á textanum. Athuga alltaf lága skjái
+  (1366×650, 1512×767, 1280×580) þegar einhverju er breytt; aðrir kaflar eiga líka að rúmast undir hausnum þar (hæðir með `vh` í `.rack`, `.gp` og `.panel .phone`).
 - Plöturnar `myndir/lod/*.webp` eru teiknaðar í Blender með `dev/heimasida/plotur.py`. Deilimyndin `myndir/deila-sidu.jpg` er tekin af síðunni með `dev/heimasida/deila.mjs`.
 - Skriftan efst í `<head>` sendir notendur appsins beint í `app/`: opnað af heimaskjá (standalone), einhver `aefingabokin.*`-lykill í
   localStorage (appið setur `aefingabokin.app` við hverja ræsingu), eða `?join=`/`?vinur=` (gamlir boðshlekkir). `?kynning` sýnir síðuna samt
@@ -50,7 +53,9 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.16.2, CACHE v86)
+## Staða (útgáfa 3.16.3, CACHE v87)
+3.16.3: forsíðan löguð fyrir fartölvuskjái (sjá „Forsíða“ að ofan) og allur texti hennar yfirfarinn með humanizer. Í appinu breyttist aðeins hjólið: „0“ og „20“ runnu saman
+á kvarðanum þegar stöngin var tóm (`crowd` í `drawDial`), nú er aðeins önnur talan skrifuð.
 3.16.2: tölfræði um útlit og deilingar, og spurning um þyngdarhjólið. Allt nafnlausar samtölur, háð rofanum „Nafnlaus notkunartölfræði“. Þarf ekki nýjar reglur í Firebase.
 - `look` í `metrics/week-…`: þema, birta og vikurit hjá hverjum sem opnar appið, einu sinni í viku (`activePing`). `appearance` í `totals` (val frá upphafi) er til vara á stjórnborðinu.
 - `shares` og `arrivals` í `metrics/day-…` (`trackShare`, `trackArrival`): vinahlekkur, boð til maka, mynd af viku/ári; og hverjir koma inn um hlekk. Hætt við deilingu telst ekki.

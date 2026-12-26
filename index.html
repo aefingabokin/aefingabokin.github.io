@@ -71,7 +71,7 @@ p{margin:0}
 
 /* Haus */
 header.top{position:fixed;inset:0 0 auto;z-index:20;border-bottom:1px solid transparent;transition:background-color .4s,border-color .4s}   /* gegnsær ofan á hreyfingunum, dökkt gler annars staðar */
-header.top::before{content:"";position:absolute;z-index:-1;inset:0 0 -14px;background:linear-gradient(rgba(20,10,16,.82),rgba(20,10,16,.5) 55%,transparent);transition:opacity .4s;pointer-events:none}
+header.top::before{content:"";position:absolute;z-index:-1;inset:0 0 -14px;background:linear-gradient(rgba(20,10,16,.94),rgba(20,10,16,.7) 58%,transparent);transition:opacity .4s;pointer-events:none}
 header.top.scrolled{background:rgba(23,14,20,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom-color:rgba(255,255,255,.08)}
 header.top.scrolled::before{opacity:0}
 header.top .wrap{display:flex;align-items:center;gap:24px;max-width:none;height:72px;padding:0 clamp(16px,4vw,48px)}
@@ -83,7 +83,8 @@ nav.main a{text-decoration:none;color:var(--ink)}
 nav.main a:hover{color:#fff}
 .top .act{display:flex;gap:8px;align-items:center}
 .top .btn{height:44px;font-size:15px}
-@media (max-width:900px){ nav.main{display:none} .top .act{margin-left:auto} .top .btn.ghost{display:none} }
+@media (max-width:1000px){ nav.main{display:none} .top .act{margin-left:auto} }
+@media (max-width:900px){ .top .btn.ghost{display:none} }
 .top .btn.inst{background:none;color:var(--ink);border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:0 16px}
 .top .btn.inst:hover{background:rgba(255,255,255,.08)}
 .top .btn.inst svg{width:17px;height:17px}
@@ -110,14 +111,14 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 #lod .fast i:nth-of-type(2){--b:#7A1626}#lod .fast i:nth-of-type(3){--b:#17336F}#lod .fast i:nth-of-type(4){--b:#75500F}#lod .fast i:nth-of-type(5){--b:#0D5438}
 #lod canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3}
 #lod .tala{position:absolute;left:0;bottom:0;z-index:2;transform-origin:0 100%;white-space:pre;font-family:var(--fh);font-weight:900;line-height:1;font-size:200px;color:var(--ink);will-change:transform;-webkit-user-select:none;user-select:none;opacity:0}
-#lod .ord{position:absolute;z-index:4;left:clamp(16px,4vw,48px);top:40.5%;width:min(37vw,480px);transition:top .7s cubic-bezier(.3,.8,.2,1)}#lod .ord.up{top:15%}
+#lod .ord{position:absolute;z-index:4;left:clamp(16px,4vw,48px);top:36%;width:min(37vw,680px)}   /* breitt: texti vinstra megin, stöng og tala hægra megin. Skriftan raðar hverju skrefi í hæð. */
 #lod .ord div{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .35s,transform .6s cubic-bezier(.2,.8,.2,1),visibility .35s;pointer-events:none}
 #lod .ord div.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:.12s}
-#lod h1,#lod h2{font-weight:750;font-size:clamp(30px,3.7vw,56px);line-height:1.02;margin-bottom:14px}
-#lod p{color:var(--dim)}
+#lod h1,#lod h2{font-weight:750;font-size:clamp(30px,min(4vw,8.2vh),88px);line-height:1.02;margin-bottom:.28em}
+#lod p{color:rgba(244,240,236,.78);font-size:clamp(16px,min(1.35vw,2.7vh),24px);line-height:1.45;max-width:30em}
 .gera{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:20px}.skrun{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--dim)}.skrun svg{width:16px;height:16px;animation:nidur 1.8s cubic-bezier(.4,0,.2,1) infinite}
 @keyframes nidur{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
-@media(max-width:760px){#lod .ord,#lod .ord.up{top:94px;width:auto;right:16px}#lod p{font-size:16px}.gera{margin-top:14px}#lod .ord{transition:none}#lod .ord.up{top:auto;bottom:58px}#lod .ord.up div{top:auto;bottom:0}#lod .ord:not(.up) div:last-child{opacity:0;visibility:hidden}}
+@media(max-width:760px),(max-aspect-ratio:21/20){#lod .ord,#lod .ord.up{top:94px;width:auto;right:16px}#lod h1,#lod h2{font-size:clamp(30px,6vw,64px);margin-bottom:14px}#lod p{font-size:clamp(16px,2.3vw,22px)}.gera{margin-top:14px}#lod .ord.up{top:auto;bottom:58px}#lod .ord.up div{top:auto;bottom:0}#lod .ord:not(.up) div:last-child{opacity:0;visibility:hidden}}
 @media(prefers-reduced-motion:reduce){.skrun svg{animation:none}}
 .eftir{position:relative;z-index:6;background:var(--ground);border-radius:36px 36px 0 0;margin-top:-36px}   /* restin af síðunni rennur yfir stöngina */
 
@@ -187,6 +188,12 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 .rackf b{display:block;font-weight:540;margin-bottom:4px}
 .rackf span{color:var(--dim);font-size:15px}
 .rackf li{border-top:1px solid var(--line);padding-top:14px}
+@media (min-width:1000px){   /* texti vinstra megin og hjólið hægra megin, svo allt sjáist í einu á fartölvu */
+  .rack{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;padding:0;text-align:left}
+  .rack .top{align-items:flex-start;padding:32px 0 32px 48px} .rack h2{font-size:clamp(36px,3.7vw,54px)} .rack .lead{font-size:18px;text-wrap:pretty} .gears{justify-content:flex-start} .gears button{padding:0 14px}
+  .gp{aspect-ratio:auto;height:clamp(440px,calc(100vh - 140px),690px)}   /* myndirnar rúmast undir hausnum */
+  .rack .whl{text-align:center;padding-top:20px} .rack .whg{height:clamp(190px,37vh,320px);margin-top:0;-webkit-mask-image:linear-gradient(90deg,transparent 2%,#000 20%);mask-image:linear-gradient(90deg,transparent 2%,#000 20%)} .rack .num{margin-top:8px}
+}
 @media (max-width:900px){ #hjol{padding-top:72px} .rackf{grid-template-columns:1fr 1fr} }
 @media (max-width:640px){ .rack{padding-top:44px;margin:0 -12px} .rack .whg{height:226px;margin-top:16px} .rack .whn,.rack .whd,.rack .whd i span{height:76px;line-height:76px} .rack .whn{font-size:76px} .rack .whdial{height:132px} .rack .whpm{bottom:12px} .rack .dn{left:14px} .rack .up{right:14px} .gears{display:grid;grid-template-columns:1fr 1fr;width:100%} .gears button{padding:0 8px} .gears button:last-child:nth-child(odd){grid-column:1/-1} .rackf{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ .rack .whd i,.gears button,.rack .whpm{transition:none} }
@@ -201,7 +208,7 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 @media (max-width:900px){ .facts{grid-template-columns:repeat(3,1fr)} .facts div:nth-child(4){border-left:0} .facts div:nth-child(n+4){border-top:1px solid var(--line)} }
 @media (max-width:520px){ .facts{grid-template-columns:repeat(2,1fr)} .facts div{border-left:1px solid var(--line)!important;border-top:1px solid var(--line)} .facts div:nth-child(odd){border-left:0!important} .facts div:nth-child(-n+2){border-top:0} }
 
-section{padding:120px 0}
+section{padding:clamp(80px,14vh,120px) 0}
 .shead{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:48px}
 .shead .lead{justify-self:end}
 @media (max-width:900px){ .shead{grid-template-columns:1fr} .shead .lead{justify-self:start} section{padding:84px 0} }
@@ -223,6 +230,7 @@ section{padding:120px 0}
 .feats li{border-top:1px solid var(--line);padding-top:14px}
 .feats b{display:block;font-weight:540;margin-bottom:4px}
 .feats span{color:var(--dim);font-size:15px}
+@media (min-width:901px){ .panel{grid-template-columns:auto 1fr} .panel .phone{width:clamp(236px,calc((100vh - 170px)*.46),320px)} }   /* síminn rúmast undir hausnum á fartölvu */
 @media (max-width:900px){ .panel{grid-template-columns:1fr;padding:24px;gap:32px} .panel .phone{max-width:280px} }
 @media (max-width:560px){ .feats{grid-template-columns:1fr} }
 
@@ -263,9 +271,9 @@ section{padding:120px 0}
 .sports .stat{margin-top:auto;padding-top:20px;border-top:1px solid var(--line)}
 .sports .stat b{display:block;font-size:40px;line-height:1.05}
 .sports .stat span{font-size:14px;color:var(--dim)}
-.sports .card.photo{color:#fff;min-height:360px;background:linear-gradient(180deg,rgba(16,11,8,.78) 0%,rgba(16,11,8,.35) 45%,rgba(16,11,8,.82) 100%),#2a2622 var(--img) var(--pos,50% 50%)/cover no-repeat}
+.sports .card.photo{color:#fff;min-height:360px;background:linear-gradient(180deg,rgba(16,11,8,.86) 0%,rgba(16,11,8,.74) 48%,rgba(16,11,8,.3) 68%,rgba(16,11,8,.84) 100%),#2a2622 var(--img) var(--pos,50% 50%)/cover no-repeat}
 .sports .card.wide.photo{background:linear-gradient(90deg,rgba(10,16,24,.15) 0%,rgba(10,16,24,.55) 40%,rgba(10,16,24,.82) 100%),#1c2530 var(--img) var(--pos,50% 50%)/cover no-repeat}
-.sports .card.photo .sp,.sports .card.photo p,.sports .card.photo .stat span{color:rgba(255,255,255,.8)}
+.sports .card.photo .sp,.sports .card.photo p,.sports .card.photo .stat span{color:rgba(255,255,255,.88)}
 .sports .card.photo h3{color:#fff}
 .sports .card.photo .stat{border-top-color:rgba(255,255,255,.3)}
 .sp{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
@@ -281,7 +289,7 @@ section{padding:120px 0}
 #arid canvas{position:absolute;inset:0;width:100%;height:100%}
 #arid .ord div{position:absolute;z-index:2;left:clamp(16px,4vw,48px);top:12vh;width:min(860px,calc(100vw - 32px));opacity:0;visibility:hidden;transform:translateY(28px);transition:.6s cubic-bezier(.2,.8,.2,1);pointer-events:none}#arid .ord div.on{opacity:1;visibility:visible;transform:none}#arid .ord div.on a{pointer-events:auto}
 #arid .ord div:first-child{top:auto;bottom:9vh}
-#arid h2{margin-bottom:14px}#arid p{color:var(--dim);max-width:46ch;font-size:18px}#arid .btn{margin-top:22px}
+#arid h2{margin-bottom:14px}#arid p{color:rgba(244,240,236,.82);max-width:46ch;font-size:18px}#arid .ord div:last-child::before{content:"";position:absolute;z-index:-1;inset:-90px 0 -70px -90px;background:radial-gradient(closest-side,rgba(12,9,18,.82),rgba(12,9,18,.5) 55%,transparent)}#arid .btn{margin-top:22px}
 #arid .as span{position:absolute;bottom:3.2vh;font-size:14px;color:rgba(255,255,255,.72);transform:translateX(-50%);white-space:nowrap;will-change:transform}
 #arid .as b{position:absolute;font-weight:500;font-size:clamp(14px,1.6vw,22px);white-space:nowrap;text-align:center;line-height:1.15}#arid .as b small{display:block;font-weight:400;font-size:.72em;color:var(--dim)}
 #arid .tip{position:absolute;padding:8px 12px;border-radius:12px;background:rgba(12,9,18,.78);font-size:14px;transform:translate(-50%,-130%);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
@@ -385,11 +393,11 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   <i></i><i></i><i></i><i></i><i></i>
   <div class="tala" aria-hidden="true">20</div><canvas aria-hidden="true"></canvas>
   <div class="ord">
-    <div class="on"><h1>Æfingadagbókin sem fylgir þér í ræktina.</h1><p>Þú skráir hvert sett á nokkrum sekúndum og sérð strax hvað þú tókst síðast.</p><span class="gera"><a class="btn primary" href="app/">Byrja að skrá</a><span class="skrun">Skrunaðu og hladdu á stöngina<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></span></span></div>
-    <div><h2>Síðasta sett er alltaf fyrir framan þig.</h2><p>Þyngd og endurtekningar bíða tilbúnar þegar þú opnar æfinguna. Þú ýtir á „Skrá“.</p></div>
-    <div><h2>Snúðu hjólinu og plöturnar raðast.</h2><p>Þú sérð strax hvað á að fara á hvora hlið, upp í 400&nbsp;kg.</p></div>
-    <div><h2>Appið finnur metin sjálft.</h2><p>Þyngsta sett, áætlað 1RM og línurit fyrir hverja æfingu.</p></div>
-    <div><h2>Yfir 130 æfingar, líka ketilbjöllur.</h2><p>Leitaðu á íslensku eða ensku, eða búðu til þína eigin.</p></div>
+    <div class="on"><h1>Æfingadagbókin sem fylgir þér í ræktina.</h1><p>Þú skráir settin á meðan þú hvílir. Appið man hvað þú tókst síðast og lætur vita þegar þú slærð met.</p><span class="gera"><a class="btn primary" href="app/">Byrja að skrá</a><span class="skrun">Skrunaðu og hladdu á stöngina<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></span></span></div>
+    <div><h2>Tölurnar frá síðast eru komnar inn.</h2><p>Breyttu þyngdinni eða ýttu beint á „Skrá sett“ ef þú ætlar að taka það sama.</p></div>
+    <div><h2>Snúðu hjólinu og plöturnar raðast.</h2><p>Appið sýnir hvað fer á hvora hlið, upp í 400&nbsp;kg.</p></div>
+    <div><h2>Appið finnur metin sjálft.</h2><p>Hver æfing á sitt línurit, þyngsta sett og áætlað 1RM.</p></div>
+    <div><h2>Yfir 130 æfingar, líka ketilbjöllur.</h2><p>Þú leitar á íslensku eða ensku og býrð til þá sem vantar.</p></div>
     <div><h2>Æfið saman.</h2><p>Makinn sér vikuna með þér og vinirnir keppa við þig á stigatöflunni.</p></div>
     <div><h2>Virkar án nets.</h2><p>Settin vistast í símanum, líka í kjallaranum þar sem ekkert samband er.</p></div>
     <div><h2>220 kg komin á stöngina.</h2><p>Nú er bara eftir að lyfta. Æfingabókin er ókeypis.</p><span class="gera"><a class="btn primary" href="app/">Byrja að skrá</a></span></div>
@@ -401,7 +409,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   <div><b>Yfir 130</b><span>æfingar í safninu</span></div>
   <div><b>17</b><span>íþróttir</span></div>
   <div><b>128</b><span>sundlaugar</span></div>
-  <div><b>100%</b><span>á íslensku</span></div>
+  <div><b>Íslenska</b><span>og enska í boði</span></div>
   <div><b>Án nets</b><span>í ræktinni</span></div>
   <div><b>0 kr.</b><span>engar auglýsingar</span></div>
 </div></div>
@@ -410,9 +418,9 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <section id="hjol"><div class="wrap">
   <div class="rack rise">
     <div class="top">
-      <span class="eyebrow"><i></i>Nýtt í útgáfu 3.15</span>
-      <h2>Snúðu hjólinu og hladdu stöngina.</h2>
-      <p class="lead">Þú velur þyngdina með fingrinum og plöturnar renna á stöngina. Um leið sérðu hvað á að fara á hvora hlið. Prófaðu það hér.</p>
+      <span class="eyebrow"><i></i>Þyngdarhjólið</span>
+      <h2>Prófaðu að hlaða stöngina.</h2>
+      <p class="lead">Dragðu hjólið til hliðar og plöturnar renna á. Þú getur líka skipt yfir í handlóð, tæki eða ketilbjöllu.</p>
       <div class="gears" role="group" aria-label="Búnaður"><button type="button" aria-pressed="true">Stöng</button><button type="button" aria-pressed="false">Handlóð</button><button type="button" aria-pressed="false">Tæki með pinna</button><button type="button" aria-pressed="false">Plötutæki</button><button type="button" aria-pressed="false">Ketilbjalla</button></div>
     </div>
     <div class="whl" id="rack">
@@ -424,30 +432,30 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     </div>
   </div>
   <ul class="rackf rise">
-    <li><b>Upp í 400 kg</b><span>Hjólið nær 400 kg á stöng og plötutækjum, 150 kg á tækjum með pinna, 80 kg á handlóðum og 48 kg á ketilbjöllum.</span></li>
-    <li><b>Plöturnar í þinni rækt</b><span>Þú velur hvaða plötur eru til og appið raðar aðeins þeim á stöngina.</span></li>
-    <li><b>Metið sést á hjólinu</b><span>Guli punkturinn er þyngsta settið þitt. Hinn er þyngdin sem þú tókst síðast.</span></li>
-    <li><b>Þú mátt líka slá töluna inn</b><span>Ýttu á hana og talnaborðið opnast. Svo er hægt að slökkva alveg á hjólinu.</span></li>
+    <li><b>Upp í 400 kg</b><span>Það á við um stöng og plötutæki. Tæki með pinna ná 150 kg, handlóð 80 kg og ketilbjöllur 48 kg.</span></li>
+    <li><b>Plöturnar í þinni rækt</b><span>Merktu við plöturnar sem eru til og appið notar aðeins þær.</span></li>
+    <li><b>Metið sést á hjólinu</b><span>Guli punkturinn er þyngsta settið þitt. Hinn sýnir hvað þú tókst síðast.</span></li>
+    <li><b>Þú mátt líka slá töluna inn</b><span>Ýttu á hana og talnaborðið opnast. Ef þú vilt ekki hjólið slekkur þú á því í stillingum.</span></li>
   </ul>
 </div></section>
 
 <section class="photo"><div class="wrap">
   <div class="shead rise">
     <h2>Skráð á milli setta.</h2>
-    <p class="lead muted">Þú skráir settið á nokkrum sekúndum og hvíldarklukkan fer sjálf af stað. Á meðan getur síminn legið á bekknum.</p>
+    <p class="lead muted">Hvíldarklukkan fer af stað þegar settið er komið inn og þú leggur símann frá þér á bekkinn.</p>
   </div>
   <div class="gym rise">
     <figure class="gp"><img src="myndir/raekt-simi-1.jpg" alt="Kona í líkamsræktarsal skráir hnébeygju í Æfingabókinni í símanum" loading="lazy" width="750" height="1000" style="object-position:50% 62%">
       <div class="float"><span class="k">Hnébeygja · sett 1</span><span class="big">102,5 kg × 6</span><span class="k" style="margin:2px 0 0">Síðast 100 kg × 6 <span class="up">↑</span></span></div></figure>
     <figure class="gp"><img src="myndir/raekt-ketilbjalla.jpg" alt="Kona sveiflar ketilbjöllu í líkamsræktarsal og síminn með Æfingabókinni liggur á bekknum" loading="lazy" width="975" height="1300" style="object-position:50% 60%">
-      <div class="float"><span class="k">Ketilbjöllusveifla · sett 3</span><span class="big">16 kg × 15</span><span class="k" style="margin:2px 0 0">Síminn bíður á bekknum</span></div></figure>
+      <div class="float"><span class="k">Ketilbjöllusveifla · sett 3</span><span class="big">16 kg × 15</span><span class="k" style="margin:2px 0 0">Síðast 16 kg × 12 <span class="up">↑</span></span></div></figure>
   </div>
 </div></section>
 
 <section id="raektin"><div class="wrap">
   <div class="shead rise">
-    <h2>Gert fyrir tímann á milli setta.</h2>
-    <p class="lead muted">Á skjánum er aðeins settið sem þú ert í, með stórum tölum og því sem þú tókst síðast fyrir ofan.</p>
+    <h2>Stórar tölur og eitt sett í einu.</h2>
+    <p class="lead muted">Skjárinn sýnir settið sem þú ert í. Fyrir ofan það stendur hvað þú tókst síðast.</p>
   </div>
   <div class="tabs rise" role="tablist" aria-label="Eiginleikar í ræktinni">
     <button role="tab" aria-selected="true" aria-controls="t1" id="b1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Skráning</button>
@@ -459,15 +467,15 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   <div class="panel" role="tabpanel" id="t1" aria-labelledby="b1">
     <div class="phone"><img src="myndir/lyfta.jpg" alt="Skráning setts í bekkpressu" loading="lazy"></div>
     <div>
-      <h3>Eitt sett í einu, með tölunum frá síðast.</h3>
-      <p class="lead muted">Þyngd og endurtekningar bíða tilbúnar. Þú ýtir á „Skrá“, hvíldarklukkan fer af stað og næsta sett byrjar á sömu tölum.</p>
+      <h3>Skráðu settið og hvíldu þig.</h3>
+      <p class="lead muted">Klukkan telur hvíldina og næsta sett byrjar á sömu tölum og þú varst að skrá.</p>
       <ul class="feats">
-        <li><b>Síðast, alltaf fyrir framan þig</b><span>Hvert sett sýnir hvað þú tókst síðast og hvort þú ert yfir eða undir.</span></li>
-        <li><b>Upphitun, drop og til þrots</b><span>Upphitunarsett teljast ekki með í metum og magni. Dropsett og súpersett eru einn smellur.</span></li>
-        <li><b>Planki með niðurtalningu</b><span>Veldu tíma eða láttu appið telja niður, með hljóði og titringi. Skjárinn sofnar ekki á meðan.</span></li>
-        <li><b>Upphífingar með léttingu</b><span>Eigin þyngd, aukaþyngd eða létting: 80 kg − 20 kg teljast 60 kg, svo metin verða rétt.</span></li>
-        <li><b>Upphitun á þrektæki</b><span>Skráðu hjólið eða skíðavélina fyrir og eftir, inni í sömu æfingu.</span></li>
-        <li><b>Teygjur, gufa og pottar</b><span>Lokaðu æfingunni með teygjum eða kalda pottinum og sjáðu hve oft þú teygir.</span></li>
+        <li><b>Samanburður við síðast</b><span>Við hvert sett sérðu hvort þú ert yfir eða undir síðustu æfingu.</span></li>
+        <li><b>Upphitun, drop og til þrots</b><span>Upphitunarsett teljast ekki með í metum og magni. Þú getur tekið dropsett og parað tvær æfingar í súpersett.</span></li>
+        <li><b>Planki með niðurtalningu</b><span>Sláðu tímann inn eða láttu appið telja niður með hljóði og titringi. Það slokknar ekki á skjánum á meðan.</span></li>
+        <li><b>Upphífingar með léttingu</b><span>Ef þú ert 80 kg og tekur 20 kg léttingu telst settið 60 kg, svo metin verða rétt. Aukaþyngd leggst við.</span></li>
+        <li><b>Upphitun á þrektæki</b><span>Hjólið eða skíðavélin fyrir og eftir lyftingarnar skráist með sömu æfingu.</span></li>
+        <li><b>Teygjur, gufa og pottar</b><span>Bættu við teygjum, gufu eða potti í lokin. Appið sýnir hve oft þú teygir.</span></li>
       </ul>
     </div>
   </div>
@@ -475,12 +483,12 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <div class="phone"><img src="myndir/talnabord.jpg" alt="Talnaborð appsins sem sýnir plöturnar á stönginni" loading="lazy"></div>
     <div>
       <h3>Talnaborð sem reiknar plöturnar.</h3>
-      <p class="lead muted">Stórir takkar sem auðvelt er að hitta á, líka með sveittar hendur. Um leið sérðu hvaða plötur fara á hvora hlið, svo þú þarft ekki að reikna í huganum.</p>
+      <p class="lead muted">Takkarnir eru nógu stórir fyrir sveittar hendur. Þegar þú slærð inn töluna sérðu hvaða plötur fara á hvora hlið og þarft ekki að reikna í huganum.</p>
       <ul class="feats">
-        <li><b>Plötureikningur</b><span>20 + 10 + 2,5 á hvora hlið, í litunum sem þú þekkir úr ræktinni.</span></li>
-        <li><b>Plöturnar í þinni rækt</b><span>Stilltu stöngina (20, 15 eða 10 kg) og hvaða plötur eru til.</span></li>
-        <li><b>±2,5 og „Sama“</b><span>Hækkaðu um eitt þrep, eða endurtaktu síðasta sett.</span></li>
-        <li><b>Á síma, spjaldtölvu og Fold</b><span>Spjald neðst í síma, fast til hliðar á breiðum skjá og í Flex-ham á Galaxy Fold.</span></li>
+        <li><b>Plötureikningur</b><span>85 kg eru 20 + 10 + 2,5 á hvora hlið, í litunum sem þú þekkir úr ræktinni.</span></li>
+        <li><b>Plöturnar í þinni rækt</b><span>Veldu 20, 15 eða 10 kg stöng og hvaða plötur eru til.</span></li>
+        <li><b>±2,5 og „Sama“</b><span>Hækkaðu um eitt þrep eða endurtaktu síðasta sett með einum takka.</span></li>
+        <li><b>Á síma, spjaldtölvu og Fold</b><span>Það er neðst í síma og til hliðar á breiðum skjá. Það virkar líka í Flex-ham á Galaxy Fold.</span></li>
       </ul>
     </div>
   </div>
@@ -488,12 +496,12 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <div class="phone"><img src="myndir/plan.jpg" alt="Æfingaplan fyrir bak með settum, endurtekningum og hvíld" loading="lazy"></div>
     <div>
       <h3>Æfingaplan sem byggir á því sem þú lyftir síðast.</h3>
-      <p class="lead muted">Veldu vöðvahópa og markmið. Appið raðar æfingunni saman með settum, endurtekningum og hvíld, og hækkar þyngdina þegar þú ræður við meira.</p>
+      <p class="lead muted">Þú velur vöðvahópa og markmið og appið raðar saman æfingu með settum, endurtekningum og hvíld. Þyngdin hækkar þegar þú ræður við meira.</p>
       <ul class="feats">
-        <li><b>Styrkur, pump eða þol</b><span>Þrjú markmið með réttu bili af endurtekningum og hvíld fyrir hverja æfingu.</span></li>
-        <li><b>Tvöföld framvinda</b><span>Þegar þú nærð efri mörkum í öllum settum hækkar þyngdin næst.</span></li>
-        <li><b>Byrjandi eða vanur</b><span>Ráð um hve mörgum endurtekningum þú átt að eiga eftir í hverju setti.</span></li>
-        <li><b>Skiptu um æfingu</b><span>Tækið upptekið? Skiptu út fyrir sambærilega æfingu á sama vöðvahóp.</span></li>
+        <li><b>Styrkur, pump eða þol</b><span>Markmiðið ræður hve margar endurtekningar þú tekur og hve lengi þú hvílir.</span></li>
+        <li><b>Tvöföld framvinda</b><span>Fyrst fjölgar endurtekningunum. Þegar þú nærð efri mörkunum í öllum settum hækkar þyngdin næst.</span></li>
+        <li><b>Byrjendur og vanir</b><span>Þú færð ráð um hve margar endurtekningar þú ættir að eiga inni þegar settið er búið.</span></li>
+        <li><b>Skiptu um æfingu</b><span>Ef tækið er upptekið velur þú aðra æfingu fyrir sama vöðvahóp.</span></li>
       </ul>
     </div>
   </div>
@@ -501,24 +509,24 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <div class="phone"><img src="myndir/framfarir.jpg" alt="Framfarir í bekkpressu með línuriti og áætluðu 1RM" loading="lazy"></div>
     <div>
       <h3>Sjáðu hvort þú ert að bæta þig.</h3>
-      <p class="lead muted">Línurit fyrir hverja æfingu, áætlað hámark (1RM) og heildarþyngd vikunnar.</p>
+      <p class="lead muted">Hver æfing á sitt línurit og áætlað hámark (1RM). Þú sérð líka hve mikið þú lyftir samtals í vikunni.</p>
       <ul class="feats">
-        <li><b>Nýtt met strax</b><span>Appið sér metið um leið og settið er skráð.</span></li>
-        <li><b>Áætlað 1RM</b><span>Reiknað út frá bestu settunum, án þess að þú þurfir að reyna við hámarkið.</span></li>
-        <li><b>Vöðvar vikunnar</b><span>Sett á viku á hvern vöðvahóp, borin saman við ráðlögð 10–20 sett.</span></li>
-        <li><b>Markmið með hring</b><span>„Bekkpressa 100 kg“ eða „5 æfingar á viku“, og hringurinn fyllist.</span></li>
+        <li><b>Ný met</b><span>Appið sér metið um leið og settið er skráð.</span></li>
+        <li><b>Áætlað 1RM</b><span>Appið reiknar það út frá bestu settunum, svo þú þarft ekki að reyna við hámarkið.</span></li>
+        <li><b>Vöðvar vikunnar</b><span>Þú sérð hve mörg sett hver vöðvahópur fékk. Ráðlagt er að taka 10 til 20 á viku.</span></li>
+        <li><b>Markmið með hring</b><span>Settu þér markmið, t.d. 100 kg í bekkpressu eða 5 æfingar á viku, og hringurinn fyllist smám saman.</span></li>
       </ul>
     </div>
   </div>
 
   <div class="lib">
     <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
-      <h3>Leitaðu á íslensku eða ensku</h3><p>„Lat pulldown“ finnur niðurtog og „RDL“ finnur rúmenska réttstöðu. Yfir 130 æfingar, raðaðar eftir vöðvahópum, og ketilbjöllur í sérflokki.</p>
+      <h3>Leitaðu á íslensku eða ensku</h3><p>„Lat pulldown“ finnur niðurtog og „RDL“ finnur rúmenska réttstöðu. Æfingarnar eru yfir 130, flokkaðar eftir vöðvahópum, og ketilbjöllurnar eru í sínum flokki.</p>
       <div class="chips"><span>Bekkpressa</span><span>Niðurtog</span><span>Hip thrust</span><span>Fótapressa</span></div></div>
     <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
-      <h3>Tækin í þinni rækt</h3><p>Vélar frá Technogym og fleirum eru í safninu og þú getur bætt við þínum eigin. Appið giskar sjálft á hvort þær eru í tíma eða með eigin þyngd.</p></div>
+      <h3>Tækin í þinni rækt</h3><p>Í safninu eru vélar frá Technogym og fleirum. Ef eitthvað vantar bætir þú því við og appið giskar á hvort á að skrá kíló, tíma eða eigin þyngd.</p></div>
     <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></div>
-      <h3>Sama og síðast</h3><p>Endurtaktu síðustu lyftingaæfingu, sundferð eða hlaup í einu skrefi. Ef dagurinn er eins og síðast þarftu ekkert að slá inn.</p></div>
+      <h3>Sama og síðast</h3><p>Þú getur endurtekið síðustu lyftingaæfingu, sundferð eða hlaup í einu skrefi. Ef allt er eins og síðast þarftu ekkert að slá inn.</p></div>
   </div>
 </div></section>
 
@@ -530,13 +538,13 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <div class="phone p2"><img src="myndir/framfarir.jpg" alt="" loading="lazy"></div>
   </div>
   <div class="rise">
-    <h2>Hvað hefur breyst síðan í síðustu viku?</h2>
-    <p class="lead" style="margin-top:20px">Hitakortið sýnir hvaða vöðvar eru nýþjálfaðir og hverjir hafa fengið hvíld. Þú sérð líka hvar þú slóst met og hve langt er í markmiðið.</p>
+    <h2>Sjáðu hvaða vöðvar eru hvíldir.</h2>
+    <p class="lead" style="margin-top:20px">Vöðvar sem þú varst að þjálfa eru appelsínugulir eða rauðir á hitakortinu og kólna niður í blátt þegar þeir hvílast. Þú sérð líka hvar þú slóst met og hve langt er í markmiðið.</p>
     <div class="stats">
       <div><b>120,3 kg</b><span>áætlað 1RM í bekkpressu</span></div>
-      <div><b>+2,5 kg</b><span>frá fyrra meti, fundið sjálfkrafa</span></div>
+      <div><b>+2,5 kg</b><span>frá fyrra meti</span></div>
       <div><b>14,5 t</b><span>lyft í vikunni</span></div>
-      <div><b>50%</b><span>æfinga þar sem þú teygðir á eftir</span></div>
+      <div><b>50%</b><span>æfinga enduðu á teygjum</span></div>
     </div>
     <a class="btn outline-w" href="app/">Prófaðu með þínum tölum</a>
   </div>
@@ -544,21 +552,21 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 
 <section id="ithrottir"><div class="wrap">
   <div class="shead rise">
-    <h2>Og allt hitt sem þú gerir.</h2>
-    <p class="lead muted">Ræktin er í forgrunni, en flestir gera meira en að lyfta. Þess vegna eru 17 íþróttir í appinu, hver með sína reiti.</p>
+    <h2>Sund, hlaup, golf og fleira.</h2>
+    <p class="lead muted">Íþróttirnar eru 17 og hver þeirra hefur sína reiti, til dæmis laug og metra í sundi og högg í golfi.</p>
   </div>
   <div class="sports">
     <div class="card wide photo rise" style="--img:url(myndir/sund-laug.webp);--pos:30% 60%">
       <div class="phone"><img src="myndir/sund.jpg" alt="Skráning á sundi með vali á laug, vegalengd og pottum" loading="lazy"></div>
-      <div><span class="sp">Sund</span><h3 style="margin:8px 0 10px">Allar 128 sundlaugar landsins</h3><p>Veldu laugina, metrana og tímann. Skráðu heita pottinn, kalda pottinn og gufuna, og safnaðu laugum í laugaleiknum.</p></div>
+      <div><span class="sp">Sund</span><h3 style="margin:8px 0 10px">Allar 128 sundlaugar landsins</h3><p>Veldu laugina og skráðu metrana og tímann. Pottarnir og gufan mega fylgja með, og í laugaleiknum safnar þú laugum.</p></div>
     </div>
-    <div class="card rise"><span class="sp">Hlaup og ganga</span><h3>Hraði, púls og álag</h3><p>Vegalengd og tími gefa hraða á km. Hlaupamarkmið eins og „10 km undir 55:00“.</p><div class="stat"><b>5:13</b><span>mín á km, 10 km</span></div></div>
-    <div class="card photo rise" style="--img:url(myndir/golf.webp);--pos:30% 50%"><span class="sp">Golf</span><h3>Hringir og æfingasvæðið</h3><p>Högg, punktar og völlur. Lengsti boltinn á æfingasvæðinu verður að meti.</p><div class="stat"><b>231 m</b><span>lengsti boltinn</span></div></div>
-    <div class="card photo rise" style="--img:url(myndir/raekt-crossfit.webp);--pos:52% 50%"><span class="sp">CrossFit</span><h3>WOD og PB</h3><p>Fran, Grace, Murph og hinar. Tími, umferðir og persónuleg met.</p><div class="stat"><b>21-15-9</b><span>thrusters og upphífingar</span></div></div>
-    <div class="card photo rise" style="--img:url(myndir/fjallganga.webp);--pos:60% 50%"><span class="sp">Fjallganga</span><h3>Hækkun í Hvannadalshnúkum</h3><p>Skráðu Esjuna að Steini með hækkun. Í árslok sérðu hve marga Hvannadalshnúka þú gekkst samtals.</p><div class="stat"><b>597 m</b><span>Esjan að Steini</span></div></div>
+    <div class="card rise"><span class="sp">Hlaup og ganga</span><h3>Hraði, púls og álag</h3><p>Appið reiknar hraðann á km. Þú getur líka sett þér markmið eins og „10 km undir 55:00“.</p><div class="stat"><b>5:13</b><span>mín á km, 10 km</span></div></div>
+    <div class="card photo rise" style="--img:url(myndir/golf.webp);--pos:30% 50%"><span class="sp">Golf</span><h3>Hringir og æfingasvæðið</h3><p>Skráðu högg, punkta og völl. Lengsti boltinn á æfingasvæðinu verður að meti.</p><div class="stat"><b>231 m</b><span>lengsti boltinn</span></div></div>
+    <div class="card photo rise" style="--img:url(myndir/raekt-crossfit.webp);--pos:52% 50%"><span class="sp">CrossFit</span><h3>WOD og PB</h3><p>Fran, Grace, Murph og fleiri. Þú skráir tíma eða umferðir og appið geymir metin þín.</p><div class="stat"><b>21-15-9</b><span>thrusters og upphífingar</span></div></div>
+    <div class="card photo rise" style="--img:url(myndir/fjallganga.webp);--pos:60% 50%"><span class="sp">Fjallganga</span><h3>Hækkun í Hvannadalshnúkum</h3><p>Skráðu hækkunina í hverri göngu. Í árslok sérðu hve marga Hvannadalshnúka þú hefur gengið.</p><div class="stat"><b>597 m</b><span>Esjan að Steini</span></div></div>
     <div class="card wide rise">
       <div class="phone"><img src="myndir/ur.jpg" alt="Innlestur æfinga úr Garmin-úri" loading="lazy"></div>
-      <div><span class="sp">Úrið þitt</span><h3 style="margin:8px 0 10px">Sæktu æfingarnar úr úrinu</h3><p>Lestu inn hlaup, sund og hjól úr skrá frá úrinu. Það sem er þegar skráð tvöfaldast ekki.</p>
+      <div><span class="sp">Úrið þitt</span><h3 style="margin:8px 0 10px">Sæktu æfingarnar úr úrinu</h3><p>Þú sækir skrá úr úrinu og appið les hlaupin, sundið og hjólatúrana. Það sem er þegar skráð kemur ekki tvisvar.</p>
         <div class="watch"><span>Garmin</span><span>Strava</span><span>Apple Health</span><span>Galaxy Watch</span><span>GPX / TCX</span></div></div>
     </div>
   </div>
@@ -567,28 +575,28 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 
 <section id="arid"><div class="fast"><canvas aria-hidden="true"></canvas>
   <div class="ord">
-    <div class="on"><h2>Hver geisli er dagur sem þú mættir.</h2><p>Þetta er eitt ár í Æfingabókinni, 365 dagar af æfingum.</p></div>
-    <div><h2>Árið þitt.</h2><p>Hæðin er tíminn sem þú æfðir, liturinn er íþróttin: lyftingar, hlaup, sund, ganga og hjól. Árið hér er dæmi.</p></div>
+    <div class="on"><h2>Hver geisli er dagur sem þú mættir.</h2><p>Norðurljósin eru gerð úr einu ári í Æfingabókinni.</p></div>
+    <div><h2>Árið þitt.</h2><p>Hæðin sýnir hve lengi þú æfðir og liturinn hvaða íþrótt það var. Þetta ár er tilbúið dæmi.</p></div>
     <div><h2>Mánuðurinn.</h2><p>Hér sést hvenær þú varst í stuði og hvenær þú hvíldir.</p></div>
     <div><h2>Vikan.</h2><p>Þú og makinn sjáið vikuna saman og vinirnir geta sent þér hrós.</p></div>
     <div><h2>Dagurinn.</h2><p>Fimm sett í bekkpressu. Síðast tókstu 80 kg, í dag 85.</p></div>
-    <div><h2>Byrjaðu þitt ár.</h2><p>Æfingabókin er ókeypis, á íslensku og virkar án nets.</p><a class="btn primary" href="app/">Byrja að skrá</a></div>
+    <div><h2>Byrjaðu árið þitt.</h2><p>Það kostar ekkert og þú getur byrjað strax í vafranum.</p><a class="btn primary" href="app/">Byrja að skrá</a></div>
   </div>
   <div class="as" aria-hidden="true"></div><div class="tip" aria-hidden="true"></div>
 </div></section>
 
 <section id="saman" style="padding-top:24px"><div class="wrap">
   <div class="shead rise">
-    <h2>Með öðrum, eða bara fyrir þig.</h2>
-    <p class="lead muted">Æfðu með makanum, kepptu við vinina eða haltu öllu fyrir þig.</p>
+    <h2>Með öðrum eða bara fyrir þig.</h2>
+    <p class="lead muted">Þú ræður hverjir sjá æfingarnar þínar og hve mikið.</p>
   </div>
   <div class="together">
     <div class="card rise"><div class="shot"><div class="phone"><img src="myndir/heim.jpg" alt="Vikan hjá pari" loading="lazy"></div></div>
-      <div class="txt"><h3>Með makanum</h3><p>Sameiginleg vika og saga. Annað ykkar getur skráð æfingu fyrir hitt þegar þið æfið saman.</p></div></div>
+      <div class="txt"><h3>Með makanum</h3><p>Þið sjáið sömu viku og sömu sögu. Þegar þið æfið saman getur annað ykkar skráð fyrir hitt.</p></div></div>
     <div class="card rise"><div class="shot"><div class="phone"><img src="myndir/stig.jpg" alt="Stigatafla vikunnar hjá vinum" loading="lazy"></div></div>
-      <div class="txt"><h3>Með vinunum</h3><p>Stigatafla vikunnar, áskoranir, hrós og athugasemdir. Það er auðveldara að mæta þegar vinirnir sjá stigatöfluna.</p></div></div>
+      <div class="txt"><h3>Með vinunum</h3><p>Þið keppið á stigatöflu vikunnar og í áskorunum, hrósið hvert öðru og skrifið athugasemdir. Það er erfiðara að sleppa æfingu þegar vinirnir sjá töfluna.</p></div></div>
     <div class="card rise"><div class="shot"><div class="phone"><img src="myndir/markmid.jpg" alt="Markmið með hringjum" loading="lazy"></div></div>
-      <div class="txt"><h3>Bara þú</h3><p>Markmið, merki og vikur í röð. Vinirnir geta hrósað þegar markmiðinu er náð.</p></div></div>
+      <div class="txt"><h3>Bara þú</h3><p>Settu þér markmið, safnaðu merkjum og haltu vikunum í röð. Enginn annar þarf að sjá það.</p></div></div>
   </div>
   <div class="privacy rise">
     <div><h3>Þú stjórnar því hvað vinir sjá</h3><p class="muted" style="margin-top:8px">Aðeins þú og makinn sjáið æfingarnar í heild.</p></div>
@@ -605,7 +613,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   <div class="rise">
     <span class="eyebrow"><i></i>Deilimyndir</span>
     <h2 style="margin-top:14px">Vikan þín í einni mynd.</h2>
-    <p class="lead muted" style="margin-top:18px">Á sunnudögum og mánudögum bíður samantekt vikunnar. Veldu útlit og deildu í Instagram Story eða með hópnum. Í árslok kemur „Árið þitt“.</p>
+    <p class="lead muted" style="margin-top:18px">Á sunnudögum og mánudögum bíður samantekt vikunnar í appinu. Þú velur útlit og deilir henni í Instagram Story eða með hópnum. Í árslok bætist „Árið þitt“ við.</p>
     <p style="margin-top:18px"><a class="link" href="app/">Opna Æfingabókina</a></p>
   </div>
   <div class="shimgs rise">
@@ -618,7 +626,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <section id="utlit" style="padding-top:24px"><div class="wrap">
   <div class="shead rise">
     <h2>Veldu útlitið.</h2>
-    <p class="lead muted">Veldu ljóst eða dökkt, eða láttu símann ráða. Sex litaþemu, fjórar gerðir af vikuriti og stærra letur ef þú vilt. Þú finnur það allt undir Stillingar → Útlit.</p>
+    <p class="lead muted">Hafðu það ljóst eða dökkt, eða láttu símann ráða. Litaþemun eru sex, vikuritið er til í fjórum gerðum og letrið má stækka. Þessu breytir þú undir Útlit í stillingum.</p>
   </div>
   <div class="looks rise">
     <figure><div class="phone"><img src="myndir/utlit-hreint.jpg" alt="Heimaskjárinn í hreinu þema án lita, ljóst útlit" loading="lazy" width="560" height="1216"></div><figcaption><b>Hreint</b><span>Ljóst · punktar</span></figcaption></figure>
@@ -630,15 +638,15 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 </div></section>
 
 <section style="padding-top:24px"><div class="wrap">
-  <h2 class="rise" style="margin-bottom:40px">Og litlu atriðin.</h2>
+  <h2 class="rise" style="margin-bottom:40px">Fleira sem gott er að vita.</h2>
   <div class="details rise">
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><b>Virkar án nets</b><p>Kjallarinn í ræktinni er ekkert mál. Allt samstillist þegar samband kemst á.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Ljóst og dökkt</b><p>Appið fylgir ljósri eða dökkri stillingu símans nema þú veljir annað. Hver íþrótt hefur sinn lit.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg><b>Sími, Fold og tölva</b><p>Lagar sig að opnum Galaxy Fold, spjaldtölvu og breiðum skjá, með flýtilyklum.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><b>Gögnin eru þín</b><p>Flyttu allt út í Excel eða taktu afrit hvenær sem er.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M4 12h10M4 19h7"/></svg><b>Íslenska fyrst</b><p>Allt viðmót á íslensku, með íslensku talnasniði. Enska er í boði.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>Persónuvernd</b><p>Engar auglýsingar og engin sala á gögnum. Gögnin eru geymd á netþjónum í Evrópu.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z"/></svg><b>Merki og áfangar</b><p>Vikur í röð, mánuðir, heilt ár, og laugaleikurinn.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><b>Virkar án nets</b><p>Þú skráir eins og venjulega og allt samstillist þegar síminn nær sambandi.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Ljóst og dökkt</b><p>Appið fylgir símanum nema þú veljir annað. Hver íþrótt hefur sinn lit.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg><b>Sími, Fold og tölva</b><p>Appið lagar sig að opnum Galaxy Fold, spjaldtölvu og tölvu. Með lyklaborði virka flýtilyklar.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><b>Gögnin eru þín</b><p>Þú getur flutt þau út í Excel eða tekið afrit hvenær sem er.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M4 12h10M4 19h7"/></svg><b>Íslenska fyrst</b><p>Appið er á íslensku og skrifar tölur eins og við gerum: 97,5 kg. Enska er líka í boði.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>Persónuvernd</b><p>Engar auglýsingar, og gögnin eru aldrei seld. Þau eru geymd á netþjónum í Evrópu.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z"/></svg><b>Merki og áfangar</b><p>Þú færð merki fyrir vikur í röð, tonnin sem þú lyftir og laugarnar sem þú heimsækir.</p></div>
     <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><b>Uppfærist sjálf</b><p>Nýjungar koma inn án þess að þú gerir neitt.</p></div>
   </div>
 </div></section>
@@ -666,7 +674,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   <div class="rise">
     <details><summary>Kostar Æfingabókin eitthvað?</summary><p>Nei. Hún er ókeypis og án auglýsinga.</p></details>
     <details><summary>Þarf ég að sækja app?</summary><p>Nei. Opnaðu aefingabokin.github.io í símanum og ýttu á „Setja upp“ efst á síðunni, þá færðu leiðbeiningar fyrir símann þinn. Á Android: valmynd vafrans og „Setja upp app“. Á iPhone: Deila í Safari og „Bæta á heimaskjá“. Hún opnast þá í fullum skjá eins og hvert annað app.</p></details>
-    <details><summary>Virkar hún án nets?</summary><p>Já. Þú getur skráð heila æfingu í kjallaranum og allt samstillist þegar síminn kemst í samband.</p></details>
+    <details><summary>Virkar hún án nets?</summary><p>Já. Þú getur skráð heila æfingu án sambands og hún samstillist þegar síminn nær sambandi aftur.</p></details>
     <details><summary>Hver sér æfingarnar mínar?</summary><p>Aðeins þú og makinn, ef þú bætir maka við. Vinir sjá aðeins það sem þú leyfir: ekkert, yfirlit eða allt. Sjálfgefið er að spyrja í hvert skipti.</p></details>
     <details><summary>Get ég sótt æfingar úr úrinu?</summary><p>Já, úr Garmin, Strava og Apple Health, af Galaxy Watch í gegnum Strava, og úr GPX- eða TCX-skrám. Æfingar sem eru þegar skráðar tvöfaldast ekki.</p></details>
     <details><summary>Get ég tekið gögnin með mér?</summary><p>Já. Þú getur flutt öll sett og æfingar út í Excel og tekið afrit hvenær sem er.</p></details>
@@ -678,7 +686,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <footer><div class="wrap">
   <div class="grid">
     <div><a class="logo" href="#"><img src="myndir/merki.svg" alt="">Æfingabókin</a><p style="color:rgba(255,255,255,.72);max-width:300px">Íslensk æfingadagbók fyrir ræktina og allt hitt.</p></div>
-    <div><h4>Appið</h4><ul><li><a href="app/">Opna appið</a></li><li><a href="#" data-install>Setja á heimaskjá</a></li><li><a href="#hjol">Nýtt í 3.15</a></li></ul></div>
+    <div><h4>Appið</h4><ul><li><a href="app/">Opna appið</a></li><li><a href="#" data-install>Setja á heimaskjá</a></li><li><a href="#hjol">Þyngdarhjólið</a></li></ul></div>
     <div><h4>Eiginleikar</h4><ul><li><a href="#raektin">Ræktin</a></li><li><a href="#framfarir">Framfarir</a></li><li><a href="#ithrottir">Íþróttir</a></li><li><a href="#arid">Árið</a></li><li><a href="#saman">Saman</a></li></ul></div>
     <div><h4>Hjálp</h4><ul><li><a href="#spurningar">Spurt og svarað</a></li><li><a href="#saman">Persónuvernd</a></li></ul></div>
   </div>
@@ -744,22 +752,36 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   /* 1. Stöngin: hvert skref bætir plötu á, þyngdin ýtir stönginni niður og talan fyllir bilið undir lóðunum */
   (s => {
     const PLATES = [['25', .062, 1], ['25', .062, 1], ['20', .053, 2], ['15', .043, 3], ['10', .035, 4], ['5', .027, 0]];   /* mynd, þykkt, bakgrunnur */
+    const STACK = matchMedia('(max-width:760px),(max-aspect-ratio:21/20)');   /* sími og skjár á hæð: texti efst, stöng, tala neðst. Annars texti vinstra megin. */
     const KG = [20, 70, 120, 160, 190, 210, 220], AX = .766, AY = .1226;   /* AX/AY: stefna stangarinnar á myndunum (dev/heimasida/plotur.py) */
     const c = s.querySelector('canvas'), g = c.getContext('2d'), num = s.querySelector('.tala'), txt = s.querySelector('.ord'), steps = [...txt.children], bgs = [...s.querySelectorAll('i')];
     const A = PLATES.map(() => ({ p: 0, v: 0 }));
-    let img = {}, ready = false, step = -1, kg = 20, y = 0, vy = 0, lift = 0, clip = 0, wd = 100, last = 0;
+    let img = {}, ready = false, key = '', G = null, step = -1, kg = 20, y = 0, vy = 0, lift = 0, clip = 0, wd = 100, last = 0;
     const setStep = k => {
       if (k === step) return;
       step = k; show(steps, k);
       const b = k === 0 || k >= 6 ? 0 : PLATES[k - 1][2];
       bgs.forEach((e, i) => e.style.opacity = i === b ? 1 : 0);
     };
+    /* Hvar hlutirnir standa. Reiknað aftur aðeins þegar glugginn breytist eða letrið er komið. */
+    const lay = (w, h) => {
+      const mob = STACK.matches, id = [w, h, mob].join(); if (id === key) return G;
+      key = id;
+      if (mob){ steps.forEach(e => e.style.top = ''); txt.style.top = ''; return G = { mob, k: h * .35 / .45, cx: w * .33, cy: h * .47, L: 10, R: 10 }; }
+      const M = txt.offsetLeft, L = M + txt.offsetWidth + w * .035, col = w - M - L, k = Math.min(h * 1.2, col * 1.3), cx = L + col / 2 - .06 * k, cy = h * .37;
+      /* textinn: á milli stangarinnar (þegar hún er sigin undan þyngdinni) og neðri brúnar, í lokin upp undir haus */
+      const a = Math.max(84, cy + h * .075 - (cx - M - txt.offsetWidth) * AY / AX + .03 * k + 14), b = h - Math.max(28, h * .055);
+      txt.style.top = '0'; const tops = steps.map(e => { const q = Math.max(84, Math.min(a + Math.max(0, b - a - e.offsetHeight) / 2, b - e.offsetHeight)); e.style.top = q + 'px'; return q; });
+      const end = steps.at(-1).offsetHeight, up = Math.max(80, h * .13);
+      return G = { mob, k, cx, cy, L, R: M, M, tops, up, big: Math.max(h * .46, up + end + h * .035) };
+    };
     const frame = t => {
       requestAnimationFrame(frame);
       if (!inView(s)) return;
+      lay(c.clientWidth, c.clientHeight);
       if (!ready){ setStep(cl(Math.floor(prog(s) * 8 + .28), 0, 7)); return; }   /* textarnir fylgja skruninu þótt myndirnar séu ekki komnar */
       const dt = Math.min(.04, (t - last) / 1000 || .016); last = t;
-      const { w, h, d } = fit(c, 2), P = prog(s) * 8, mob = w < 760, k = h * (mob ? .35 : .54) / .45, ease = r => RM ? 1 : 1 - Math.exp(-dt * r);
+      const { w, h, d } = fit(c, 2), P = prog(s) * 8, { mob, k, cx } = G, ease = r => RM ? 1 : 1 - Math.exp(-dt * r);
       setStep(cl(Math.floor(P + .28), 0, 7));
       A.forEach((a, i) => {
         const on = step > i, was = a.p;
@@ -769,12 +791,13 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
         if (was < 1 && a.p === 1) vy += 1.5 + i * .05;   /* höggið þegar platan lendir */
       });
       clip += ((step >= 6 ? 1 : 0) - clip) * ease(7);
-      const up = ss(7.3, 7.85, P); txt.classList.toggle('up', up > .3); lift += (up - lift) * ease(6);
+      const up = ss(7.3, 7.85, P); txt.classList.toggle('up', mob && up > .3); lift += (up - lift) * ease(6); if (Math.abs(up - lift) < .001) lift = up;
+      if (!mob) steps.at(-1).style.top = mix(G.tops.at(-1), G.up, lift).toFixed(1) + 'px';
       const want = KG[A.filter(a => a.p === 1).length]; kg += (want - kg) * ease(12); if (Math.abs(want - kg) < .5) kg = want;
-      const ty = (kg - 20) / 200 * (mob ? .05 : .075) - lift * .42;
+      const ty = (kg - 20) / 200 * (mob ? .05 : .075) - lift * (mob ? .42 : .3);
       vy = (vy + (ty - y) * 170 * dt) * Math.exp(-dt * 11); y = RM ? ty : y + vy * dt;
       /* lóðin */
-      const cx = w * (mob ? .33 : .56), cy = h * ((mob ? .47 : .37) + y), X = m => cx + m * AX * k, Y = m => cy + m * AY * k;
+      const cy = G.cy + h * y, X = m => cx + m * AX * k, Y = m => cy + m * AY * k;
       g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
       const put = (im, m) => { if (!im) return; const q = k / 2200, W = im.width * q, H = im.height * q; g.drawImage(im, X(m) - W / 2, Y(m) - H / 2, W, H); };
       const sleeve = m => {   /* endinn á stönginni aftur ofan á plötuna, svo hún virðist þrædd upp á */
@@ -786,15 +809,16 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
       PLATES.forEach(([n, th], i) => { const off = (1 - A[i].p) * 1.9; if (A[i].p > .002){ put(img[n], m + off); sleeve(m + off + th); } m += th; });
       if (clip > .01){ const o = m + (1 - clip) * .9; put(img.las, o); sleeve(o + .046); }
       /* talan */
-      const rest = Math.max(h * (mob ? .64 : .76), cy + 30), top = mix(mix(rest, cy + .235 * k + (mob ? 4 : 6), A[0].p), h * (mob ? .31 : .46), lift);
-      const under = mob ? lift * h * .3 : 0, gap = Math.max(40, h - top - 4 - under), str = String(Math.round(kg)), pad = mob ? 10 : 24, fw = w - pad * 2;
+      const rest = mob ? Math.max(h * .64, cy + 30) : cy + .13 * k, top = mix(mix(rest, cy + .235 * k + 4, mob ? A[0].p : ss(.55, 1, A[0].p)), mob ? h * .31 : G.big, lift);
+      const under = mob ? lift * h * .3 : mix(h * .045, h * .035 + 36, lift), gap = Math.max(40, h - top - (mob ? 4 : 0) - under), str = String(Math.round(kg)), pad = mob ? G.L : mix(G.L, G.M, lift), fw = w - pad - G.R;
       wd += (cl(fw / gap / (str.length * .0066), 50, 150) - wd) * (RM ? 1 : .2);
       num.style.fontStretch = wd.toFixed(1) + '%'; if (num.textContent !== str) num.textContent = str;
-      const sy = gap / 144, sx = fw / num.offsetWidth;   /* 144 = hæð tölustafs í 200 px letri */
-      num.style.transform = `translate(${pad}px,${(29 * sy - under).toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`; num.style.opacity = 1;
+      const sy = gap / (mob ? 144 : 138), sx = fw / num.offsetWidth;   /* tölustafur er 138 px hár í 200 px letri og grunnlínan 42,5 px ofan við neðri brún */
+      num.style.transform = `translate(${pad}px,${((mob ? 29 : 42.5) * sy - under).toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`; num.style.opacity = 1;
     };
     Promise.all(['bar', '25', '20', '15', '10', '5', 'las'].map(async k => { img[k] = await load(`myndir/lod/${k}.webp`).catch(() => null); }))
-      .then(() => document.fonts.load('900 200px Anybody').catch(() => {})).then(() => { ready = true; s.dataset.ready = 1; }).catch(() => {});
+      .then(() => document.fonts.load('900 200px Anybody').catch(() => {})).then(() => { ready = true; key = ''; s.dataset.ready = 1; }).catch(() => {});
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { key = ''; });
     setStep(0); requestAnimationFrame(frame);
   })(document.getElementById('lod'));
 

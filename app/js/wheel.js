@@ -243,7 +243,8 @@ export function createWheel(o){
       const a = (i - pos) * da, v = L[i], st = (L[i + 1] ?? v) - v || v - (L[i - 1] ?? v), every = mode === 'reps' || st <= 1 ? 5 : 10, big = Math.abs(v / every - Math.round(v / every)) < 1e-6;
       const fade = Math.max(0, 1 - Math.abs(a) / .66), past = i <= pos + .01; if (!fade) continue;
       g.save(); g.translate(cx, cy); g.rotate(a); g.globalAlpha = fade * (past ? 1 : .5); g.strokeStyle = col.ink; g.lineCap = 'round'; g.lineWidth = big ? 2.8 : 1.8; g.beginPath(); g.moveTo(0, -R + 9); g.lineTo(0, -R + (big ? 26 : 19)); g.stroke();
-      if (big){ g.globalAlpha = fade * .92; g.fillStyle = col.ink; g.font = `${Math.abs(a) < .02 ? 800 : 700} ${(13 + 4 * Math.max(0, 1 - Math.abs(i - pos) / 2.5)).toFixed(1)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(fmt(v), 0, -R + 44); }
+      const crowd = L[1] - L[0] >= every && (pos > .5 ? i === 0 : i === 1);   /* 0 og léttasta stöngin standa hlið við hlið: aðeins önnur talan er skrifuð */
+      if (big && !crowd){ g.globalAlpha = fade * .92; g.fillStyle = col.ink; g.font = `${Math.abs(a) < .02 ? 800 : 700} ${(13 + 4 * Math.max(0, 1 - Math.abs(i - pos) / 2.5)).toFixed(1)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(fmt(v), 0, -R + 44); }
       g.restore();
     }
     /* Punktar: síðast (blár) og metið (gylltur) */
