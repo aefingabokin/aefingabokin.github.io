@@ -1456,7 +1456,11 @@ function doneSet(secDone){
       st = { kg: bw ? Math.max(0, Math.round((bw + a) * 100) / 100) : Math.max(0, a), reps, add: a, ...(bw ? { bw } : {}) }; }
     else st = {kg: kg ?? 0, reps};
   }
-  if (draft.editSet != null){ const old = ex.sets[draft.editSet] || {}; ex.sets[draft.editSet] = { ...st, ...(old.type ? { type: old.type } : {}), ...(old.drops ? { drops: old.drops } : {}) }; draft.editSet = null; ex.touched = false; toast('Sett uppfært'); }
+  if (draft.editSet != null){ const old = ex.sets[draft.editSet] || {};
+    /* Síðasta vinnusett leiðrétt og næsta sett óbreytt tillaga út frá því: næsta sett fylgir leiðréttingunni */
+    const prev = draft.editPrev, was = curOf(ex, old);
+    if (prev && old.type !== 'warm' && !ex.sets.slice(draft.editSet + 1).some(x => x.type !== 'warm') && ['kg', 'reps', 'sec', 'mode'].every(k => String(prev[k] ?? '') === String(was[k] ?? ''))) draft.editPrev = null;
+    ex.sets[draft.editSet] = { ...st, ...(old.type ? { type: old.type } : {}), ...(old.drops ? { drops: old.drops } : {}) }; draft.editSet = null; ex.touched = false; toast('Sett uppfært'); }
   else if (draft.dropOf != null && ex.sets[draft.dropOf]){
     /* Drop: léttari þyngd í sama setti, engin hvíld */
     const base = ex.sets[draft.dropOf]; base.drops = base.drops || []; base.drops.push(st); ex.touched = false;
@@ -1479,11 +1483,10 @@ function doneSet(secDone){
   ex.cur = draft.editPrev || keptCur(ex, lw); draft.editPrev = null; saveDraft(); render();
 }
 /* Eftir vinnusett: hvíld hefst, eða í súpersetti farið beint í næstu æfingu hópsins */
-/* Næsta sett byrjar á sömu tölum og settið sem var skráð (í æfingaplani: sama þyngd og reps samkvæmt planinu) */
+/* Næsta sett byrjar á sömu tölum og settið sem var skráð, líka í æfingaplani (3.14.6; áður fóru reps aftur í tölu plansins) */
 function keptCur(ex, st){
   if (exKind(ex) === 'time') return { sec: ex.cur && ex.cur.sec ? ex.cur.sec : curOf(ex, st).sec };
-  const c = curOf(ex, st); if (ex.t && ex.t.reps != null) c.reps = String(ex.t.reps);
-  return c;
+  return curOf(ex, st);
 }
 function afterWorkSet(ex, st){
   ex.cur = keptCur(ex, st);
@@ -3109,7 +3112,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.14.5';
+const APP_VERSION = '3.14.6';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };

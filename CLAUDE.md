@@ -44,7 +44,9 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.14.5, CACHE v80)
+## Staða (útgáfa 3.14.6, CACHE v81)
+3.14.6: næsta sett heldur alltaf reps úr settinu sem var skráð, líka í æfingaplani (ósk Arons 26. des.; breytir 3.7.1).
+  Ef síðasta vinnusett er leiðrétt fylgir næsta sett með, nema notandinn hafi þegar breytt tölum þess.
 3.14.5: talnaborð appsins í öllum talnareitum (vegalengd, tími, púls, kaloríur, gufa, markmið, mælingar, PB, stillingar).
 - Nýr talnareitur: nota `kpf(tegund, einkvæmt id, hámark stafa)` í ui.js í stað þess að skrifa `inputmode`. Tegundir: `kg` (með −/+),
   `km`/`dec` (komma), `int`, `dur`/`sec` („:“). Aðeins `kg` og `reps` hafa skref. „Næsta“ finnur næsta talnareit í sama spjaldi (`kpFieldNext`).
@@ -168,8 +170,8 @@ Próf: dev/test-share.mjs.
   Hreyfingar og snertingu verður að skoða í alvöru Chrome (`playwright-core` með `hasTouch`, snerting um CDP
   `Input.dispatchTouchEvent`); innbyggði vafrinn í Claude frystir hreyfingar þegar hann er í bakgrunni.
 
-3.7.1: eftir skráð sett byrjar næsta sett á sömu tölum og voru skráðar (`keptCur`; í æfingaplani sama þyngd og reps
-samkvæmt plani). Áður var tekið sett frá síðustu æfingu eftir númeri og upphitunarsett talin með, sem gaf ranga þyngd
+3.7.1: eftir skráð sett byrjar næsta sett á sömu tölum og voru skráðar (`keptCur`; í æfingaplani giltu reps
+plansins fram að 3.14.6). Áður var tekið sett frá síðustu æfingu eftir númeri og upphitunarsett talin með, sem gaf ranga þyngd
 (t.d. 17,5 kg). `suggestion` telur nú aðeins vinnusett. Breyting á eldra setti (og hætt við) skilar tölunum sem voru í
 vinnslu (`draft.editPrev`) og eyðing setts endurstillir þær ekki.
 
