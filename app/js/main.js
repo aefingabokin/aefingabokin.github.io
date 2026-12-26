@@ -14,7 +14,8 @@ createFirebaseStore()
     document.body.dataset.gate = 'error';
     document.getElementById('view').innerHTML =
       '<div class="gate glass"><h1>Náði ekki að ræsa appið</h1><p>Athugaðu netsambandið og reyndu aftur.</p>' +
-      '<button class="cta" onclick="location.reload()">Reyna aftur</button></div>';
+      '<button class="cta" id="again">Reyna aftur</button></div>';
+    document.getElementById('again').addEventListener('click', () => location.reload());   /* öryggisstefna síðunnar (CSP) leyfir ekki onclick í HTML */
   });
 
 if ('serviceWorker' in navigator) {

@@ -794,6 +794,7 @@ export const I18N_EN = {
 "Íþróttir sem birtast við skráningu": "Sports shown when logging",
 "Íþróttirnar": "The sports",
 "Óvistuð skráning hverfur. Skrá út samt?": "Unsaved entries will be lost. Sign out anyway?",
+"Síðustu breytingar hafa ekki náð að sendast, líklega vegna netsins. Ef þú skráir þig út núna tapast þær. Skrá út samt?": "Your latest changes haven't been sent yet, probably because of the connection. If you sign out now they will be lost. Sign out anyway?",
 "Öll": "All",
 "Öll gögnin þín í einni skrá. Má lesa aftur inn í appið.": "All your data in one file. Can be imported back into the app.",
 "Úr prufuútgáfunni eða eldra afriti": "From the trial version or an older backup",

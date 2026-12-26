@@ -22,6 +22,7 @@ ui = ui.replace(anchor, "window.__demo = { gate: g => { closeSheet(); gate = g; 
 store = open('dev/demo_store.js').read(); nav = open('dev/demo_nav.js').read()
 h = re.sub(r'\s*<link rel="manifest"[^>]*>', '', h); h = re.sub(r'\s*<link rel="icon"[^>]*>', '', h); h = re.sub(r'\s*<link rel="apple-touch-icon"[^>]*>', '', h)
 h = h.replace('<script type="module" src="js/main.js"></script>', '')
+h = re.sub(r'<!-- Öryggisstefna.*?-->\s*<meta http-equiv="Content-Security-Policy"[^>]*>\n', '', h, flags=re.S)   # sýnishornið er ein skrá með kóðanum inni í sér
 # Sérstakt CSS sýnishornsins er sótt úr eldra úttaki ef það er til (annars ekkert)
 try:
     m = re.search(r'/\* Sýnishorn \*/.*?(?=</style>)', open('./dev/out/aefingabokin-synishorn.html').read(), re.S)

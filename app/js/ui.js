@@ -622,7 +622,7 @@ function render(){
   who.hidden = ui.tab === 'settings';
   $('#settingsBtn').hidden = ui.tab === 'settings';
   document.querySelectorAll('.tabs button').forEach(b => { b.hidden = settings.tabsHidden.includes(b.dataset.tab); });
-  who.innerHTML = state.profiles.map(p => `<button data-pid="${p.id}" aria-pressed="${p.id === state.active}">${avatar(p.id, 28, pname(p.id))}${esc(pname(p.id))}</button>`).join('');
+  who.innerHTML = state.profiles.map(p => `<button data-pid="${esc(p.id)}" aria-pressed="${p.id === state.active}">${avatar(p.id, 28, pname(p.id))}${esc(pname(p.id))}</button>`).join('');
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
   { const tb = document.querySelector('.tabs'); if (tb) tabInd(tb); }
   try {
@@ -804,7 +804,7 @@ function renderHome(){
   const now = new Date(), ws = addDays(weekStart(now), ui.weekOffset * 7), we = addDays(ws, 6);
   const days = [...Array(7)].map((_, i) => ymd(addDays(ws, i))), t = today();
   const title = ui.weekOffset === 0 ? (state.profiles.length > 1 ? 'Vikan okkar' : 'Vikan') : `${ws.getDate()}. ${MON[ws.getMonth()]} – ${we.getDate()}. ${MON[we.getMonth()]}`;
-  const rows = state.profiles.map(p => `<button class="wname" data-profile="${p.id}">${avatar(p.id, 22, pname(p.id))}<span>${esc(pname(p.id))}</span></button>` + days.map(d => {
+  const rows = state.profiles.map(p => `<button class="wname" data-profile="${esc(p.id)}">${avatar(p.id, 22, pname(p.id))}<span>${esc(pname(p.id))}</span></button>` + days.map(d => {
     const ss = state.sessions.filter(s => s.profileId === p.id && s.date === d);
     return weekCell(ss, d === t, pname(p.id), d, p.id);
   }).join('')).join('');
@@ -1954,8 +1954,8 @@ function renderProgress(){
       const avgRel = last5.length ? last5.reduce((a, s) => a + relOf(s), 0) / last5.length : null;
       const withLong = range.filter(s => s.longest), longest = withLong.length ? withLong.reduce((m, s) => s.longest > m.longest ? s : m) : null;
       const relSeries = r18.filter(s => relOf(s) != null);
-      const bestTxt = s => s ? `${s.par ? fmtRel(relOf(s)) : `${s.score} högg`}` : '–';
-      const bestSub = s => s ? `${s.score} högg${s.par ? ` á par ${s.par}` : ''}${s.course ? `, ${esc(s.course)}` : ''}, ${fmtDate(s.date)}` : '';
+      const bestTxt = s => s ? `${s.par ? fmtRel(relOf(s)) : `${esc(s.score)} högg`}` : '–';
+      const bestSub = s => s ? `${esc(s.score)} högg${s.par ? ` á par ${esc(s.par)}` : ''}${s.course ? `, ${esc(s.course)}` : ''}, ${fmtDate(s.date)}` : '';
       body = `${chips}${all.length ? `
         ${relSeries.length > 1 ? `<div class="chart glass">${lineChart(relSeries.map(s => ({ label: fmtShort(s.date), a: relOf(s) })), { color: tc('golf'), unit: 'högg yfir pari', dec: 0, aria: 'Högg miðað við par, 18 holur', allowNeg: true, goal: 0 })}</div>
           <div class="tiny" style="margin-top:6px">Högg miðað við par á 18 holum. Lægra er betra, brotna línan er par.</div>` : ''}
@@ -2180,13 +2180,14 @@ const challengeValue = (c, list) => list.filter(s => s.date >= c.start && s.date
 function loadPerson(uid){
   if (people[uid] && people[uid].loaded) return;
   people[uid] = { ...(people[uid] || {}), loaded: true };
-  Store.getPerson(uid).then(p => { if (p){ people[uid] = { ...people[uid], ...p, loaded: true }; softRender(); } }).catch(() => {});
+  Store.getPerson(uid).then(p => { if (p){ people[uid] = { ...people[uid], ...cleanPerson(p), loaded: true }; softRender(); } }).catch(() => {});
 }
 /* Aðeins áskoranir frá þér, maka og vinum. Hver sem er getur skráð hvern sem er í áskorun, og appið sendir framvinduna sjálfkrafa:
    án þessa gæti ókunnugur séð æfingatölur þess sem hann skráir. */
 function knownChallenges(){
-  const ok = new Set([me.uid, ...circle()]), day = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-  challenges = chAll.filter(c => ok.has(c.owner) && day(c.start) && day(c.end));
+  const ok = new Set([me.uid, ...circle()]);
+  challenges = objs(chAll).filter(c => ok.has(c.owner) && isDay(c.start) && isDay(c.end) && Array.isArray(c.members))
+    .map(c => { if (!has_(METRICS, c.metric)) c.metric = 'sessions'; c.members = c.members.filter(m => typeof m === 'string'); if (!isObj(c.names)) c.names = {}; if (!isObj(c.progress)) c.progress = {}; return fixNums(fixStrs(c, ['title']), ['target']); });
 }
 /* Áskrift sem var hafnað (t.d. vinátta samþykkt en ekki komin á netþjóninn) er reynd aftur, annars sæist vinurinn ekki fyrr en eftir endurræsingu */
 let subTries = {};
@@ -2198,7 +2199,7 @@ function refreshSharedSubs(){
   want.forEach(u => {
     if (sharedUnsubs[u]) return;
     sharedUnsubs[u] = Store.subscribeShared(u, u === me.uid ? null : since, list => {
-      shared[u] = list; delete subTries[`s${u}`];
+      shared[u] = cleanActs(list); delete subTries[`s${u}`];
       if (u === me.uid){ ownSharedLoaded = true; scheduleSync(); }
       softRender();
     }, e => { console.warn('shared', u, e); delete sharedUnsubs[u]; retrySub(`s${u}`, refreshSharedSubs); });
@@ -2208,10 +2209,12 @@ function refreshSharedSubs(){
 function attachSocial(){
   if (!Store.subscribeSocial) return;
   socialUnsub = Store.subscribeSocial(me.uid, d => {
-    social.incoming = d.incoming || []; social.outgoing = d.outgoing || [];
+    social.incoming = objs(d.incoming).map(r => fixStrs(r, ['from', 'fromName'])); social.outgoing = objs(d.outgoing).map(r => fixStrs(r, ['to']));
     social.friends = (d.friendships || []).map(f => ({ fid: f.id, uid: (f.members || []).find(x => x !== me.uid) })).filter(f => f.uid);
     social.incoming.forEach(r => { if (!people[r.from]) people[r.from] = { name: r.fromName }; loadPerson(r.from); });
     social.friends.forEach(f => loadPerson(f.uid));
+    /* Beiðni sem er orðin að vináttu á ekki að sitja eftir: með henni gæti vinur sem þú fjarlægir tengst þér aftur án þess að spyrja */
+    if (d.friendships && d.outgoing) social.outgoing = social.outgoing.filter(r => { const done = social.friends.some(f => f.uid === r.to); if (done) Store.cancelRequest(me.uid, r.to).catch(() => {}); return !done; });
     social.outgoing.forEach(r => loadPerson(r.to));
     refreshSharedSubs(); softRender();
   }, e => console.warn('social', e));
@@ -2431,7 +2434,7 @@ async function openFriendInvite(code){
     if (!target || target === me.uid) return openAddFriend(code);
     if (social.friends.some(f => f.uid === target)) return toast('Þið eruð nú þegar vinir');
     const p = Store.getPerson ? await Store.getPerson(target) : null;
-    people[target] = { ...(people[target] || {}), ...(p || {}), loaded: true };
+    people[target] = { ...(people[target] || {}), ...(p ? cleanPerson(p) : {}), loaded: true };
     openSheet('Vinabeiðni', `<div class="invite">${avatar(target, 88)}<div class="pname">${esc(nameOf(target))}</div><div class="muted">bauð þér að vera með í Æfingabókinni</div></div>
       <p class="muted" style="text-align:center">Þegar þið eruð orðin vinir sjáið þið vikuna hjá hvort öðru, getið hrósað og keppt í áskorunum.</p>
       <button class="cta" data-act="invitesend" data-uid="${esc(target)}">Senda vinabeiðni</button>
@@ -2643,11 +2646,13 @@ const progressSeg = () => `<div class="seg4 seg5 glass">${[['goals', 'Markmið']
 
 /* ---------- Útflutningur gagna ---------- */
 const XLSX_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+const SRI = { [XLSX_SRC]: 'sha512-r22gChDnGvBylk90+2e/ycr3RVrDi8DIOkIGNhJlKfuyQM4tIRAI062MaV8sfjQKYVGjOBaZBOA87z+IhZE9DA==' };
 const scriptLoads = {};
 function loadScript(src, globalName){
   if (window[globalName]) return Promise.resolve(window[globalName]);
   return scriptLoads[src] || (scriptLoads[src] = new Promise((res, rej) => {
     const el = document.createElement('script'); el.src = src; el.async = true;
+    if (SRI[src]){ el.integrity = SRI[src]; el.crossOrigin = 'anonymous'; }   /* vafrinn neitar að keyra skrána ef henni hefur verið breytt */
     el.onload = () => window[globalName] ? res(window[globalName]) : rej(new Error('script'));
     el.onerror = () => { delete scriptLoads[src]; rej(new Error('script')); };
     document.head.appendChild(el);
@@ -2704,6 +2709,8 @@ function toCsv(t, fmt){
   const cell = v => {
     if (v == null) return '';
     let s = typeof v === 'number' ? (is ? String(v).replace('.', ',') : String(v)) : String(v);
+    /* Excel keyrir texta sem byrjar svona sem formúlu (athugasemd frá maka eða úr afriti); úrfellingarmerki fremst gerir hann að texta */
+    if (typeof v !== 'number' && (/^[=@\t\r]/.test(s) || /^[+-](?![\d.,: ]*( ?[a-z]{1,3})?$)/i.test(s))) s = `'${s}`;
     if (s.includes(sep) || /["\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   };
@@ -3092,12 +3099,12 @@ function syncGoals(){
 }
 function attachGoals(){
   if (!Store.subscribeGoals || myGoalsUnsub) return;
-  myGoalsUnsub = Store.subscribeGoals(me.uid, true, list => { myGoals = list; myGoalsLoaded = true; scheduleSync(); softRender(); }, e => console.warn('goals', e));
+  myGoalsUnsub = Store.subscribeGoals(me.uid, true, list => { myGoals = cleanGoals(list); myGoalsLoaded = true; scheduleSync(); softRender(); }, e => console.warn('goals', e));
 }
 function refreshGoalSubs(){
   if (!Store.subscribeGoals) return;
   const want = new Set(circle().filter(u => u !== me.uid));
-  want.forEach(u => { if (!goalUnsubs[u]) goalUnsubs[u] = Store.subscribeGoals(u, false, list => { goalsBy[u] = list; delete subTries[`g${u}`]; softRender(); }, e => { console.warn('goals', u, e); delete goalUnsubs[u]; retrySub(`g${u}`, refreshGoalSubs); }); });
+  want.forEach(u => { if (!goalUnsubs[u]) goalUnsubs[u] = Store.subscribeGoals(u, false, list => { goalsBy[u] = cleanGoals(list); delete subTries[`g${u}`]; softRender(); }, e => { console.warn('goals', u, e); delete goalUnsubs[u]; retrySub(`g${u}`, refreshGoalSubs); }); });
   Object.keys(goalUnsubs).forEach(u => { if (!want.has(u)){ goalUnsubs[u](); delete goalUnsubs[u]; delete goalsBy[u]; } });
 }
 function detachGoals(){
@@ -3295,7 +3302,7 @@ function watchComments(owner, sid, onUpdate){
   if (commentSub){ commentSub(); commentSub = null; }
   commentKey = key;
   if (!Store.subscribeComments) return;
-  commentSub = Store.subscribeComments(owner, sid, list => { commentsBy[key] = list; onUpdate(); }, e => console.warn('comments', e));
+  commentSub = Store.subscribeComments(owner, sid, list => { commentsBy[key] = cleanNotes(list); onUpdate(); }, e => console.warn('comments', e));
 }
 function stopComments(){ if (commentSub){ commentSub(); commentSub = null; } commentKey = null; }
 function quickReplies(a, own){
@@ -3367,7 +3374,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.16.4';
+const APP_VERSION = '3.16.5';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -3575,8 +3582,8 @@ function openPbEntry(key, custom){
   pbPick = def;
   const best = pbBest(pbHistory(draft.profileId, def.key, draft.id)), cur = (draft.prs || []).find(p => p.key === def.key);
   const inp = def.kind === 'rounds'
-    ? `<div class="fgrid"><div class="ff"><label for="pbr">Umferðir</label><input class="in big" id="pbr" ${kpf('int', 'pbr')} value="${cur ? cur.rounds : ''}"></div>
-       <div class="ff"><label for="pbx">Aukareps</label><input class="in big" id="pbx" ${kpf('int', 'pbx')} value="${cur && cur.reps ? cur.reps : ''}"></div></div>`
+    ? `<div class="fgrid"><div class="ff"><label for="pbr">Umferðir</label><input class="in big" id="pbr" ${kpf('int', 'pbr')} value="${cur ? esc(cur.rounds) : ''}"></div>
+       <div class="ff"><label for="pbx">Aukareps</label><input class="in big" id="pbx" ${kpf('int', 'pbx')} value="${cur && cur.reps ? esc(cur.reps) : ''}"></div></div>`
     : `<div class="ff"><label for="pbv">${PB_KIND[def.kind]}</label><div class="unitwrap"><input class="in big" id="pbv" ${kpf(def.kind === 'time' ? 'dur' : def.kind === 'kg' ? 'kg' : 'int', 'pbv')} placeholder="${def.kind === 'time' ? 't.d. 4:32' : def.kind === 'kg' ? 't.d. 70' : 't.d. 25'}" value="${cur ? (def.kind === 'time' ? fmtDur(cur.value) : fmtIn(cur.value)) : ''}">
        <span class="unit">${def.kind === 'kg' ? 'kg' : def.kind === 'time' ? 'mm:ss' : 'reps'}</span></div></div>`;
   openSheet(def.name, `<div class="pbhead">🏆</div>${inp}
@@ -4752,7 +4759,7 @@ function renderSettings(){
         <div class="acts"><button class="btn primary" data-act="photopick">${photoOf(me.uid) ? 'Skipta um mynd' : 'Velja mynd'}</button>
           ${photoOf(me.uid) ? `<button class="btn ghost danger" data-act="photoremove">Fjarlægja mynd</button>` : `<span class="tiny">Annars birtist upphafsstafurinn þinn</span>`}</div></div>
       ${state.profiles.map((p, i) => `<div class="sitem"><label class="slabel" for="pn${i}" style="display:block">${p.id === me.uid ? 'Nafnið þitt' : 'Nafn maka'}</label>
-        <div style="padding:0 16px 14px"><input class="in" id="pn${i}" data-pidname="${p.id}" value="${esc(p.name)}"></div></div>`).join('')}
+        <div style="padding:0 16px 14px"><input class="in" id="pn${i}" data-pidname="${esc(p.id)}" value="${esc(p.name)}"></div></div>`).join('')}
       <div style="padding:12px 16px"><button class="btn primary block" data-act="savenames">Vista nöfn</button></div>
     </div>
 
@@ -4887,7 +4894,7 @@ function importFile(e){
       const d = JSON.parse(r.result);
       if (!Array.isArray(d.sessions) || !Array.isArray(d.profiles)) throw 0;
       importData = d;
-      const opts = sel => `<option value="">Sleppa</option>` + state.profiles.map(p => `<option value="${p.id}" ${p.id === sel ? 'selected' : ''}>${esc(pname(p.id))}</option>`).join('');
+      const opts = sel => `<option value="">Sleppa</option>` + state.profiles.map(p => `<option value="${esc(p.id)}" ${p.id === sel ? 'selected' : ''}>${esc(pname(p.id))}</option>`).join('');
       openSheet('Hver á hvaða æfingar?', `<p class="muted" style="margin-top:0">Í afritinu eru ${d.sessions.length} æfingar. Veldu hvert þær eiga að fara.</p>
         ${d.profiles.map((p, i) => { const n = d.sessions.filter(s => s.profileId === p.id).length;
           const guess = (state.profiles.find(q => (q.name || '').trim().toLowerCase() === (p.name || '').trim().toLowerCase()) || state.profiles[i] || {}).id;
@@ -4959,31 +4966,65 @@ function clearParam(name){
   try { const u = new URL(location.href); u.searchParams.delete(name); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch(e){}
 }
 function clearJoinParam(){ joinTarget = null; clearParam('join'); }
-/* Gögn úr afriti eða síma maka: reitir sem fara beint í HTML (tegund setts, súpersett, tölur plansins) eru aðeins teknir á réttu formi */
-function cleanSess(x){
-  (Array.isArray(x.exercises) ? x.exercises : []).forEach(e => {
-    if (!e) return; if (e.ss != null && !/^[A-H]$/.test(e.ss)) delete e.ss;
-    if (e.t && typeof e.t === 'object'){ ['sets', 'lo', 'hi', 'rest', 'kg', 'reps'].forEach(k => { if (e.t[k] != null && typeof e.t[k] !== 'number') e.t[k] = num(e.t[k]); });
-      if (e.t.trend && !/^[+−-]?[\d.,]+ kg$/.test(e.t.trend)) e.t.trend = ''; }
-    (Array.isArray(e.sets) ? e.sets : []).forEach(st => { if (st && st.type != null && !['warm', 'drop', 'fail'].includes(st.type)) delete st.type; });
+/* ---------- Hreinsun gagna sem koma að utan ----------
+   Maki, vinir og afrit (JSON) geta skrifað hvað sem er í reitina: öryggisreglurnar sjá aðeins hver skrifar, ekki innihaldið. Hér verða tölureitir
+   alltaf tölur, textareitir alltaf texti og tegundir aðeins þær sem appið þekkir, um leið og gögnin berast. Þannig kemst HTML ekki inn í gegnum reit
+   sem á að vera tala, og gölluð gögn frá einum fella ekki skjáinn hjá öðrum. Texti er auk þess alltaf settur í HTML með `esc`. Próf: dev/test-oryggi.mjs. */
+const has_ = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), isDay = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+const objs = l => Array.isArray(l) ? l.filter(isObj) : [];
+function fixNums(o, keys){ keys.forEach(k => { if (o[k] != null && typeof o[k] !== 'number') o[k] = num(o[k]); }); return o; }
+function fixStrs(o, keys){ keys.forEach(k => { if (o[k] != null && typeof o[k] !== 'string') o[k] = typeof o[k] === 'object' ? '' : String(o[k]); if (o[k] in {}) o[k] = ''; }); return o; }
+const ACT_NUM = ['distance', 'durationMin', 'avgHr', 'elevation', 'runs', 'rounds', 'score', 'par', 'points', 'balls', 'longest', 'resTime', 'resRounds', 'resReps', 'exerciseCount', 'setCount', 'volume'];
+const ACT_STR = ['type', 'sub', 'title', 'notes', 'result', 'course', 'pool', 'box', 'grade', 'wod', 'wodDesc', 'wodFormat', 'resScore', 'rx', 'pb', 'intensity', 'effort', 'effortAuto', 'createdAt', 'source'];
+function cleanExs(list){
+  return objs(list).map(e => {
+    fixStrs(e, ['exId', 'name', 'note']);
+    if (e.ss != null && !/^[A-H]$/.test(e.ss)) delete e.ss;
+    if (isObj(e.t)){ fixNums(e.t, ['sets', 'lo', 'hi', 'rest', 'kg', 'reps']); if (e.t.trend && !/^[+−-]?[\d.,]+ kg$/.test(e.t.trend)) e.t.trend = ''; } else delete e.t;
+    e.sets = objs(e.sets).map(st => { fixNums(st, ['kg', 'reps', 'sec', 'add', 'bw']); if (st.type != null && !['warm', 'drop', 'fail'].includes(st.type)) delete st.type; return st; });
+    return e;
   });
+}
+/* Æfing (eigin, maka eða úr afriti) og yfirlit æfingar frá vini: sömu reitir */
+function cleanSess(x){
+  fixNums(x, ACT_NUM); fixStrs(x, ACT_STR); if (!x.type) x.type = 'other';
+  if (x.intensity && !has_(INTENSITY, x.intensity)) x.intensity = null;
+  if (x.effort && !has_(EFFORT, x.effort)) x.effort = null;
+  if (x.effortAuto && !has_(EFFORT, x.effortAuto)) delete x.effortAuto;
+  if (x.wodFormat && !has_(WOD_FORMATS, x.wodFormat)) x.wodFormat = null;
+  if (x.prs != null) x.prs = objs(x.prs).map(p => { fixStrs(p, ['key', 'name']); p.key = p.key || ''; if (!has_(PB_KIND, p.kind)) p.kind = 'reps'; return fixNums(p, ['value', 'rounds', 'reps']); });
+  if (x.spa != null) x.spa = objs(x.spa).filter(t => has_(SPA, t.kind)).map(t => fixNums(t, ['min', 'n']));
+  if (x.cardio != null) x.cardio = objs(x.cardio).map(c => { if (!has_(MACHINES, c.machine)) c.machine = 'other'; if (!has_(CARDIO_WHEN, c.when)) c.when = 'pre'; return fixNums(c, ['min', 'dist', 'kcal']); });
+  if (x.stretch != null) x.stretch = isObj(x.stretch) ? fixNums(x.stretch, ['min']) : null;
+  if (x.plan != null){ if (isObj(x.plan)){ fixStrs(x.plan, ['goal', 'level', 'combo']); x.plan.groups = (Array.isArray(x.plan.groups) ? x.plan.groups : []).filter(g => has_(GROUPS, g)); } else delete x.plan; }
+  if (x.exercises != null) x.exercises = cleanExs(x.exercises);
+  if (x.detail != null){ if (isObj(x.detail)){ fixStrs(x.detail, ['notes', 'wodDesc']); if (x.detail.exercises != null) x.detail.exercises = cleanExs(x.detail.exercises); } else x.detail = null; }
+  if (x.kudos != null && !isObj(x.kudos)) x.kudos = {};
   return x;
 }
+const cleanActs = l => objs(l).filter(x => isDay(x.date)).map(cleanSess);   /* án dagsetningar er ekki hægt að sýna æfingu */
+const cleanGoals = l => objs(l).map(g => { fixStrs(g, ['type', 'activity', 'metric', 'exId', 'exName', 'text', 'status', 'achievedAt', 'deadline', 'start', 'end']); fixNums(g, ['kg', 'reps', 'target', 'distance', 'timeMin']);
+  if (g.tags != null) g.tags = (Array.isArray(g.tags) ? g.tags : []).filter(t => typeof t === 'string'); if (g.kudos != null && !isObj(g.kudos)) g.kudos = {}; if (g.progress != null && !isObj(g.progress)) g.progress = {}; return g; });
+const cleanNotes = l => objs(l).filter(c => typeof c.at === 'string' && !isNaN(new Date(c.at))).map(c => fixStrs(c, ['from', 'name', 'text', 'what', 'sid', 'kind']));
+const PHOTO_OK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+const cleanPerson = p => { fixStrs(p, ['name', 'code']); if (p.photo != null && !(typeof p.photo === 'string' && PHOTO_OK.test(p.photo))) delete p.photo; return p; };
 function applyData(data){
   if (data.household){
     household = data.household;
-    const profs = household.profiles || {};
+    const profs = household.profiles = isObj(household.profiles) ? household.profiles : {};
+    Object.keys(profs).forEach(k => { if (isObj(profs[k])) fixStrs(profs[k], ['name', 'visibility', 'shareFrom']); else delete profs[k]; });
     state.profiles = (household.members || []).map(id => ({id, name: (profs[id] && profs[id].name) || ''}));
   }
-  if (data.sessions) state.sessions = data.sessions.map(cleanSess);
-  if (data.exercises) state.customExercises = data.exercises.map(e => ({...e, custom: true, g: e.g || 'Mínar æfingar'}));
+  if (data.sessions) state.sessions = cleanActs(data.sessions);
+  if (data.exercises) state.customExercises = objs(data.exercises).map(e => fixStrs({...e, custom: true}, ['name', 'g', 'alias', 'kind'])).filter(e => e.name).map(e => ({...e, g: e.g || 'Mínar æfingar'}));
   if (me) state.profiles.forEach(p => { if (p.id !== me.uid && Store.getPerson) loadPerson(p.id); });
   const saved = LS.get(activeKey());
   state.active = state.profiles.some(p => p.id === saved) ? saved : me.uid;
 }
 function attach(tab){
   attachGoals();
-  if (Store.subscribeInbox && !inboxUnsub) inboxUnsub = Store.subscribeInbox(me.uid, list => { inbox = list; if (ui.tab === 'home') softRender(); }, e => console.warn('inbox', e));
+  if (Store.subscribeInbox && !inboxUnsub) inboxUnsub = Store.subscribeInbox(me.uid, list => { inbox = cleanNotes(list); if (ui.tab === 'home') softRender(); }, e => console.warn('inbox', e));
   if (Store.subscribeMeasurements && !measUnsub)
     measUnsub = Store.subscribeMeasurements(me.uid, list => { measurements = list; if (ui.tab === 'progress' || ui.tab === 'settings') softRender(); }, e => console.warn('measurements', e));
   draft = loadDraft();
@@ -5102,7 +5143,10 @@ document.addEventListener('click', async e => {
     case 'authmode': { const f = $('#au_email'); if (f) authEmail = f.value.trim(); const n = $('#au_name'); if (n) pendingName = n.value.trim();
       authMode = d.m; authErr = ''; authInfo = ''; authShowPw = false; render(); const first = view.querySelector('input'); if (first && d.m !== 'start') first.focus(); break; }
     case 'pwtoggle': { const pw = $('#au_pw'); authShowPw = !authShowPw; if (pw){ pw.type = authShowPw ? 'text' : 'password'; } b.textContent = authShowPw ? 'Fela' : 'Sýna'; b.setAttribute('aria-label', authShowPw ? 'Fela lykilorð' : 'Sýna lykilorð'); break; }
-    case 'signout': closeSheet(); if (draft && isNewDraft() && !confirm('Óvistuð skráning hverfur. Skrá út samt?')) break; authMode = 'start'; authErr = ''; authInfo = ''; await Store.signOut(); break;
+    case 'signout': closeSheet(); if (draft && !confirm('Óvistuð skráning hverfur. Skrá út samt?')) break;
+      /* Útskráning eyðir gögnunum úr tækinu (store.js), líka því sem hefur ekki náð að sendast */
+      if (Store.allSent && !await Store.allSent() && !confirm('Síðustu breytingar hafa ekki náð að sendast, líklega vegna netsins. Ef þú skráir þig út núna tapast þær. Skrá út samt?')) break;
+      authMode = 'start'; authErr = ''; authInfo = ''; draft = null; saveDraft(); await Store.signOut(); break;
     case 'reload': location.reload(); break;
     case 'dropdraft': if (confirm('Henda æfingunni sem var í vinnslu?')){ draft = null; saveDraft(); ui.tab = 'home'; render(); window.scrollTo(0, 0); } break;
     case 'create': case 'join': {

@@ -54,7 +54,16 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.16.4, CACHE v88)
+## Staða (útgáfa 3.16.5, CACHE v89)
+3.16.5: öryggisyfirferð. Próf: dev/test-oryggi.mjs (49 próf í allt, 44 standast, sömu fimm þekktar falla).
+- Gögn að utan (maki, vinir, afrit) eru hreinsuð um leið og þau berast: `cleanActs`/`cleanSess`, `cleanExs`, `cleanGoals`, `cleanNotes`, `cleanPerson` í ui.js. Reglurnar í Firebase sjá hver skrifar, ekki
+  hvað stendur í reitunum. **Nýr reitur á æfingu sem fer í HTML þarf að fara í `ACT_NUM`/`ACT_STR` eða fá sína hreinsun**, og texti fer alltaf um `esc`. Áður komst HTML inn um `par` og `score` í golfi.
+- Öryggisstefna (CSP) í `<meta>` efst í `app/index.html` og `admin/index.html`: aðeins kóði af eigin síðu, Firebase, Google-innskráningu og Excel-hlutanum keyrir. **Ný ytri slóð þarf að fara í stefnuna.**
+  Skriftan neðst í `app/index.html` er leyfð með sha256-gildi: ef henni er breytt fellur prófið og skrifar rétta gildið. Enginn `onclick` í HTML. Sýnishornið er án stefnunnar (build_demo.py).
+- Útskráning eyðir afriti gagnanna úr vafranum (`WIPE` í store.js) og drögum, og varar við ef eitthvað hefur ekki náð að sendast (`allSent`). Áður lágu allar æfingar og mælingar eftir í tækinu.
+- Vinabeiðni sem er orðin að vináttu er eytt, annars gat sá sem var fjarlægður stofnað vináttuna aftur óspurður. Excel-hlutinn er með heilleikapróf (`SRI`). Texti í CSV verður ekki að formúlu.
+- Bíður ákvörðunar Arons: slíta tengingu við maka (fyrrverandi maki heldur aðgangi), eyða aðgangi, og hertar reglur (hætta í áskorun og ganga í heimili ættu aðeins að breyta eigin reitum;
+  stærðarmörk á hrós, nöfn og ábendingar). Reglurnar þarf að prófa í hermi (vantar Java) og Aron setur línurnar sjálfur inn.
 3.16.4: innbyggðir vafrar í öðrum öppum (Instagram, Facebook, Messenger, Threads, TikTok, Snapchat, LinkedIn og óþekkt „webview“). Þar lokar Google á innskráningu og ekki er hægt að
 setja appið á heimaskjá. Þetta á við um þá sem smella á auglýsingu og um vina- og makaboð sem eru opnuð í Messenger.
 - `js/vafri.js`: `inApp()` (null í venjulegum vafra og í uppsettu appi) og `outsideUrl()` (`x-safari-https:` í iPhone, `intent:` í Android). Engin örugg leið er til að opna vafrann sjálfkrafa,

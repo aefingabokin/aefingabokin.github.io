@@ -26,6 +26,13 @@ import { firebaseConfig } from './firebase-config.js';
 const V = '10.12.2'; // Fest útgáfa af Firebase JS SDK
 const CDN = `https://www.gstatic.com/firebasejs/${V}`;
 
+/* Útskráning hreinsar tækið: Firestore geymir afrit af öllum æfingum, mælingum og markmiðum í vafranum (svo appið virki án nets) og það
+   lá þar áfram eftir útskráningu, læsilegt þeim sem notar tölvuna eða símann næst. Afritinu er aðeins hægt að eyða áður en gagnagrunnurinn
+   fer í gang, svo útskráning setur þetta merki, endurræsir síðuna og `wipeLocal` eyðir afritinu í ræsingunni. */
+const WIPE = 'aefingabokin.wipe';
+const flag = { get(){ try { return localStorage.getItem(WIPE); } catch(e){ return null; } }, set(on){ try { on ? localStorage.setItem(WIPE, '1') : localStorage.removeItem(WIPE); } catch(e){} } };
+const within = (p, ms) => Promise.race([Promise.resolve(p).then(() => true, () => false), new Promise(r => setTimeout(r, ms, false))]);
+
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 function makeCode(){
   const r = new Uint32Array(6); crypto.getRandomValues(r);
@@ -56,6 +63,11 @@ export async function createFirebaseStore(){
   } catch (e) {
     db = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
   }
+  if (flag.get()){
+    await within(auth.authStateReady(), 3000);
+    /* Einhver skráður inn (t.d. í öðrum flipa): afritið er hans og ósend skráning gæti verið í því */
+    if (auth.currentUser || await within(F.clearIndexedDbPersistence(db), 4000)) flag.set(false);
+  }
 
   const hhRef = hid => F.doc(db, 'households', hid);
   const sessCol = hid => F.collection(db, 'households', hid, 'sessions');
@@ -64,8 +76,12 @@ export async function createFirebaseStore(){
   return {
     configured: true,
 
-    onAuthChange(cb){ return A.onAuthStateChanged(auth, u => cb(u ? { uid: u.uid, name: u.displayName || '', email: u.email || '',
-      emailVerified: !!u.emailVerified, provider: ((u.providerData || [])[0] || {}).providerId || 'password' } : null)); },
+    onAuthChange(cb){ let had = false;
+      return A.onAuthStateChanged(auth, u => {
+        if (!u && had) return location.reload();   /* skráð út hér eða í öðrum flipa: gagnagrunnurinn þarf að ræsast upp á nýtt og tækið hreinsast þá um leið */
+        had = !!u; if (u) flag.set(false);
+        cb(u ? { uid: u.uid, name: u.displayName || '', email: u.email || '',
+          emailVerified: !!u.emailVerified, provider: ((u.providerData || [])[0] || {}).providerId || 'password' } : null); }); },
     /* Staðfesting netfangs (aðeins fyrir aðgang með netfangi og lykilorði) */
     resendVerification(){ return auth.currentUser ? A.sendEmailVerification(auth.currentUser) : Promise.resolve(); },
     async refreshUser(){ if (!auth.currentUser) return false; await auth.currentUser.reload(); const ok = !!auth.currentUser.emailVerified;
@@ -85,7 +101,9 @@ export async function createFirebaseStore(){
     },
     signInEmail(email, password){ return A.signInWithEmailAndPassword(auth, email, password); },
     resetPassword(email){ return A.sendPasswordResetEmail(auth, email); },
-    async signOut(){ await A.signOut(auth); },
+    /* Er allt sem var skráð komið á netþjóninn? (false ef netið vantar: þá er það aðeins til í þessu tæki) */
+    allSent(){ return within(F.waitForPendingWrites(db), 3000); },
+    async signOut(){ flag.set(true); try { await A.signOut(auth); } catch(e){ flag.set(false); throw e; } },
 
     async loadMembership(uid){
       const snap = await F.getDoc(F.doc(db, 'users', uid));
@@ -179,7 +197,13 @@ export async function createFirebaseStore(){
       await w.commit();
     },
     cancelRequest(fromUid, toUid){ return F.deleteDoc(F.doc(db, 'requests', `${toUid}_${fromUid}`)); },
-    removeFriend(fid){ return F.deleteDoc(F.doc(db, 'friendships', fid)); },
+    /* Beiðnin sem vináttan varð til úr fer líka: sá sem samþykkti hana gæti hafa skilið hana eftir viljandi og stofnað vináttuna aftur
+       eftir að hann var fjarlægður, án þess að spyrja. (Reglurnar hafna því að eyða skjali sem er ekki til, það skiptir engu.) */
+    removeFriend(fid){
+      const me = auth.currentUser && auth.currentUser.uid, other = String(fid).split('_').find(x => x !== me);
+      if (me && other) [`${other}_${me}`, `${me}_${other}`].forEach(id => F.deleteDoc(F.doc(db, 'requests', id)).catch(() => {}));
+      return F.deleteDoc(F.doc(db, 'friendships', fid));
+    },
     subscribeSocial(uid, cb, onError){
       const cur = { incoming: null, outgoing: null, friendships: null };
       const emit = () => cb({ ...cur });

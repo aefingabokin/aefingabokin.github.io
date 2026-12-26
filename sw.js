@@ -1,7 +1,7 @@
 /* Service worker: appið opnast án nets og bíður ekki eftir lélegu neti.
    Eigin skrár: net fyrst, en afritið tekur við ef netið svarar ekki innan NET_WAIT (ræktin í kjallara) eða er úti.
    Firebase-kóðinn, Excel-hlutinn og letrið: afrit fyrst (útgáfurnar eru festar) og fylgja með milli útgáfa. */
-const CACHE = 'aefingabokin-v88';
+const CACHE = 'aefingabokin-v89';
 /* Appið er í app/ en service workerinn liggur í rótinni svo hann nái líka yfir forsíðuna (./). Eldri uppsetningar á heimaskjá
    opna ./ og forsíðan sendir þá áfram í appið, líka án nets (forsíðan er í afritinu). */
 const SHELL = ['./', './index.html', './app/', './app/index.html', './app/js/main.js', './app/js/ui.js', './app/js/store.js', './app/js/settings.js',
@@ -45,7 +45,8 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (isPinned(url)) {
-    e.respondWith(caches.match(req).then(hit => hit || fromNet(req)));
+    /* Skrá sem er sótt með heilleikaprófi (Excel-hlutinn) þarf læsilegt svar: ógegnsætt svar úr eldra afriti gengur ekki */
+    e.respondWith(caches.match(req).then(hit => hit && !(hit.type === 'opaque' && req.mode === 'cors') ? hit : fromNet(req)));
     return;
   }
   if (url.origin !== location.origin) return;
