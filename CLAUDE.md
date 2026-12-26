@@ -35,9 +35,14 @@ Verkefni `aefingabokin` (Spark, ókeypis). Firestore í eur3, innskráning með 
 - Allt þarf að virka í síma (412 px), á opnum Galaxy Fold (≥700 px), með valmynd vinstra megin (≥840 px) og á breiðum skjá (≥1000 px).
 
 ## Forsíða / kynningarsíða (`index.html` í rótinni)
-Kynningarsíða á aefingabokin.github.io, ein sjálfstæð `index.html` í Superhuman-stíl (pappír #F2F0EB, vín #421D24, lilla #D4C7FF,
-lón #0C4243, letrið Inter). Skjámyndir úr appinu og ljósmyndir (gerðar með gervigreind, Aron má nota þær) eru í `myndir/`.
+Kynningarsíða á aefingabokin.github.io, ein sjálfstæð `index.html`, öll í dökku (síðan 26. des. 2026, val Arons úr fjórum tillögum). Litir: `--ground` #170E14,
+djúpfjólublátt, vín og blágrænt í `--deep` (stór svæði) og `--night` (valdir flipar, tákn, spjöld). Engir pastellitir (ósk Arons). Fyrirsagnir í Anybody, texti í Hanken Grotesk.
+Skjámyndir úr appinu og ljósmyndir (gerðar með gervigreind, Aron má nota þær) eru í `myndir/`.
 Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að standast kóðann. Nafn Arons á ekki að vera á síðunni.
+- Tvær hreyfingar sem skrunið stýrir, báðar í skriftunni „Hreyfingarnar tvær“ neðst: `#lod` (plötur hlaðast á stöng, talan kremst, stöngin lyftist) og `#arid`
+  (WebGL-norðurljós, hver geisli er dagur í dæmi um ár, súmmað niður í eitt sett). Textarnir eru venjulegt HTML í `.ord`, eitt `div` á hvert skref (8 og 6 skref; fjöldinn er bundinn í kóðanum).
+  Lykkjurnar teikna aðeins það sem er í sýn. Án WebGL hverfur `#arid`; með „minnka hreyfingu“ skiptir allt um stöðu án sveiflu. Hæðin er `100dvh` vegna vafrastikunnar í símum.
+- Plöturnar `myndir/lod/*.webp` eru teiknaðar í Blender með `dev/heimasida/plotur.py`. Deilimyndin `myndir/deila-sidu.jpg` er tekin af síðunni með `dev/heimasida/deila.mjs`.
 - Skriftan efst í `<head>` sendir notendur appsins beint í `app/`: opnað af heimaskjá (standalone), einhver `aefingabokin.*`-lykill í
   localStorage (appið setur `aefingabokin.app` við hverja ræsingu), eða `?join=`/`?vinur=` (gamlir boðshlekkir). `?kynning` sýnir síðuna samt
   (hlekkurinn „Um Æfingabókina“ neðst í stillingum appsins).

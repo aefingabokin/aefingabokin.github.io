@@ -1,0 +1,6 @@
+/* Deilimyndin myndir/deila-sidu.jpg tekin af heimasíðunni sjálfri. Þarf vefþjón á rótinni á porti 8811 og playwright-core. */
+import { createRequire } from 'module'; const { chromium } = createRequire(import.meta.url)('playwright-core');
+const b = await chromium.launch({ channel: 'chrome', args: ['--use-angle=metal', '--enable-gpu'] }), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
+await p.goto('http://127.0.0.1:8811/?kynning'); await p.waitForFunction(() => document.getElementById('lod').dataset.ready);
+await p.addStyleTag({ content: `header.top nav,header.top .act,.eftir,#lod .gera{display:none!important}header.top::before{display:none}#lod .ord div{transition:none!important;opacity:0!important;visibility:hidden!important}#lod .ord div:first-child{opacity:1!important;visibility:visible!important;transform:none!important}#lod .ord{width:470px!important;top:44%!important}#lod h1{font-size:46px!important}#lod p{display:none}.logo{font-size:24px!important}.logo img{width:44px;height:44px}header.top .wrap{height:96px}` });
+await p.evaluate(() => { const l = document.getElementById('lod'); scrollTo({ top: (l.offsetHeight - innerHeight) * .68, behavior: 'instant' }); }); await p.waitForTimeout(2500); await p.screenshot({ path: 'deila-sidu.jpg', type: 'jpeg', quality: 88 }); await b.close();

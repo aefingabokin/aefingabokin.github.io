@@ -16,7 +16,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Æfingabókin: æfingadagbók fyrir ræktina og allt hitt</title>
 <meta name="description" content="Íslensk æfingadagbók: skráðu hvert sett á sekúndum, sjáðu hvað þú tókst síðast og fylgstu með framförunum. Lyftingar, hlaup, sund, golf og 13 aðrar íþróttir. Ókeypis og virkar án nets.">
-<meta name="theme-color" content="#F2F0EB">
+<meta name="theme-color" content="#170E14">
 <link rel="icon" href="myndir/merki.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -32,99 +32,103 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Hanken+Grotesk:wght@300..700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="myndir/lod/bar.webp" type="image/webp">
 <style>
 :root{
-  --wine:#421D24; --violet:#714CB6; --lilac:#D4C7FF; --lagoon:#0C4243;
-  --ink:#292827; --stone:#666666; --mist:#E3E3E2; --paper:#F2F0EB; --white:#FFFFFF;
+  color-scheme:dark;
+  --deep:radial-gradient(60% 55% at 50% 48%,rgba(113,76,182,.55),rgba(113,76,182,0) 70%),radial-gradient(50% 60% at 100% 0%,rgba(12,66,67,.9),rgba(12,66,67,0)),radial-gradient(50% 60% at 0% 100%,rgba(110,40,56,.85),rgba(110,40,56,0)),#1B1016;
+  --night:radial-gradient(90% 130% at 0% 100%,#6A2536 0%,rgba(106,37,54,0) 70%),radial-gradient(80% 130% at 100% 0%,#0F4A4B 0%,rgba(15,74,75,0) 70%),#35214F;
+  --ground:#170E14; --dark:#1B1016;                      /* bakgrunnur síðunnar og texti á ljósum hnöppum */
+  --ink:#F4F0EC; --dim:rgba(244,240,236,.66); --line:rgba(255,255,255,.13); --tile:rgba(255,255,255,.05);
+  --fh:Anybody,"Arial Narrow",sans-serif; --fb:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
   --r-s:8px; --r:16px; --max:1200px;
-  --display:460; --body:400;
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;font-feature-settings:"tnum" 0}
+html{background:var(--ground);scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.5 var(--fb);overflow-x:clip;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:inherit}
 .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
-h1,h2,h3{font-weight:var(--display);margin:0;color:var(--ink)}
-h1{font-size:clamp(42px,6.4vw,72px);line-height:.98;letter-spacing:-.03em}
-h2{font-size:clamp(34px,4.4vw,52px);line-height:1;letter-spacing:-.027em}
-h3{font-size:22px;line-height:1.2;letter-spacing:-.014em;font-weight:540}
+h1,h2,h3{margin:0;color:var(--ink)}
+h1,h2,.panel h3,.facts b,.sports .stat b,.why blockquote p{font-family:var(--fh);font-stretch:88%;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h2{font-size:clamp(38px,5.4vw,76px);line-height:1}
+h3{font-size:22px;line-height:1.2;letter-spacing:-.014em;font-weight:600}
 p{margin:0}
 .lead{font-size:clamp(18px,1.6vw,20px);line-height:1.45;color:var(--ink);max-width:560px}
-.muted{color:var(--stone)}
+.muted{color:var(--dim)}
 .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:540;color:var(--ink)}
-.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--violet)}
-.link{color:var(--violet);text-decoration:none;font-weight:500;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .2s ease}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--ink)}
+.link{text-decoration:none;font-weight:500;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .2s ease}
 .link:hover{background-size:100% 1px}
 .btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border-radius:var(--r);font:inherit;font-weight:500;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
-.btn.primary{background:var(--wine);color:var(--white)}
-.btn.primary:hover{background:#56272F}
-.btn.second{background:var(--lilac);color:var(--ink);border:1px solid var(--ink);height:48px;border-radius:var(--r-s)}
+.btn.primary{background:var(--ink);color:var(--dark);border-radius:999px;font-weight:600}
+.btn.primary:hover{background:#fff}
+.btn.second{background:none;color:var(--ink);border:1px solid rgba(255,255,255,.34);border-radius:999px}
 .btn.ghost{background:none;color:var(--ink);padding:0 8px}
 .btn svg{width:16px;height:16px}
 
-/* Tilkynning efst */
-.announce{background:var(--wine);color:#fff;font-size:14px}
-.announce .wrap{display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px;text-align:center}
-.announce a{color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:3px 12px;font-weight:500}
-.announce a:hover{background:rgba(255,255,255,.1)}
-
 /* Haus */
-header.top{position:sticky;top:0;z-index:20;background:rgba(242,240,235,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
-header.top.scrolled{border-bottom-color:var(--mist)}
-header.top .wrap{display:flex;align-items:center;gap:24px;height:64px}
+header.top{position:fixed;inset:0 0 auto;z-index:20;border-bottom:1px solid transparent;transition:background-color .4s,border-color .4s}   /* gegnsær ofan á hreyfingunum, dökkt gler annars staðar */
+header.top::before{content:"";position:absolute;z-index:-1;inset:0 0 -14px;background:linear-gradient(rgba(20,10,16,.82),rgba(20,10,16,.5) 55%,transparent);transition:opacity .4s;pointer-events:none}
+header.top.scrolled{background:rgba(23,14,20,.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-bottom-color:rgba(255,255,255,.08)}
+header.top.scrolled::before{opacity:0}
+header.top .wrap{display:flex;align-items:center;gap:24px;max-width:none;height:72px;padding:0 clamp(16px,4vw,48px)}
+section[id],.band{scroll-margin-top:60px}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:18px;letter-spacing:-.01em}
 .logo img{width:32px;height:32px;border-radius:8px}
 nav.main{display:flex;gap:28px;margin:0 auto;font-weight:460}
 nav.main a{text-decoration:none;color:var(--ink)}
-nav.main a:hover{color:var(--violet)}
+nav.main a:hover{color:#fff}
 .top .act{display:flex;gap:8px;align-items:center}
-.top .btn{height:40px;font-size:15px}
-.top .btn.primary{border-radius:12px}
+.top .btn{height:44px;font-size:15px}
 @media (max-width:900px){ nav.main{display:none} .top .act{margin-left:auto} .top .btn.ghost{display:none} }
-.top .btn.inst{background:none;color:var(--ink);border:1px solid var(--mist);border-radius:12px;padding:0 14px}
-.top .btn.inst:hover{background:rgba(255,255,255,.6)}
+.top .btn.inst{background:none;color:var(--ink);border:1px solid rgba(255,255,255,.26);border-radius:999px;padding:0 16px}
+.top .btn.inst:hover{background:rgba(255,255,255,.08)}
 .top .btn.inst svg{width:17px;height:17px}
-@media (max-width:520px){ .top .btn.inst{width:40px;padding:0;justify-content:center} .top .btn.inst span{display:none} .top .btn.primary{padding:0 14px} }
+@media (max-width:520px){ .top .btn.inst{width:44px;padding:0;justify-content:center} .top .btn.inst span{display:none} .top .btn.primary{padding:0 14px} }
 /* Leiðbeiningar um uppsetningu */
-dialog.inst{border:0;border-radius:24px;padding:0;max-width:440px;width:calc(100% - 32px);background:var(--paper,#F2F0EB);color:var(--ink);box-shadow:0 30px 80px rgba(20,12,8,.35)}
+dialog.inst{border:0;border-radius:24px;padding:0;max-width:440px;width:calc(100% - 32px);background:var(--dark);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.5)}
 dialog.inst::backdrop{background:rgba(20,14,12,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 dialog.inst .in{position:relative;padding:28px}
 dialog.inst h3{font-size:24px;letter-spacing:-.02em;margin:0 0 8px}
-dialog.inst .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.06);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+dialog.inst .x{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
 dialog.inst .chips{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 4px}
-dialog.inst .chips button{border:1px solid var(--mist);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
-dialog.inst .chips button[aria-pressed="true"]{background:var(--wine);border-color:var(--wine);color:#fff}
+dialog.inst .chips button{border:1px solid var(--line);background:var(--tile);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink)}
+dialog.inst .chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--dark)}
 dialog.inst ol{margin:14px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px;line-height:1.45}
 dialog.inst ol svg{width:16px;height:16px;vertical-align:-3px}
-dialog.inst .note{font-size:13px;color:var(--stone);margin-top:12px}
+dialog.inst .note{font-size:13px;color:var(--dim);margin-top:12px}
 dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 
-/* Hetja */
-.hero{padding:56px 0 40px}
-.hero .grid{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
-.hero .copy{display:flex;flex-direction:column;gap:24px}
-.hero .ctas{display:flex;gap:12px;flex-wrap:wrap}
-.hero .fine{font-size:14px;color:var(--stone)}
-.stage{position:relative;border-radius:28px;overflow:hidden;min-height:640px;isolation:isolate;background:#3a2a1e url(myndir/raekt-curl.jpg) 62% 40%/cover no-repeat}
-.stage::after{content:"";position:absolute;inset:0;z-index:-1;
-  background:linear-gradient(180deg,rgba(255,214,170,.10) 0%,rgba(40,24,14,0) 40%,rgba(30,18,10,.35) 100%)}
-.stage .phone{position:absolute;left:28px;top:48px;width:280px}
-.phone{border-radius:44px;background:#1E1D1C;padding:9px}
+/* Stöngin: hladd með skruninu (hreyfingin er neðst í skjalinu) */
+#lod{height:620vh;padding:0;position:relative}
+.fast{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden}
+#lod .fast i{position:absolute;inset:0;transition:opacity .9s;opacity:0;background:radial-gradient(75% 80% at 66% 45%,var(--b),transparent 75%)}
+#lod .fast i:nth-of-type(1){background:radial-gradient(70% 70% at 62% 45%,rgba(113,76,182,.5),transparent 70%),radial-gradient(60% 70% at 0 100%,rgba(110,40,56,.8),transparent),radial-gradient(50% 60% at 100% 0,rgba(12,66,67,.9),transparent)}
+#lod .fast i:nth-of-type(2){--b:#7A1626}#lod .fast i:nth-of-type(3){--b:#17336F}#lod .fast i:nth-of-type(4){--b:#75500F}#lod .fast i:nth-of-type(5){--b:#0D5438}
+#lod canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3}
+#lod .tala{position:absolute;left:0;bottom:0;z-index:2;transform-origin:0 100%;white-space:pre;font-family:var(--fh);font-weight:900;line-height:1;font-size:200px;color:var(--ink);will-change:transform;-webkit-user-select:none;user-select:none;opacity:0}
+#lod .ord{position:absolute;z-index:4;left:clamp(16px,4vw,48px);top:40.5%;width:min(37vw,480px);transition:top .7s cubic-bezier(.3,.8,.2,1)}#lod .ord.up{top:15%}
+#lod .ord div{position:absolute;top:0;left:0;right:0;opacity:0;visibility:hidden;transform:translateY(26px);transition:opacity .35s,transform .6s cubic-bezier(.2,.8,.2,1),visibility .35s;pointer-events:none}
+#lod .ord div.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:.12s}
+#lod h1,#lod h2{font-weight:750;font-size:clamp(30px,3.7vw,56px);line-height:1.02;margin-bottom:14px}
+#lod p{color:var(--dim)}
+.gera{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-top:20px}.skrun{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--dim)}.skrun svg{width:16px;height:16px;animation:nidur 1.8s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes nidur{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media(max-width:760px){#lod .ord,#lod .ord.up{top:94px;width:auto;right:16px}#lod p{font-size:16px}.gera{margin-top:14px}#lod .ord{transition:none}#lod .ord.up{top:auto;bottom:58px}#lod .ord.up div{top:auto;bottom:0}#lod .ord:not(.up) div:last-child{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.skrun svg{animation:none}}
+.eftir{position:relative;z-index:6;background:var(--ground);border-radius:36px 36px 0 0;margin-top:-36px}   /* restin af síðunni rennur yfir stöngina */
+
+/* Símar og svífandi spjöld ofan á myndum */
+.phone{border-radius:44px;background:#0D080B;padding:9px;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .phone img{border-radius:36px;width:100%;aspect-ratio:400/868;object-fit:cover;object-position:top}
-.float{position:absolute;z-index:2;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.5);border-radius:var(--r);padding:14px 16px;font-size:14px;line-height:1.35;color:var(--ink)}
+.float{position:absolute;z-index:2;background:rgba(27,16,22,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:14px 16px;font-size:14px;line-height:1.35;color:var(--ink)}
 .float b{font-weight:600}
-.float .k{font-size:12px;color:var(--stone);display:block;margin-bottom:2px}
+.float .k{font-size:12px;color:var(--dim);display:block;margin-bottom:2px}
 .float .big{font-size:26px;font-weight:500;letter-spacing:-.02em;display:block;margin-top:2px}
-.float .up{color:#2E7D4F;font-weight:600}
-.f1{right:18px;top:40px;width:210px}
-.f2{right:18px;bottom:146px;width:200px}
-.f3{right:18px;bottom:22px;width:200px}
-.tro{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--lilac);margin-right:8px;vertical-align:middle}
-.tro svg{width:15px;height:15px}
-@media (max-width:980px){ .hero .grid{grid-template-columns:1fr} .stage{min-height:600px} }
-@media (max-width:520px){ .stage .phone{width:250px;top:36px;left:50%;transform:translateX(-50%)} .stage{background-position:62% 50%} .stage{min-height:540px} .f1{left:10px;right:auto;top:70px;width:180px} .f2{bottom:auto;right:10px;top:250px;width:170px} .f3{left:12px;right:auto;bottom:24px;width:200px} .float .big{font-size:22px} }
+.float .up{color:#8FE0AE;font-weight:600}
 
 /* Ljósmyndir úr ræktinni: þrjár myndir af fólki að skrá í símann */
 .photo{padding:72px 0 0}
@@ -144,15 +148,15 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 .looks .phone img{border-radius:28px;height:auto}
 .looks figcaption{text-align:center;margin-top:14px;line-height:1.3}
 .looks figcaption b{display:block;font-weight:600}
-.looks figcaption span{font-size:14px;color:var(--stone)}
+.looks figcaption span{font-size:14px;color:var(--dim)}
 @media (max-width:900px){ .looks{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -24px;padding:0 24px 8px;scroll-padding:0 24px} .looks::-webkit-scrollbar{display:none} .looks figure{scroll-snap-align:start} }
 @media (max-width:520px){ .looks{grid-auto-columns:62%} }
 
 /* Þyngdarhjólið: sama hjól og í appinu (app/js/wheel.js), í dökkum fleti svo lóðin njóti sín */
 #hjol{padding:96px 0 0}
 .rack{position:relative;border-radius:28px;overflow:hidden;color:#fff;padding:52px 0 0;text-align:center;isolation:isolate;
-  --ink:#fff;--c-lift:#D4C7FF;--glass-line:rgba(255,255,255,.34);--hair:rgba(255,255,255,.14);
-  background:radial-gradient(60% 55% at 50% 48%,rgba(113,76,182,.55),rgba(113,76,182,0) 70%),radial-gradient(50% 60% at 100% 0%,rgba(12,66,67,.9),rgba(12,66,67,0)),radial-gradient(50% 60% at 0% 100%,rgba(110,40,56,.85),rgba(110,40,56,0)),#1B1016}
+  --ink:#fff;--c-lift:#F2F0EB;--glass-line:rgba(255,255,255,.34);--hair:rgba(255,255,255,.14);
+  background:var(--deep)}
 .rack .top{padding:0 24px;display:flex;flex-direction:column;align-items:center;gap:20px}
 .rack h2{color:#fff;max-width:900px}
 .rack .eyebrow{color:rgba(255,255,255,.86)}
@@ -181,57 +185,59 @@ dialog.inst .go{margin-top:22px;width:100%;justify-content:center}
 .rack .dn{left:24px}.rack .up{right:24px}
 .rackf{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 28px;margin:32px 0 0;padding:0;list-style:none}
 .rackf b{display:block;font-weight:540;margin-bottom:4px}
-.rackf span{color:var(--stone);font-size:15px}
-.rackf li{border-top:1px solid var(--mist);padding-top:14px}
+.rackf span{color:var(--dim);font-size:15px}
+.rackf li{border-top:1px solid var(--line);padding-top:14px}
 @media (max-width:900px){ #hjol{padding-top:72px} .rackf{grid-template-columns:1fr 1fr} }
 @media (max-width:640px){ .rack{padding-top:44px;margin:0 -12px} .rack .whg{height:226px;margin-top:16px} .rack .whn,.rack .whd,.rack .whd i span{height:76px;line-height:76px} .rack .whn{font-size:76px} .rack .whdial{height:132px} .rack .whpm{bottom:12px} .rack .dn{left:14px} .rack .up{right:14px} .gears{display:grid;grid-template-columns:1fr 1fr;width:100%} .gears button{padding:0 8px} .gears button:last-child:nth-child(odd){grid-column:1/-1} .rackf{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ .rack .whd i,.gears button,.rack .whpm{transition:none} }
 
 /* Staðreyndir */
-.facts{margin:24px 0 0;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--mist);border-bottom:1px solid var(--mist);background:var(--white)}
-.facts div{padding:24px 16px;text-align:center;border-left:1px solid var(--mist)}
+.tolur{padding:72px 0 0}
+.facts{display:grid;grid-template-columns:repeat(6,1fr)}
+.facts div{padding:24px 16px;text-align:center;border-left:1px solid var(--line)}
 .facts div:first-child{border-left:0}
-.facts b{display:block;font-size:28px;font-weight:var(--display);letter-spacing:-.02em}
-.facts span{font-size:14px;color:var(--stone)}
-@media (max-width:900px){ .facts{grid-template-columns:repeat(3,1fr)} .facts div:nth-child(4){border-left:0} .facts div:nth-child(n+4){border-top:1px solid var(--mist)} }
-@media (max-width:520px){ .facts{grid-template-columns:repeat(2,1fr)} .facts div{border-left:1px solid var(--mist)!important;border-top:1px solid var(--mist)} .facts div:nth-child(odd){border-left:0!important} .facts div:nth-child(-n+2){border-top:0} }
+.facts b{display:block;font-size:clamp(28px,2.7vw,38px);line-height:1.1;margin-bottom:4px}
+.facts span{font-size:14px;color:var(--dim)}
+@media (max-width:900px){ .facts{grid-template-columns:repeat(3,1fr)} .facts div:nth-child(4){border-left:0} .facts div:nth-child(n+4){border-top:1px solid var(--line)} }
+@media (max-width:520px){ .facts{grid-template-columns:repeat(2,1fr)} .facts div{border-left:1px solid var(--line)!important;border-top:1px solid var(--line)} .facts div:nth-child(odd){border-left:0!important} .facts div:nth-child(-n+2){border-top:0} }
 
-section{padding:96px 0}
+section{padding:120px 0}
 .shead{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:end;margin-bottom:48px}
 .shead .lead{justify-self:end}
-@media (max-width:900px){ .shead{grid-template-columns:1fr} .shead .lead{justify-self:start} section{padding:72px 0} }
+@media (max-width:900px){ .shead{grid-template-columns:1fr} .shead .lead{justify-self:start} section{padding:84px 0} }
 
 /* Ræktin: flipar */
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border:1px solid var(--mist);border-radius:var(--r-s);overflow:hidden;margin-bottom:24px}
-.tabs button{font:inherit;font-weight:500;border:0;background:none;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:var(--ink);border-left:1px solid var(--mist)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--tile);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:24px}
+.tabs button{font:inherit;font-weight:500;border:0;background:none;padding:16px;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;color:var(--ink);border-left:1px solid var(--line)}
 .tabs button:first-child{border-left:0}
-.tabs button[aria-selected="true"]{background:var(--lilac)}
+.tabs button[aria-selected="true"]{background:var(--night);color:#fff}
 .tabs svg{width:20px;height:20px}
-@media (max-width:700px){ .tabs{grid-template-columns:repeat(2,1fr)} .tabs button:nth-child(3){border-left:0} .tabs button:nth-child(n+3){border-top:1px solid var(--mist)} }
-.panel{display:grid;grid-template-columns:360px 1fr;gap:56px;align-items:center;background:var(--white);border-radius:var(--r);padding:40px}
+@media (max-width:700px){ .tabs{grid-template-columns:repeat(2,1fr)} .tabs button:nth-child(3){border-left:0} .tabs button:nth-child(n+3){border-top:1px solid var(--line)} }
+.panel{display:grid;grid-template-columns:360px 1fr;gap:56px;align-items:center;background:var(--tile);border-radius:var(--r);padding:40px}
 .panel[hidden]{display:none}
+.panel,.card,.privacy{box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .panel .phone{width:100%;max-width:320px;justify-self:center}
-.panel h3{font-size:clamp(28px,3vw,36px);font-weight:var(--display);letter-spacing:-.022em;line-height:1.08;margin-bottom:16px}
+.panel h3{font-size:clamp(28px,3vw,36px);line-height:1.08;margin-bottom:16px}
 .panel .lead{margin-bottom:28px}
 .feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:20px 28px}
-.feats li{border-top:1px solid var(--mist);padding-top:14px}
+.feats li{border-top:1px solid var(--line);padding-top:14px}
 .feats b{display:block;font-weight:540;margin-bottom:4px}
-.feats span{color:var(--stone);font-size:15px}
+.feats span{color:var(--dim);font-size:15px}
 @media (max-width:900px){ .panel{grid-template-columns:1fr;padding:24px;gap:32px} .panel .phone{max-width:280px} }
 @media (max-width:560px){ .feats{grid-template-columns:1fr} }
 
 /* Æfingasafn */
 .lib{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
-.card{background:var(--white);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px}
-.card .ic{width:40px;height:40px;border-radius:12px;background:var(--lilac);display:grid;place-items:center;margin-bottom:6px}
+.card{background:var(--tile);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:10px}
+.card .ic{width:40px;height:40px;border-radius:12px;background:var(--night);color:#fff;display:grid;place-items:center;margin-bottom:6px}
 .card .ic svg{width:20px;height:20px}
-.card p{color:var(--stone)}
+.card p{color:var(--dim)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.chips span{font-size:13px;border:1px solid var(--mist);border-radius:999px;padding:3px 10px;color:var(--ink);background:var(--paper)}
+.chips span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink);background:var(--tile)}
 @media (max-width:900px){ .lib{grid-template-columns:1fr} }
 
 /* Dökkt band */
-.band{background:var(--lagoon);color:#fff;padding:96px 0;overflow:hidden}
+.band{background:var(--deep);color:#fff;padding:96px 0;overflow:hidden}
 .band h2,.band h3{color:#fff}
 .band .grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
 .band .lead{color:rgba(255,255,255,.86)}
@@ -241,10 +247,10 @@ section{padding:96px 0}
 .collage .p2{left:220px;top:0}
 .shape{position:absolute;border-radius:var(--r);border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06)}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(255,255,255,.16);border-radius:var(--r);overflow:hidden;margin:32px 0}
-.stats div{background:var(--lagoon);padding:20px}
-.stats b{display:block;font-size:30px;font-weight:var(--display);letter-spacing:-.02em}
+.stats div{background:rgba(27,16,22,.62);padding:20px}
+.stats b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em}
 .stats span{color:rgba(255,255,255,.72);font-size:14px}
-.btn.outline-w{border:1px solid rgba(255,255,255,.7);color:#fff;background:none;border-radius:var(--r-s)}
+.btn.outline-w{border:1px solid rgba(255,255,255,.4);color:#fff;background:none;border-radius:999px}
 .btn.outline-w:hover{background:rgba(255,255,255,.08)}
 @media (max-width:980px){ .band .grid{grid-template-columns:1fr} .collage{height:560px;max-width:520px} }
 @media (max-width:520px){ .collage{height:470px} .collage .phone{width:210px} .collage .p2{left:auto;right:0} }
@@ -254,32 +260,45 @@ section{padding:96px 0}
 .sports .card.wide{grid-column:span 2;flex-direction:row;gap:24px;align-items:center}
 .sports .card.wide .phone{width:180px;flex:none;border-radius:34px;padding:7px}
 .sports .card.wide .phone img{border-radius:28px}
-.sports .stat{margin-top:auto;padding-top:20px;border-top:1px solid var(--mist)}
-.sports .stat b{display:block;font-size:40px;font-weight:var(--display);letter-spacing:-.025em;line-height:1.05}
-.sports .stat span{font-size:14px;color:var(--stone)}
+.sports .stat{margin-top:auto;padding-top:20px;border-top:1px solid var(--line)}
+.sports .stat b{display:block;font-size:40px;line-height:1.05}
+.sports .stat span{font-size:14px;color:var(--dim)}
 .sports .card.photo{color:#fff;min-height:360px;background:linear-gradient(180deg,rgba(16,11,8,.78) 0%,rgba(16,11,8,.35) 45%,rgba(16,11,8,.82) 100%),#2a2622 var(--img) var(--pos,50% 50%)/cover no-repeat}
 .sports .card.wide.photo{background:linear-gradient(90deg,rgba(10,16,24,.15) 0%,rgba(10,16,24,.55) 40%,rgba(10,16,24,.82) 100%),#1c2530 var(--img) var(--pos,50% 50%)/cover no-repeat}
 .sports .card.photo .sp,.sports .card.photo p,.sports .card.photo .stat span{color:rgba(255,255,255,.8)}
 .sports .card.photo h3{color:#fff}
 .sports .card.photo .stat{border-top-color:rgba(255,255,255,.3)}
-.sp{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--stone)}
+.sp{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
 .watch{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
-.watch span{background:var(--paper);border:1px solid var(--mist);border-radius:var(--r-s);padding:6px 12px;font-weight:500;font-size:14px}
+.watch span{background:var(--tile);border:1px solid var(--line);border-radius:var(--r-s);padding:6px 12px;font-weight:500;font-size:14px}
 @media (max-width:1000px){ .sports{grid-template-columns:repeat(2,1fr)} }
 @media (max-width:640px){ .sports{grid-template-columns:1fr} .sports .card.wide{grid-column:auto;flex-direction:column;align-items:flex-start} .sports .card.wide .phone{width:200px;align-self:center} }
+
+/* Árið: norðurljós úr einu ári af æfingum */
+#arid{height:640vh;padding:0;position:relative;background:#0C0912}
+#arid::before{content:"";position:absolute;z-index:3;left:0;right:0;top:0;height:26vh;background:linear-gradient(var(--ground),transparent);pointer-events:none}
+#arid::after{content:"";position:absolute;z-index:3;left:0;right:0;bottom:0;height:14vh;background:linear-gradient(transparent,var(--ground));pointer-events:none}
+#arid canvas{position:absolute;inset:0;width:100%;height:100%}
+#arid .ord div{position:absolute;z-index:2;left:clamp(16px,4vw,48px);top:12vh;width:min(860px,calc(100vw - 32px));opacity:0;visibility:hidden;transform:translateY(28px);transition:.6s cubic-bezier(.2,.8,.2,1);pointer-events:none}#arid .ord div.on{opacity:1;visibility:visible;transform:none}#arid .ord div.on a{pointer-events:auto}
+#arid .ord div:first-child{top:auto;bottom:9vh}
+#arid h2{margin-bottom:14px}#arid p{color:var(--dim);max-width:46ch;font-size:18px}#arid .btn{margin-top:22px}
+#arid .as span{position:absolute;bottom:3.2vh;font-size:14px;color:rgba(255,255,255,.72);transform:translateX(-50%);white-space:nowrap;will-change:transform}
+#arid .as b{position:absolute;font-weight:500;font-size:clamp(14px,1.6vw,22px);white-space:nowrap;text-align:center;line-height:1.15}#arid .as b small{display:block;font-weight:400;font-size:.72em;color:var(--dim)}
+#arid .tip{position:absolute;padding:8px 12px;border-radius:12px;background:rgba(12,9,18,.78);font-size:14px;transform:translate(-50%,-130%);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+@media(max-width:760px){#arid p{font-size:16px}#arid .ord div{top:94px}}
 
 /* Saman */
 .together{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .together .card{padding:0;overflow:hidden}
-.together .shot{background:linear-gradient(180deg,#EFE7FF,#F7F3EC);padding:28px 28px 0;height:330px;overflow:hidden}
+.together .shot{background:var(--night);padding:28px 28px 0;height:330px;overflow:hidden}
 .together .shot .phone{width:240px;margin:0 auto;border-bottom-left-radius:0;border-bottom-right-radius:0;padding-bottom:0}
 .together .shot .phone img{border-bottom-left-radius:0;border-bottom-right-radius:0}
 .together .txt{padding:24px;display:flex;flex-direction:column;gap:10px}
-.privacy{margin-top:16px;background:var(--white);border-radius:var(--r);padding:28px;display:grid;grid-template-columns:1fr 2fr;gap:32px;align-items:center}
+.privacy{margin-top:16px;background:var(--tile);border-radius:var(--r);padding:28px;display:grid;grid-template-columns:1fr 2fr;gap:32px;align-items:center}
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.levels div{border:1px solid var(--mist);border-radius:var(--r-s);padding:12px;font-size:14px}
+.levels div{border:1px solid var(--line);border-radius:var(--r-s);padding:12px;font-size:14px}
 .levels div b{display:block;font-weight:540;margin-bottom:2px}
-.levels .on{background:var(--lilac);border-color:var(--ink)}
+.levels .on{background:var(--night);border-color:transparent;background-origin:border-box;color:#fff} .levels .on *{color:#fff}
 @media (max-width:900px){ .together{grid-template-columns:1fr} .privacy{grid-template-columns:1fr} .levels{grid-template-columns:repeat(2,1fr)} }
 
 /* Deila */
@@ -287,27 +306,27 @@ section{padding:96px 0}
 .shimgs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .shimgs figure{margin:0}
 .shimgs img{border-radius:14px;aspect-ratio:9/16;object-fit:cover;width:100%}
-.shimgs figcaption{font-size:14px;color:var(--stone);margin-top:8px;text-align:center}
+.shimgs figcaption{font-size:14px;color:var(--dim);margin-top:8px;text-align:center}
 @media (max-width:900px){ .share{grid-template-columns:1fr} }
 
 /* Smáatriði */
-.details{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--mist)}
-.details div{padding:28px 24px 28px 0;border-bottom:1px solid var(--mist)}
-.details div:not(:nth-child(4n+1)){padding-left:24px;border-left:1px solid var(--mist)}
+.details{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.details div{padding:28px 24px 28px 0;border-bottom:1px solid var(--line)}
+.details div:not(:nth-child(4n+1)){padding-left:24px;border-left:1px solid var(--line)}
 .details b{display:block;font-weight:540;margin:12px 0 6px}
-.details p{color:var(--stone);font-size:15px}
+.details p{color:var(--dim);font-size:15px}
 .details svg{width:22px;height:22px}
-@media (max-width:900px){ .details{grid-template-columns:repeat(2,1fr)} .details div{padding-left:0!important;border-left:0!important} .details div:nth-child(even){padding-left:24px!important;border-left:1px solid var(--mist)!important} }
+@media (max-width:900px){ .details{grid-template-columns:repeat(2,1fr)} .details div{padding-left:0!important;border-left:0!important} .details div:nth-child(even){padding-left:24px!important;border-left:1px solid var(--line)!important} }
 @media (max-width:520px){ .details{grid-template-columns:1fr} .details div:nth-child(even){padding-left:0!important;border-left:0!important} }
 
 /* Af hverju */
-.why{display:grid;grid-template-columns:200px 1fr;gap:56px;align-items:start;padding-top:40px;border-top:1px solid var(--mist)}
-.why .who{display:flex;flex-direction:column;gap:12px;font-size:15px;color:var(--stone)}
+.why{display:grid;grid-template-columns:200px 1fr;gap:56px;align-items:start;padding-top:40px;border-top:1px solid var(--line)}
+.why .who{display:flex;flex-direction:column;gap:12px;font-size:15px;color:var(--dim)}
 .why .who img{width:56px;height:56px;border-radius:14px}
 .why .who b{color:var(--ink);font-weight:540;font-size:17px}
 .why blockquote{margin:0;max-width:820px}
-.why blockquote p{font-size:clamp(22px,2.4vw,30px);line-height:1.3;letter-spacing:-.018em;font-weight:var(--display);color:var(--ink)}
-.why blockquote p + p{margin-top:20px;color:var(--stone)}
+.why blockquote p{font-size:clamp(22px,2.4vw,30px);line-height:1.22;font-weight:600;color:var(--ink)}
+.why blockquote p + p{margin-top:20px;color:var(--dim)}
 @media (max-width:760px){ .why{grid-template-columns:1fr;gap:24px} .why .who{flex-direction:row;align-items:center} }
 
 /* Litríkur borði */
@@ -315,22 +334,22 @@ section{padding:96px 0}
   background:linear-gradient(90deg,rgba(18,14,12,.78) 0%,rgba(18,14,12,.45) 60%,rgba(18,14,12,.25) 100%),#2a2622 url(myndir/raekt-salur.webp) center 55%/cover no-repeat}
 .glow h2{color:#fff}
 .glow h2{max-width:640px}
-.glow .btn{background:#fff;color:var(--ink);border-radius:var(--r)}
+.glow .btn{background:#fff;color:var(--dark);border-radius:999px;font-weight:600}
 @media (max-width:640px){ .glow{padding:48px 24px} }
 
 /* Spurningar */
 .faq{display:grid;grid-template-columns:1fr 1.6fr;gap:56px}
-.faq details{border-bottom:1px solid var(--mist);padding:20px 0}
-.faq details:first-child{border-top:1px solid var(--mist)}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq details:first-child{border-top:1px solid var(--line)}
 .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-size:19px;font-weight:500}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";font-weight:400;font-size:24px;line-height:1;color:var(--stone);transition:transform .2s}
+.faq summary::after{content:"+";font-weight:400;font-size:24px;line-height:1;color:var(--dim);transition:transform .2s}
 .faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{color:var(--stone);margin-top:12px;max-width:640px}
+.faq details p{color:var(--dim);margin-top:12px;max-width:640px}
 @media (max-width:900px){ .faq{grid-template-columns:1fr;gap:24px} }
 
 /* Fótur */
-footer{background:var(--wine);color:#fff;padding:64px 0 40px;margin-top:96px}
+footer{background:var(--deep);color:#fff;padding:64px 0 40px}
 footer .grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}
 footer h4{font-size:14px;font-weight:600;margin:0 0 14px}
 footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
@@ -346,18 +365,14 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 @media (prefers-reduced-motion:reduce){ .rise{opacity:1;transform:none;transition:none} html{scroll-behavior:auto} }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
+<noscript><style>.rise{opacity:1;transform:none}#lod{height:100vh}#arid{display:none}</style></noscript>
 </head>
 <body>
-
-<div class="announce"><div class="wrap">
-  <span>Nýtt í útgáfu 3.15: þyngdarhjól sem raðar plötunum á stöngina</span>
-  <a href="#hjol">Prófa hjólið</a>
-</div></div>
 
 <header class="top" id="top"><div class="wrap">
   <a class="logo" href="#"><img src="myndir/merki.svg" alt="">Æfingabókin</a>
   <nav class="main" aria-label="Aðalvalmynd">
-    <a href="#raektin">Ræktin</a><a href="#framfarir">Framfarir</a><a href="#ithrottir">Íþróttir</a><a href="#saman">Saman</a><a href="#spurningar">Spurningar</a>
+    <a href="#raektin">Ræktin</a><a href="#framfarir">Framfarir</a><a href="#ithrottir">Íþróttir</a><a href="#arid">Árið</a><a href="#saman">Saman</a><a href="#spurningar">Spurningar</a>
   </nav>
   <div class="act">
     <button class="btn inst" type="button" data-install aria-label="Setja upp á heimaskjá"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Setja upp</span></button>
@@ -366,26 +381,23 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 </div></header>
 
 <main>
-<section class="hero" style="padding-top:56px"><div class="wrap grid">
-  <div class="copy">
-    <span class="eyebrow"><i></i>Ókeypis · Á íslensku · Virkar án nets</span>
-    <h1>Æfingadagbókin sem fylgir þér í ræktina.</h1>
-    <p class="lead">Þú skráir hvert sett á nokkrum sekúndum og sérð strax hvað þú tókst síðast. Með tímanum verða settin að línuritum og metum, svo þú sérð hvort þú ert að bæta þig. Æfingabókin er smíðuð á Íslandi.</p>
-    <div class="ctas">
-      <a class="btn primary" href="app/">Byrja að skrá
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
-      <a class="btn second" href="#raektin">Skoða eiginleikana</a>
-    </div>
-    <p class="fine">Virkar í öllum símum, spjaldtölvum og tölvum. Settu hana á heimaskjáinn eins og app, án þess að fara í app-búð.</p>
+<section id="lod"><div class="fast">
+  <i></i><i></i><i></i><i></i><i></i>
+  <div class="tala" aria-hidden="true">20</div><canvas aria-hidden="true"></canvas>
+  <div class="ord">
+    <div class="on"><h1>Æfingadagbókin sem fylgir þér í ræktina.</h1><p>Þú skráir hvert sett á nokkrum sekúndum og sérð strax hvað þú tókst síðast.</p><span class="gera"><a class="btn primary" href="app/">Byrja að skrá</a><span class="skrun">Skrunaðu og hladdu á stöngina<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></span></span></div>
+    <div><h2>Síðasta sett er alltaf fyrir framan þig.</h2><p>Þyngd og endurtekningar bíða tilbúnar þegar þú opnar æfinguna. Þú ýtir á „Skrá“.</p></div>
+    <div><h2>Snúðu hjólinu og plöturnar raðast.</h2><p>Þú sérð strax hvað á að fara á hvora hlið, upp í 400&nbsp;kg.</p></div>
+    <div><h2>Appið finnur metin sjálft.</h2><p>Þyngsta sett, áætlað 1RM og línurit fyrir hverja æfingu.</p></div>
+    <div><h2>Yfir 130 æfingar, líka ketilbjöllur.</h2><p>Leitaðu á íslensku eða ensku, eða búðu til þína eigin.</p></div>
+    <div><h2>Æfið saman.</h2><p>Makinn sér vikuna með þér og vinirnir keppa við þig á stigatöflunni.</p></div>
+    <div><h2>Virkar án nets.</h2><p>Settin vistast í símanum, líka í kjallaranum þar sem ekkert samband er.</p></div>
+    <div><h2>220 kg komin á stöngina.</h2><p>Nú er bara eftir að lyfta. Æfingabókin er ókeypis.</p><span class="gera"><a class="btn primary" href="app/">Byrja að skrá</a></span></div>
   </div>
-  <div class="stage" aria-label="Skjámynd af skráningu setta í Æfingabókinni">
-    <div class="phone"><img src="myndir/lyfta.jpg" alt="Skráning á bekkpressu: stöng með plötum, 85 kg og 10 endurtekningar og þyngdarhjólið fyrir neðan"></div>
-    <div class="float f1"><span class="k">Bekkpressa · síðast</span><b>85 kg × 10</b><span class="big">85 kg × 12 <span class="up">↑ 2</span></span></div>
-    <div class="float f2"><span class="tro"><svg viewBox="0 0 24 24" fill="none" stroke="#421D24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v1a3 3 0 0 1-3 3M7 6H4v1a3 3 0 0 0 3 3"/></svg></span><b>Nýtt met</b><span class="k" style="margin-top:6px">Niðurtog 70 kg × 12, +5 kg frá fyrra meti</span></div>
-    <div class="float f3"><span class="k">Hvíld eftir sett 2</span><span class="big">1:30</span><span class="k" style="margin:2px 0 0">Klukkan fór sjálf af stað</span></div>
-  </div>
-</div>
-<div class="wrap"><div class="facts rise">
+</div></section>
+
+<div class="eftir">
+<section class="tolur"><div class="wrap"><div class="facts rise">
   <div><b>Yfir 130</b><span>æfingar í safninu</span></div>
   <div><b>17</b><span>íþróttir</span></div>
   <div><b>128</b><span>sundlaugar</span></div>
@@ -500,12 +512,12 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   </div>
 
   <div class="lib">
-    <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#421D24" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
+    <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div>
       <h3>Leitaðu á íslensku eða ensku</h3><p>„Lat pulldown“ finnur niðurtog og „RDL“ finnur rúmenska réttstöðu. Yfir 130 æfingar, raðaðar eftir vöðvahópum, og ketilbjöllur í sérflokki.</p>
       <div class="chips"><span>Bekkpressa</span><span>Niðurtog</span><span>Hip thrust</span><span>Fótapressa</span></div></div>
-    <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#421D24" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+    <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
       <h3>Tækin í þinni rækt</h3><p>Vélar frá Technogym og fleirum eru í safninu og þú getur bætt við þínum eigin. Appið giskar sjálft á hvort þær eru í tíma eða með eigin þyngd.</p></div>
-    <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#421D24" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></div>
+    <div class="card rise"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></div>
       <h3>Sama og síðast</h3><p>Endurtaktu síðustu lyftingaæfingu, sundferð eða hlaup í einu skrefi. Ef dagurinn er eins og síðast þarftu ekkert að slá inn.</p></div>
   </div>
 </div></section>
@@ -513,7 +525,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <div class="band" id="framfarir"><div class="wrap grid">
   <div class="collage rise" aria-hidden="true">
     <div class="shape" style="left:40px;top:120px;width:360px;height:420px"></div>
-    <div class="shape" style="left:150px;top:30px;width:300px;height:220px;background:rgba(212,199,255,.10)"></div>
+    <div class="shape" style="left:150px;top:30px;width:300px;height:220px;background:rgba(255,255,255,.10)"></div>
     <div class="phone p1"><img src="myndir/vodvar.jpg" alt="" loading="lazy"></div>
     <div class="phone p2"><img src="myndir/framfarir.jpg" alt="" loading="lazy"></div>
   </div>
@@ -551,6 +563,18 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     </div>
   </div>
   <p class="muted rise" style="margin-top:24px;font-size:15px">Líka: hjól, skíði, hóptímar og spinning, jóga og pilates, boltaíþróttir, padel og tennis, róður, klifur, bardagaíþróttir og dans.</p>
+</div></section>
+
+<section id="arid"><div class="fast"><canvas aria-hidden="true"></canvas>
+  <div class="ord">
+    <div class="on"><h2>Hver geisli er dagur sem þú mættir.</h2><p>Þetta er eitt ár í Æfingabókinni, 365 dagar af æfingum.</p></div>
+    <div><h2>Árið þitt.</h2><p>Hæðin er tíminn sem þú æfðir, liturinn er íþróttin: lyftingar, hlaup, sund, ganga og hjól. Árið hér er dæmi.</p></div>
+    <div><h2>Mánuðurinn.</h2><p>Hér sést hvenær þú varst í stuði og hvenær þú hvíldir.</p></div>
+    <div><h2>Vikan.</h2><p>Þú og makinn sjáið vikuna saman og vinirnir geta sent þér hrós.</p></div>
+    <div><h2>Dagurinn.</h2><p>Fimm sett í bekkpressu. Síðast tókstu 80 kg, í dag 85.</p></div>
+    <div><h2>Byrjaðu þitt ár.</h2><p>Æfingabókin er ókeypis, á íslensku og virkar án nets.</p><a class="btn primary" href="app/">Byrja að skrá</a></div>
+  </div>
+  <div class="as" aria-hidden="true"></div><div class="tip" aria-hidden="true"></div>
 </div></section>
 
 <section id="saman" style="padding-top:24px"><div class="wrap">
@@ -608,14 +632,14 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <section style="padding-top:24px"><div class="wrap">
   <h2 class="rise" style="margin-bottom:40px">Og litlu atriðin.</h2>
   <div class="details rise">
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><b>Virkar án nets</b><p>Kjallarinn í ræktinni er ekkert mál. Allt samstillist þegar samband kemst á.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Ljóst og dökkt</b><p>Appið fylgir ljósri eða dökkri stillingu símans nema þú veljir annað. Hver íþrótt hefur sinn lit.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg><b>Sími, Fold og tölva</b><p>Lagar sig að opnum Galaxy Fold, spjaldtölvu og breiðum skjá, með flýtilyklum.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><b>Gögnin eru þín</b><p>Flyttu allt út í Excel eða taktu afrit hvenær sem er.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M4 12h10M4 19h7"/></svg><b>Íslenska fyrst</b><p>Allt viðmót á íslensku, með íslensku talnasniði. Enska er í boði.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>Persónuvernd</b><p>Engar auglýsingar og engin sala á gögnum. Gögnin eru geymd á netþjónum í Evrópu.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z"/></svg><b>Merki og áfangar</b><p>Vikur í röð, mánuðir, heilt ár, og laugaleikurinn.</p></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="#292827" stroke-width="1.8" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><b>Uppfærist sjálf</b><p>Nýjungar koma inn án þess að þú gerir neitt.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"/></svg><b>Virkar án nets</b><p>Kjallarinn í ræktinni er ekkert mál. Allt samstillist þegar samband kemst á.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><b>Ljóst og dökkt</b><p>Appið fylgir ljósri eða dökkri stillingu símans nema þú veljir annað. Hver íþrótt hefur sinn lit.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg><b>Sími, Fold og tölva</b><p>Lagar sig að opnum Galaxy Fold, spjaldtölvu og breiðum skjá, með flýtilyklum.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><b>Gögnin eru þín</b><p>Flyttu allt út í Excel eða taktu afrit hvenær sem er.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M4 12h10M4 19h7"/></svg><b>Íslenska fyrst</b><p>Allt viðmót á íslensku, með íslensku talnasniði. Enska er í boði.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><b>Persónuvernd</b><p>Engar auglýsingar og engin sala á gögnum. Gögnin eru geymd á netþjónum í Evrópu.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2l2.9 6.9L22 9.3l-5.5 4.8L18.2 21 12 17.3 5.8 21l1.7-6.9L2 9.3l7.1-.4z"/></svg><b>Merki og áfangar</b><p>Vikur í röð, mánuðir, heilt ár, og laugaleikurinn.</p></div>
+    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg><b>Uppfærist sjálf</b><p>Nýjungar koma inn án þess að þú gerir neitt.</p></div>
   </div>
 </div></section>
 
@@ -648,13 +672,14 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     <details><summary>Get ég tekið gögnin með mér?</summary><p>Já. Þú getur flutt öll sett og æfingar út í Excel og tekið afrit hvenær sem er.</p></details>
   </div>
 </div></section>
+</div>
 </main>
 
 <footer><div class="wrap">
   <div class="grid">
     <div><a class="logo" href="#"><img src="myndir/merki.svg" alt="">Æfingabókin</a><p style="color:rgba(255,255,255,.72);max-width:300px">Íslensk æfingadagbók fyrir ræktina og allt hitt.</p></div>
     <div><h4>Appið</h4><ul><li><a href="app/">Opna appið</a></li><li><a href="#" data-install>Setja á heimaskjá</a></li><li><a href="#hjol">Nýtt í 3.15</a></li></ul></div>
-    <div><h4>Eiginleikar</h4><ul><li><a href="#raektin">Ræktin</a></li><li><a href="#framfarir">Framfarir</a></li><li><a href="#ithrottir">Íþróttir</a></li><li><a href="#saman">Saman</a></li></ul></div>
+    <div><h4>Eiginleikar</h4><ul><li><a href="#raektin">Ræktin</a></li><li><a href="#framfarir">Framfarir</a></li><li><a href="#ithrottir">Íþróttir</a></li><li><a href="#arid">Árið</a></li><li><a href="#saman">Saman</a></li></ul></div>
     <div><h4>Hjálp</h4><ul><li><a href="#spurningar">Spurt og svarað</a></li><li><a href="#saman">Persónuvernd</a></li></ul></div>
   </div>
   <div class="base"><span>© 2026 Æfingabókin</span><span>Smíðuð á Íslandi</span></div>
@@ -663,7 +688,8 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
 <script>
 (() => {
   const top = document.getElementById('top');
-  const onScroll = () => top.classList.toggle('scrolled', scrollY > 8);
+  const lod = document.getElementById('lod'), arid = document.getElementById('arid');
+  const onScroll = () => { const a = arid.getBoundingClientRect(); top.classList.toggle('scrolled', lod.getBoundingClientRect().bottom < innerHeight * .8 && !(arid.isConnected && a.top < 60 && a.bottom > 90)); };
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const tabs = [...document.querySelectorAll('[role="tab"]')];
   const pick = t => tabs.forEach(b => { const on = b === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute('aria-controls')).hidden = !on; });
@@ -690,7 +716,7 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
     try {
       const [{ wheelTour }, { platesFor, plateText }] = await Promise.all([import('./app/js/wheel.js'), import('./app/js/keypad.js')]);
       const all = [25, 20, 15, 10, 5, 2.5, 1.25];
-      tour = wheelTour(n, { platesFor, el: document.querySelector('.rack'), dark: () => true, font: 'Inter,system-ui,sans-serif', again: 9000, scene(i, kg){
+      tour = wheelTour(n, { platesFor, el: document.querySelector('.rack'), dark: () => true, font: '"Hanken Grotesk",system-ui,sans-serif', again: 9000, scene(i, kg){
         chips.forEach((c, k) => c.setAttribute('aria-pressed', k === i));
         const rest = Math.round(kg % 5 * 100) / 100, p = i === 0 || i === 3 ? platesFor(kg, i ? 0 : 20, all).per : null;
         per.innerHTML = i === 1 || i === 4 || !kg ? '' : i === 2 ? `Pinninn í <b>${num(kg - rest)} kg</b>${rest ? ` og aukalóð <b>${num(rest)} kg</b>` : ''}` : p ? p.length ? `Á hvora hlið: <b>${plateText(p)}</b>` : '<b>Aðeins stöngin</b>' : '';
@@ -701,6 +727,168 @@ footer .base{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,
   };
   new IntersectionObserver(([e]) => { if (e.isIntersecting && !busy) start(); }, { rootMargin: '500px 0px' }).observe(n);
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (tour) seen ? tour.resume() : tour.pause(); }, { threshold: .25 }).observe(n);
+})();
+</script>
+<script>
+/* ===== Hreyfingarnar tvær: stöngin (#lod) og árið (#arid). Skrunið ræður ferðinni í báðum. ===== */
+(() => {
+  const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+  const ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const prog = el => { const r = el.getBoundingClientRect(); return cl(-r.top / Math.max(1, r.height - innerHeight)); };
+  const inView = el => { const r = el.getBoundingClientRect(); return r.bottom > -40 && r.top < innerHeight + 40; };
+  const fit = (c, max) => { const d = Math.min(devicePixelRatio || 1, max), w = c.clientWidth, h = c.clientHeight, W = Math.round(w * d), H = Math.round(h * d); if (c.width !== W || c.height !== H){ c.width = W; c.height = H; } return { w, h, d }; };
+  const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  const show = (els, k) => els.forEach((e, i) => e.classList.toggle('on', i === k));
+
+  /* 1. Stöngin: hvert skref bætir plötu á, þyngdin ýtir stönginni niður og talan fyllir bilið undir lóðunum */
+  (s => {
+    const PLATES = [['25', .062, 1], ['25', .062, 1], ['20', .053, 2], ['15', .043, 3], ['10', .035, 4], ['5', .027, 0]];   /* mynd, þykkt, bakgrunnur */
+    const KG = [20, 70, 120, 160, 190, 210, 220], AX = .766, AY = .1226;   /* AX/AY: stefna stangarinnar á myndunum (dev/heimasida/plotur.py) */
+    const c = s.querySelector('canvas'), g = c.getContext('2d'), num = s.querySelector('.tala'), txt = s.querySelector('.ord'), steps = [...txt.children], bgs = [...s.querySelectorAll('i')];
+    const A = PLATES.map(() => ({ p: 0, v: 0 }));
+    let img = {}, ready = false, step = -1, kg = 20, y = 0, vy = 0, lift = 0, clip = 0, wd = 100, last = 0;
+    const setStep = k => {
+      if (k === step) return;
+      step = k; show(steps, k);
+      const b = k === 0 || k >= 6 ? 0 : PLATES[k - 1][2];
+      bgs.forEach((e, i) => e.style.opacity = i === b ? 1 : 0);
+    };
+    const frame = t => {
+      requestAnimationFrame(frame);
+      if (!ready || !inView(s)) return;
+      const dt = Math.min(.04, (t - last) / 1000 || .016); last = t;
+      const { w, h, d } = fit(c, 2), P = prog(s) * 8, mob = w < 760, k = h * (mob ? .35 : .54) / .45, ease = r => RM ? 1 : 1 - Math.exp(-dt * r);
+      setStep(cl(Math.floor(P + .28), 0, 7));
+      A.forEach((a, i) => {
+        const on = step > i, was = a.p;
+        if (RM){ a.p = on ? 1 : 0; return; }
+        a.v = cl(a.v + (on ? dt * 5.2 : -dt * 4), -3, 4.4); a.p = cl(a.p + a.v * dt);
+        if (a.p === 1 || a.p === 0) a.v = 0;
+        if (was < 1 && a.p === 1) vy += 1.5 + i * .05;   /* höggið þegar platan lendir */
+      });
+      clip += ((step >= 6 ? 1 : 0) - clip) * ease(7);
+      const up = ss(7.3, 7.85, P); txt.classList.toggle('up', up > .3); lift += (up - lift) * ease(6);
+      const want = KG[A.filter(a => a.p === 1).length]; kg += (want - kg) * ease(12); if (Math.abs(want - kg) < .5) kg = want;
+      const ty = (kg - 20) / 200 * (mob ? .05 : .075) - lift * .42;
+      vy = (vy + (ty - y) * 170 * dt) * Math.exp(-dt * 11); y = RM ? ty : y + vy * dt;
+      /* lóðin */
+      const cx = w * (mob ? .33 : .56), cy = h * ((mob ? .47 : .37) + y), X = m => cx + m * AX * k, Y = m => cy + m * AY * k;
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingQuality = 'high';
+      const put = (im, m) => { const q = k / 2200, W = im.width * q, H = im.height * q; g.drawImage(im, X(m) - W / 2, Y(m) - H / 2, W, H); };
+      const sleeve = m => {   /* endinn á stönginni aftur ofan á plötuna, svo hún virðist þrædd upp á */
+        if (m > .41) return;
+        const r = .0262 * k; g.save(); g.beginPath(); g.ellipse(X(m), Y(m), r * .64, r, Math.atan2(AY, AX) * .6, 0, 7); g.rect(X(m), Y(m) - r * 1.6, w, r * 3.2 + k * .1); g.clip(); put(img.bar, 0); g.restore();
+      };
+      put(img.bar, 0);
+      let m = 0;
+      PLATES.forEach(([n, th], i) => { const off = (1 - A[i].p) * 1.9; if (A[i].p > .002){ put(img[n], m + off); sleeve(m + off + th); } m += th; });
+      if (clip > .01){ const o = m + (1 - clip) * .9; put(img.las, o); sleeve(o + .046); }
+      /* talan */
+      const rest = Math.max(h * (mob ? .64 : .76), cy + 30), top = mix(mix(rest, cy + .235 * k + (mob ? 4 : 6), A[0].p), h * (mob ? .31 : .46), lift);
+      const under = mob ? lift * h * .3 : 0, gap = Math.max(40, h - top - 4 - under), str = String(Math.round(kg)), pad = mob ? 10 : 24, fw = w - pad * 2;
+      wd += (cl(fw / gap / (str.length * .0066), 50, 150) - wd) * (RM ? 1 : .2);
+      num.style.fontStretch = wd.toFixed(1) + '%'; if (num.textContent !== str) num.textContent = str;
+      const sy = gap / 144, sx = fw / num.offsetWidth;   /* 144 = hæð tölustafs í 200 px letri */
+      num.style.transform = `translate(${pad}px,${(29 * sy - under).toFixed(1)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`; num.style.opacity = 1;
+    };
+    Promise.all(['bar', '25', '20', '15', '10', '5', 'las'].map(async k => { img[k] = await load(`myndir/lod/${k}.webp`); }))
+      .then(() => document.fonts.load('900 200px Anybody').catch(() => {})).then(() => { ready = true; s.dataset.ready = 1; }).catch(() => {});
+    setStep(0); requestAnimationFrame(frame);
+  })(document.getElementById('lod'));
+
+  /* 2. Árið: norðurljós þar sem hver geisli er dagur. Skrunið þysjar úr árinu í mánuð, viku, eitt sett og aftur til baka. */
+  (s => {
+    const c = s.querySelector('canvas'), ax = s.querySelector('.as'), tip = s.querySelector('.tip'), steps = [...s.querySelector('.ord').children];
+    const gl = c.getContext('webgl', { antialias: false, alpha: false });
+    if (!gl){ s.remove(); document.querySelectorAll('a[href="#arid"]').forEach(a => a.remove()); return; }
+    /* Dæmi um ár. Fastur slembigrunnur svo myndin sé alltaf eins. */
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const SPORT = ['Lyftingar', 'Hlaup', 'Sund', 'Ganga', 'Hjól'], WEEK = 41 * 7, DAY = WEEK + 2, days = [];
+    for (let i = 0; i < 365; i++){
+      const wd = i % 7, on = rnd() < [.8, .45, .78, .4, .75, .62, .3][wd] * (.92 + .3 * Math.sin(i / 365 * 6.28 - 1));
+      const k = wd > 4 ? [3, 4, 1][Math.floor(rnd() * 3)] : rnd() < .58 ? 0 : 1 + Math.floor(rnd() * 2);
+      days.push(on ? { m: Math.round((k === 0 ? 55 : k > 2 ? 85 : 40) * (.65 + rnd() * .7)), k } : { m: 0, k: 0 });
+    }
+    [[70, 0], [38, 1], [64, 0], [0, 0], [58, 0], [96, 3], [32, 2]].forEach(([m, k], i) => days[WEEK + i] = { m, k });
+    const SETS = [[60, 10], [70, 8], [80, 8], [85, 8], [85, 7]];   /* sömu tölur og í litaranum (w) */
+    const MON = ['jan', 'feb', 'mar', 'apr', 'maí', 'jún', 'júl', 'ágú', 'sep', 'okt', 'nóv', 'des'], LEN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31], VD = ['mán', 'þri', 'mið', 'fim', 'fös', 'lau', 'sun'];
+    const START = LEN.map((_, i) => LEN.slice(0, i).reduce((a, b) => a + b, 0)), dateOf = i => { let m = 11; while (START[m] > i) m--; return [m, i - START[m] + 1]; };
+    const VS = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    const FS = `precision highp float;uniform vec2 R;uniform float t,m,mt,x0,span,mx,setm,bs;uniform sampler2D D;
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}float ns(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=i.x+i.y*57.;return mix(mix(h1(a),h1(a+1.),f.x),mix(h1(a+57.),h1(a+58.),f.x),f.y);}
+vec3 hue(float k){return k<.5?vec3(.52,.33,1.):k<1.5?vec3(.10,.92,.72):k<2.5?vec3(.16,.52,1.):k<3.5?vec3(.44,.95,.42):vec3(1.,.22,.42);}
+vec4 day(float d){return d<0.||d>364.?vec4(0.):texture2D(D,vec2((d+.5)/365.,.5));}
+void main(){vec2 u=gl_FragCoord.xy/R;float as=R.x/R.y;vec3 col=mix(vec3(.047,.035,.07),vec3(.085,.045,.11),pow(1.-u.y,2.));col+=vec3(.20,.05,.09)*pow(max(0.,1.-length((u-vec2(0.,0.))*vec2(1.1,1.7))),2.)+vec3(.02,.13,.13)*pow(max(0.,1.-length((u-vec2(1.,1.))*vec2(1.1,1.5))),2.);
+ vec2 sp=floor(gl_FragCoord.xy/(R.y/420.));float st=h1(sp.x+sp.y*331.);col+=step(.9975,st)*(.35+.65*sin(t*1.5+st*900.)*.5+.3)*(1.-m)*smoothstep(.3,.7,u.y)*.8;
+ float am=1.-m;
+ if(am>.01){for(int j=0;j<3;j++){float f=float(j);float z=1.+f*.32;float y0=.36+f*.115+.05*sin(u.x*(3.1+f*1.3)+t*.16+f*2.1)+.022*sin(u.x*8.+t*.27+f);float x=u.x+.055*sin(u.x*5.+t*.13+f*1.7)+.022*sin(u.x*17.-t*.21+f)+(u.y-y0)*.05*sin(t*.1+f);float dx=(x*.9+.05+f*.13)*365./z;float d=floor(dx),e=fract(dx);vec4 a=day(d),b=day(d+1.);float hh=mix(a.r,b.r,smoothstep(.2,.8,e));vec3 c=mix(hue(a.g*255.),hue(b.g*255.),smoothstep(.2,.8,e));float fl=.55+.45*ns(dx*.22+t*.5+f*9.);float len=.10+hh*.62*fl;float y=u.y-y0;float up=smoothstep(-.05,.05,y)*exp(-max(y,0.)/max(len*.42,.02));vec3 tip=mix(c,vec3(.45,.16,.62),smoothstep(0.,len*1.1,y));float ray=.35+.65*hh*(.6+.4*ns(dx*.9-t*.7));col+=tip*up*ray*(.95-f*.24)*am*(.3+hh);col+=mix(vec3(.10,.85,.62),c,.35)*exp(-abs(y-.02)*(16.+f*6.))*.30*am*(.35+hh)*fl;}
+  }
+ if(m>.01){float dx=x0+(u.x-.5)*span;float d=floor(dx),e=fract(dx);float g=clamp(1.-span/500.,.12,.3)*.5+.07;vec4 a=day(d);float pw=R.x/span;float hh=a.r*(1.-setm);vec3 c=hue(a.g*255.);
+  float bot=bs;float top=bot+hh*.56*m;float ex=abs(e-.5)-(.5-g);float r=min((.5-g)*pw,14.)/R.y;float px=1.2;float bx=smoothstep(px,-px,ex*pw);float by=smoothstep(px,-px,(u.y-top)*R.y)*smoothstep(-px,px,(u.y-bot)*R.y);
+  vec2 cr=vec2(ex*pw/R.y+r,u.y-top+r);if(cr.x>0.&&cr.y>0.)by*=smoothstep(1.2/R.y,-1.2/R.y,length(cr)-r);
+  float lum=.42+.58*pow(clamp((u.y-bot)/max(top-bot,.001),0.,1.),1.4);float hi=1.+.7*step(abs(d-mx),.4);if(hh>.001)col=mix(col,c*lum*hi*1.05,bx*by*m);
+  float gl=0.;for(int k=-1;k<2;k++){vec4 q=day(d+float(k));float tp=bot+q.r*(1.-setm)*.56*m;float ddx=(e-float(k)-.5)*pw/R.y;float dd=length(vec2(ddx,max(0.,u.y-tp)+max(0.,bot-u.y)));col+=hue(q.g*255.)*exp(-dd*R.y/pw*4.2)*smoothstep(1.5,.6,abs(e-float(k)-.5))*.16*step(.001,q.r)*m*(1.-setm);}
+  float rf=bot-u.y;if(rf>0.){float ry=bot+rf*1.6;float o=smoothstep(px,-px,(ry-top)*R.y);if(hh>.001)col+=c*lum*bx*o*exp(-rf*22.)*.16*m;}
+  if(setm>.01){float sx=(u.x-.5)*as/min(as,1.5)*5.4+2.5;float si=floor(sx);if(si>=0.&&si<5.){float w=si<.5?60.:si<1.5?70.:si<2.5?80.:85.;float sh=(w-40.)/45.*.44*clamp(setm*1.8-si*.16,0.,1.);float tp=bot+sh;float ee=abs(fract(sx)-.5)-.40;float pp=R.x/(as/min(as,1.5)*5.4);float rr=16./R.y*1.6;float b=smoothstep(1.,-1.,ee*pp)*step(bot,u.y)*smoothstep(1.,-1.,(u.y-tp)*R.y);vec2 q=vec2(ee*pp/R.y+rr,u.y-tp+rr);if(q.x>0.&&q.y>0.)b*=smoothstep(1.2/R.y,-1.2/R.y,length(q)-rr);vec3 cc=si>2.5?vec3(1.,.36,.40):vec3(.52,.33,1.);col=mix(col,cc*(.45+.6*pow(clamp((u.y-bot)/max(sh,.001),0.,1.),1.3)),b*setm);col+=cc*exp(-length(vec2(max(0.,ee*pp/R.y),max(0.,u.y-tp)+max(0.,bot-u.y)))*18.)*.20*smoothstep(.1,.0,ee)*setm*step(.01,sh);float q2=bot-u.y;if(q2>0.)col+=cc*exp(-q2*18.)*.3*smoothstep(1.,-1.,ee*pp)*setm;}}
+ }
+ float lo=mt*.5;float ri=.13+.15*(1.-abs(2.*ns(u.x*as*1.7+4.3)-1.))*ns(u.x*as*.9+2.)+.055*(1.-abs(2.*ns(u.x*as*5.1)-1.))+.02*ns(u.x*as*17.)+.008*ns(u.x*as*60.)-lo;float r2=.07+.08*(1.-abs(2.*ns(u.x*as*2.3+20.)-1.))+.02*ns(u.x*as*11.+3.)+.006*ns(u.x*as*70.)-lo;float ed=1.4/R.y;vec3 mo=mix(vec3(.055,.04,.085),vec3(.10,.13,.17),.35);col=mix(mo+vec3(.02,.12,.11)*smoothstep(ri-.10,ri,u.y)*(.5+.9*n2(vec2(u.x*as*26.+u.y*30.,u.y*70.))),col,smoothstep(-ed,ed,u.y-ri));col=mix(vec3(.035,.025,.05),col,smoothstep(-ed,ed,u.y-r2));
+ col=1.-exp(-col*1.35);col+=(h1(gl_FragCoord.x*.7+gl_FragCoord.y*113.+fract(t))-.5)/110.;gl_FragColor=vec4(col,1.);}`;
+    const init = () => {
+      const sh = (k, q) => { const o = gl.createShader(k); gl.shaderSource(o, q); gl.compileShader(o); return o; }, pr = gl.createProgram();
+      gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      const px = new Uint8Array(365 * 4); days.forEach((d, i) => px.set([Math.min(255, d.m * 2.2), d.k, 0, 255], i * 4));
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 365, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+      return Object.fromEntries(['R', 't', 'm', 'mt', 'x0', 'span', 'mx', 'setm', 'bs'].map(k => [k, gl.getUniformLocation(pr, k)]));
+    };
+    let u = init(), P = 0, last = 0, mx = -1, my = 0, key = '', max = innerWidth < 760 ? 1.5 : 1.25, slow = 0;
+    c.addEventListener('webglcontextlost', e => e.preventDefault()); c.addEventListener('webglcontextrestored', () => { u = init(); });
+    c.addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }); c.addEventListener('pointerleave', () => { mx = -1; });
+    /* miðja og breidd í dögum á hverju þrepi */
+    const VIEW = [[182.5, 372], [182.5, 380], [START[9] + 15.5, 33], [WEEK + 3.5, 7.6], [DAY + .5, 1.05]];
+    const view = q => {
+      const i = Math.min(3, Math.floor(q)), f = ss(.12, .88, q - i), [a, A] = VIEW[i], [b, B] = VIEW[i + 1], span = Math.exp(mix(Math.log(A), Math.log(B), f));
+      return [mix(a, b, (A - span) / (A - B)), span];
+    };
+    const tick = (x, t) => `<span style="left:${x}px">${t}</span>`, val = (x, y, t, s) => `<b style="left:${x}px;bottom:${y}px;transform:translateX(-50%)">${t}<small>${s}</small></b>`;
+    const labels = (w, h, x0, span, setm, bs, mob) => {
+      const X = d => (d - x0) / span * w + w / 2; let H = '';
+      if (setm > .3){
+        const as = w / h, q = as / Math.min(as, 1.5) * 5.4;
+        SETS.forEach(([kg, reps], i) => { const x = ((i - 2) / q + .5) * w; H += val(x, (bs + (kg - 40) / 45 * .44 * cl(setm * 1.8 - i * .16)) * h + 10, kg + ' kg', '× ' + reps) + tick(x, 'Sett ' + (i + 1)); });
+      } else if (span > 80){
+        MON.forEach((n, i) => { const x = X(START[i] + LEN[i] / 2); if (x > 10 && x < w - 10 && (!mob || span < 200 || i % 2 === 0)) H += tick(x, n); });
+      } else for (let i = Math.max(0, Math.floor(x0 - span / 2)); i < Math.min(365, x0 + span / 2); i++){
+        const x = X(i + .5), day = dateOf(i)[1]; if (x < 8 || x > w - 8) continue;
+        if (span > 14){ if (!mob || day % 5 === 1) H += tick(x, day + '.'); continue; }
+        H += tick(x, VD[i % 7]); if (days[i].m && span < 11) H += val(x, (bs + Math.min(1, days[i].m * 2.2 / 255) * .56) * h + 10, days[i].m + ' mín', SPORT[days[i].k]);
+      }
+      return H;
+    };
+    const frame = t => {
+      requestAnimationFrame(frame);
+      const gone = t - last > 200, dt = Math.min(.05, (t - last) / 1000 || .016);
+      if (!inView(s) || gl.isContextLost()) return;
+      last = t;
+      /* hægur sími fær aðeins grófari mynd frekar en hik */
+      slow = gone ? 0 : slow * .95 + dt * .05; if (slow > .024 && max > .9){ max = Math.max(.9, max * .8); slow = 0; }
+      const { w, h } = fit(c, max), mob = innerWidth < 760, bs = .085;
+      P += (prog(s) * 5.35 - P) * (RM ? 1 : 1 - Math.exp(-dt * 7));
+      const back = ss(4.4, 4.95, P), m = ss(.35, .95, P) * (1 - back), setm = ss(3.55, 3.95, P) * (1 - ss(4.45, 4.8, P)), [x0, span] = view(Math.min(4, P));
+      show(steps, P < .45 ? 0 : P < 1.5 ? 1 : P < 2.5 ? 2 : P < 3.5 ? 3 : P < 4.6 ? 4 : 5);
+      const hov = mx >= 0 && m > .6 && setm < .1 ? Math.floor(x0 + (mx / w - .5) * span) : -9;
+      gl.viewport(0, 0, c.width, c.height); gl.uniform2f(u.R, c.width, c.height);
+      Object.entries({ t: RM ? 8 : t / 1000, m, mt: m, x0, span, mx: hov, setm, bs }).forEach(([k, v]) => gl.uniform1f(u[k], v)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const H = m > .5 ? labels(w, h, x0, span, setm, bs, mob) : ''; if (H !== key){ ax.innerHTML = H; key = H; } ax.style.opacity = cl((m - .5) * 3);
+      const day = span > 12 && days[hov];
+      if (day){ const [mo, da] = dateOf(hov); tip.textContent = `${da}. ${MON[mo]}: ${day.m ? SPORT[day.k] + ', ' + day.m + ' mín' : 'hvíld'}`; tip.style.left = cl(mx, 90, w - 90) + 'px'; tip.style.top = my + 'px'; }
+      tip.style.opacity = day ? 1 : 0;
+    };
+    requestAnimationFrame(frame);
+  })(document.getElementById('arid'));
 })();
 </script>
 <dialog class="inst" id="inst" aria-labelledby="inst-h"><div class="in">
