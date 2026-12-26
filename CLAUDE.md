@@ -45,7 +45,8 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.15, CACHE v82)
+## Staða (útgáfa 3.15.1, CACHE v83)
+3.15.1: `platesFor` velur 20 kg plötur fram yfir 15 kg þegar fjöldi platna er sá sami (80 kg á plötutæki = 2 × 20 á hlið, ósk Arons). Tækið sjálft telst 0 kg.
 3.15: þyngdarhjól við skráningu lyftinga, uppsetning nýrra notenda og „Hreint“ sem sjálfgefið þema.
 - `createWheel` (wheel.js) teiknar búnaðinn á `.whg` og hjólið á `.whdial`. ui.js á HTML-ið og textana (`whHtml`, `whCfg`, `whText`, `whMount` í lok `render()`)
   og fær valið gildi í `whPick`. Lykkjan gengur aðeins á meðan eitthvað hreyfist. Gildi er aðeins sent til baka þegar notandinn hreyfir hjólið.

@@ -31,6 +31,7 @@ const fmt = n => String(Math.round(n * 100) / 100).replace('.', ',');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /* Plötur á hvora hlið: fæstar mögulegar, stærstu innst. Reiknað í 0,25 kg einingum.
+   Þegar fjöldinn er sá sami: sem fæstar 15 kg plötur og svo sem flestar 20 kg (40 kg á hlið = 2 × 20, ekki 25 + 15).
    { state: 'ok', per: [25, 10, 2.5] } | 'light' (léttara en stöngin) | 'near' (næstu þyngdir sem ganga upp)
    | 'none' (engar plötur valdar) | 'empty' (engin þyngd) */
 export function platesFor(total, bar, avail){
@@ -41,9 +42,9 @@ export function platesFor(total, bar, avail){
   if (!list.length) return { state: 'none' };
   const units = list.map(p => Math.round(p * 4)), side4 = (total - bar) * 2;
   const lo4 = Math.floor(side4 + 1e-9), hi4 = Math.ceil(side4 - 1e-9), N = hi4 + Math.max(...units);
-  const dp = new Array(N + 1).fill(Infinity); dp[0] = 0;
-  for (let a = 1; a <= N; a++) for (const u of units) if (u <= a && dp[a - u] + 1 < dp[a]) dp[a] = dp[a - u] + 1;
-  const pick = a => { const out = []; while (a > 0){ const i = units.findIndex(u => u <= a && dp[a - u] === dp[a] - 1); out.push(list[i]); a -= units[i]; } return out; };
+  const cost = list.map(p => 10000 + (p === 15 ? 100 : p === 20 ? -1 : 0)), dp = new Array(N + 1).fill(Infinity); dp[0] = 0;
+  for (let a = 1; a <= N; a++) units.forEach((u, i) => { if (u <= a && dp[a - u] + cost[i] < dp[a]) dp[a] = dp[a - u] + cost[i]; });
+  const pick = a => { const out = []; while (a > 0){ const i = units.findIndex((u, j) => u <= a && dp[a - u] + cost[j] === dp[a]); out.push(list[i]); a -= units[i]; } return out; };
   if (lo4 === hi4 && dp[lo4] < Infinity) return { state: 'ok', per: pick(lo4) };
   let a = lo4; while (a > 0 && dp[a] === Infinity) a--;
   let b = hi4; while (b <= N && dp[b] === Infinity) b++;

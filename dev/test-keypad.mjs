@@ -14,6 +14,10 @@ const errs = []; w.addEventListener('error', e => errs.push(e.message));
 const { platesFor, plateText } = await import('./gh/js/keypad.js');
 const ALL = [25, 20, 15, 10, 5, 2.5, 2, 1.5, 1.25, 1, 0.5];
 const pf = (t, b, a = ALL) => { const r = platesFor(t, b, a); return r.state === 'ok' ? plateText(r.per) || 'stöngin' : r.state === 'near' ? `nær ${r.lo}/${r.hi}` : r.state; };
+{ /* 3.15.1: jafn margar plötur → 20 fram yfir 15 */
+  const want = [[80, 0, '2 × 20'], [100, 20, '2 × 20'], [140, 20, '3 × 20'], [120, 20, '2 × 25'], [80, 20, '20 + 10'], [90, 20, '25 + 10'], [30, 0, '15'], [40, 0, '20'], [50, 0, '25']];
+  const bad = want.filter(([t, b, x]) => pf(t, b) !== x); console.log(bad.length ? 'FAIL plötuval ' + JSON.stringify(bad.map(([t, b]) => [t, b, pf(t, b)])) : 'plötuval ok');
+  const near = pf(80, 0, [25, 15, 10, 5]); if (near !== '25 + 15') console.log('FAIL án 20 kg platna', near); }
 console.log('plötur:', [pf(82.5, 20), pf(140, 20), pf(20, 20), pf(15, 20), pf(82.5, 20, [25, 20, 15, 10, 5, 2.5]), pf(60, 20, [20, 15]), pf(61, 15), pf(0, 20)].join(' | '));
 
 const db = { users: { u1: { householdId: 'H1', settings: {} } }, households: { H1: { owner: 'u1', members: ['u1'], profiles: { u1: { name: 'Aron' } } } },
