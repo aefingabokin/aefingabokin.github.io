@@ -54,7 +54,10 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.17.1, CACHE v91)
+## Staða (útgáfa 3.17.2, CACHE v92)
+3.17.2: lagfæring á næringunni (prufa). „Byrja“ svaraði „Næ ekki sambandi við gögnin þín“ hjá þeim sem höfðu opnað appið áður og áttu enga áætlun: afritið í tækinu svaraði fyrst og svar netþjónsins
+breytti engu skjali, svo það barst aldrei (`subscribeFood` hlustar nú með `includeMetadataChanges` og sleppir því sem breytir hvorki skjali né `fromCache`). Hermirinn og ný vafralota sýna þetta ekki nema appið
+sé opnað tvisvar; prófið `uppsetning` í naering-app.mjs gerir það nú. **Lestur sem bíður eftir svari netþjóns (`fromCache === false`) þarf alltaf `includeMetadataChanges`.**
 3.17.1: næring í prufu (sjá kaflann „Næring (prufa)“ neðar). Aðrir notendur sjá enga breytingu og sækja ekkert af næringarskránum. Reglurnar fyrir hana (`prufa`, `users/{uid}/food`, `foods`) fóru í Firebase 28. des. 2026,
 á undan appinu; tvö netföng eru í `prufa`. Ný útgáfa af næringunni þarf nýtt `CACHE` eins og annað, því service workerinn geymir næringarskrárnar eftir fyrstu notkun.
 3.17 (CACHE v90, í loftinu 28. des. 2026): slíta tengingu við maka og eyða aðgangi (Stillingar). **Nýju reglurnar þurfa að vera komnar í Firebase áður en appið er birt**: það skrifar reiti sem eldri reglur hafna. Eldri útgáfa virkar á nýju reglunum.

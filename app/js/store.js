@@ -241,8 +241,10 @@ export async function createFirebaseStore(){
     /* Dagar frá `since` og svo áætlunin og eigin vörur. cb fær allt saman í einum lista. */
     subscribeFood(uid, since, cb, onError){
       const col = sub(uid, 'food'), cur = [null, null], fc = [true, true], emit = () => cur[0] && cur[1] && cb([...cur[0], ...cur[1]], fc[0] || fc[1]), map = s => s.docs.map(d => ({ ...d.data(), id: d.id }));   /* seinna gildið: true á meðan svarið er aðeins úr afritinu í tækinu */
-      const u1 = F.onSnapshot(F.query(col, F.where('date', '>=', since)), s => { cur[0] = map(s); fc[0] = !!s.metadata.fromCache; emit(); }, onError);
-      const u2 = F.onSnapshot(F.query(col, F.where('kind', 'in', ['plan', 'vara'])), s => { cur[1] = map(s); fc[1] = !!s.metadata.fromCache; emit(); }, onError);
+      /* includeMetadataChanges: þegar afritið í tækinu er þegar rétt breytir svar netþjónsins engu skjali, aðeins `fromCache`. Án þessa bærist það svar aldrei og appið héldi að það væri sambandslaust.
+         Annað sem breytir engu skjali (t.d. staðfesting á eigin skrifi) er látið eiga sig eins og áður. */
+      const on = (i, q) => F.onSnapshot(q, { includeMetadataChanges: true }, s => { const c = !!s.metadata.fromCache; if (cur[i] && c === fc[i] && !s.docChanges().length) return; cur[i] = map(s); fc[i] = c; emit(); }, onError);
+      const u1 = on(0, F.query(col, F.where('date', '>=', since))), u2 = on(1, F.query(col, F.where('kind', 'in', ['plan', 'vara'])));
       return () => { u1(); u2(); };
     },
     /* Einn dagur: hver matur er sér reitur í `items`, svo skráning úr tveimur tækjum sama dag rekst ekki á. null = fjarlægja. */
