@@ -439,7 +439,7 @@ const pname = id => ((state.profiles.find(p => p.id === id) || {}).name || '').t
 const mySessions = (pid = state.active) => state.sessions.filter(s => s.profileId === pid);
 const byDateDesc = (a, b) => (b.date + (b.createdAt||'')).localeCompare(a.date + (a.createdAt||''));
 const fail = what => e => { console.error(e); toast(`${what} tókst ekki${navigator.onLine === false ? ', vistast þegar net kemur' : ''}`); };
-const inviteLink = () => `${location.origin}${location.pathname}?join=${hid}`;
+const inviteLink = () => `${location.origin}${location.pathname}?join=${hid}${household && household.locked && household.invite ? `.${household.invite}` : ''}`;
 
 /* ---------- Útreikningar ---------- */
 const setVol = st => st.type === 'warm' ? 0 : (num(st.kg) || 0) * (num(st.reps) || 0) + (st.drops || []).reduce((a, x) => a + (num(x.kg) || 0) * (num(x.reps) || 0), 0);
@@ -680,7 +680,7 @@ function renderGate(){
           <li><span style="color:var(--c-walk)">${TROPHY}</span><span><b>Markmið og framfarir</b>Settu þér markmið og sjáðu þróunina í línuritum.</span></li>
           <li><span style="color:var(--c-run)">${HAND}</span><span><b>Með maka og vinum</b>Deildu því sem þú vilt, hrósaðu og kepptu í áskorunum.</span></li>
         </ul>
-        ${err}
+        ${err}${info}
         ${app ? '' : `<div class="wbtns">
           ${googleBtn('Halda áfram með Google')}
           ${mailBtn('ebtn')}
@@ -774,6 +774,11 @@ function renderGate(){
       <button class="cta" data-act="aboutonboard">Vista</button>
       <button class="btn ghost block" style="margin-top:8px" data-act="aboutskip">Sleppa í bili</button>
       <p class="tiny" style="text-align:center">Þú getur alltaf breytt þessu í Stillingum eða undir Framfarir.</p></div>`;
+  } else if (gate === 'work'){
+    view.innerHTML = `<div class="gate glass" role="status" aria-live="polite"><div class="workdot" aria-hidden="true"></div><h1>Augnablik</h1><p>${esc(gateMsg)}</p></div>`;
+  } else if (gate === 'delfail'){
+    view.innerHTML = `<div class="gate glass"><h1>Eyðingin kláraðist ekki</h1><p>Hluta gagnanna gæti hafa verið eytt en aðgangurinn er enn til. Athugaðu netsambandið og reyndu aftur, þá heldur eyðingin áfram þar sem frá var horfið.</p>
+      <button class="cta dangerbg" data-act="delagain">Halda áfram að eyða</button><button class="btn ghost block" style="margin-top:8px" data-act="reload">Hætta við og opna appið</button></div>`;
   } else if (gate === 'error'){
     view.innerHTML = `<div class="gate glass"><h1>Eitthvað fór úrskeiðis</h1><p>${esc(gateMsg)}</p>
       <button class="cta" data-act="reload">Reyna aftur</button><button class="btn ghost block" style="margin-top:10px" data-act="signout">Skrá út</button></div>`;
@@ -864,7 +869,7 @@ function renderHome(){
     <div class="hhead"><div class="eyebrow">${DAYSFULL[now.getDay()]} ${now.getDate()}. ${MONFULL[now.getMonth()]}</div>
     <h1>${title}</h1>${yearChip(now)}</div>
     <div class="homegrid"><div class="hmain">
-    ${state.profiles.length < 2 ? `<div class="hpart hp-invite" style="order:-1"><div class="glass" style="padding:16px;margin-bottom:12px"><b>Bjóddu maka að vera með.</b>
+    ${state.profiles.length < 2 && !(household && (household.locked || household.split)) ? `<div class="hpart hp-invite" style="order:-1"><div class="glass" style="padding:16px;margin-bottom:12px"><b>Bjóddu maka að vera með.</b>
       <p class="muted" style="margin:4px 0 10px">Makinn sér allt og getur skráð fyrir ykkur bæði. Vinum bætirðu við í Vinir-flipanum.</p>
       <button class="btn primary" data-act="invite">Senda boðshlekk</button></div></div>` : ''}
     ${mainHtml}</div><div class="hside">${sideHtml}</div></div>`;
@@ -3374,7 +3379,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.16.5';
+const APP_VERSION = '3.17';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -4806,6 +4811,7 @@ function renderSettings(){
         ${profOf(me.uid).shareFrom && ['summary', 'full'].includes(visOf(me.uid)) ? `<p class="tiny" style="padding:0 16px 12px;margin:0">Deilt frá ${fmtDate(profOf(me.uid).shareFrom.slice(0, 10))}, eldri æfingum er ekki deilt. <button class="linkbtn" data-act="visall">Deila líka eldri</button></p>` : ''}</div>
       ${myPerson ? `<div class="srow"><span>Vinakóðinn þinn<div class="tiny">${esc(myPerson.code)}</div></span><button class="btn" data-act="sharecode">Deila</button></div>` : ''}
       ${partner ? '' : `<div class="srow"><span>Maki<div class="tiny">Enginn tengdur ennþá</div></span><button class="btn" data-act="invite">Bjóða</button></div>`}
+      ${partner && Store.leaveHousehold ? `<div class="srow"><span>Maki<div class="tiny">${esc(pname(partner))}. Þið sjáið allar æfingar hvort hjá öðru.</div></span><button class="btn danger" data-act="splitopen">Slíta tengingu</button></div>` : ''}
     </div>
 
     <div class="sec-h">Gögn</div>
@@ -4834,6 +4840,7 @@ function renderSettings(){
     <div class="sec-h">Aðgangur</div>
     <div class="glass sgroup">
       <div class="srow"><span>Innskráð${me.email ? `<div class="tiny">${esc(me.email)}</div>` : ''}</span><button class="btn danger" data-act="signout">Skrá út</button></div>
+      ${Store.deleteAccount ? `<div class="srow"><span>Eyða aðgangi<div class="tiny">Aðgangurinn og öll gögnin þín hverfa endanlega</div></span><button class="btn danger" data-act="delopen">Eyða</button></div>` : ''}
     </div>
     <button class="btn ghost block kbonly" style="margin-top:12px" data-act="kbhelp">Flýtilyklar á lyklaborði</button>
     <div class="soon">Fleiri stillingar bætast hér við eftir því sem appið stækkar.<br>${state.sessions.length} æfingar skráðar. Útgáfa ${APP_VERSION} · <a href="../?kynning">Um Æfingabókina</a><br><span class="tiny">Vöðvakortið byggir á <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0).</span></div>`;
@@ -4871,6 +4878,8 @@ function setupReorder(list){
   });
 }
 async function invite(){
+  /* Fyrri maki fór úr heimilinu og það er læst: boðið þarf kóða. Ekki beðið eftir skrifinu, deiligluggi símans opnast aðeins beint eftir smellinn. */
+  if (household && household.locked && !household.invite){ household.invite = Store.newKey(); Store.setInvite(hid, household.invite).catch(fail('Boð')); }
   const link = inviteLink(), text = 'Vertu með í Æfingabókinni minni';
   try {
     if (navigator.share){ await navigator.share({title: 'Æfingabókin', text, url: link}); trackShare('partner'); return; }
@@ -4878,6 +4887,83 @@ async function invite(){
   try { await navigator.clipboard.writeText(link); trackShare('partner'); toast('Hlekkur afritaður'); }
   catch(e){ openSheet('Boðshlekkur', `<p class="muted" style="margin-top:0">Sendu makanum þennan hlekk:</p><input class="in" readonly value="${esc(link)}">`); }
 }
+
+/* ---------- Slíta tengingu við maka og eyða aðgangi (3.17) ----------
+   Verkið sjálft er í store.js (`leaveHousehold`, `deleteAccount`). Hér er hlustun stöðvuð á meðan, svo hálfflutt gögn sjáist ekki og appið
+   skrifi ekkert til baka sem verið er að eyða. */
+function openSplit(){
+  const p = partnerId(); if (!p) return;
+  if (draft) return toast('Vistaðu eða lokaðu æfingunni sem er í vinnslu fyrst');
+  const n = esc(pname(p)), fr = social.friends.find(f => f.uid === p);
+  openSheet('Slíta tengingu við maka', `<p style="margin-top:0">Þú og ${n} hættið strax að sjá æfingar hvort hjá öðru.</p>
+    <ul class="plainlist">
+      <li>Þú heldur öllum þínum æfingum, markmiðum og mælingum, og ${n} heldur sínum.</li>
+      <li>Æfingaheiti sem þið bjugguð til fylgja ykkur báðum.</li>
+      <li>${n} fær enga tilkynningu, en sér að þú ert ekki lengur í appinu sem maki.</li>
+      <li>Ekki er hægt að tengjast aftur sem makar á sömu aðgöngum. Þið getið samt verið vinir í appinu.</li>
+    </ul>
+    ${fr ? `<label class="srow" style="padding:12px 0"><span>Hætta líka að vera vinir í appinu<div class="tiny">Annars sjáið þið áfram það sem þið deilið með vinum.</div></span><input type="checkbox" class="switch" id="splitfr" checked></label>` : ''}
+    <p class="tiny">Ef þú notar appið í fleiri tækjum skaltu opna það þar fyrst, svo allt sem þú hefur skráð sé komið inn.</p>
+    <button class="cta dangerbg" data-act="splitgo">Slíta tengingu</button><button class="btn ghost block" style="margin-top:8px" data-act="sheetclose">Hætta við</button>`);
+}
+/* Hlustun og biðtímar stöðvast. `gate` = 'work': skjár sem segir hvað er í gangi. */
+function pauseApp(msg){
+  closeSheet(); clearTimeout(syncT); clearTimeout(setSaveT); detachAll(); gate = 'work'; gateMsg = msg; render(); window.scrollTo(0, 0);
+}
+let quietStart = false;   /* engir kynningargluggar eða uppgjör beint á eftir */
+const keepOpen = e => { e.preventDefault(); e.returnValue = ''; };   /* vafrinn spyr áður en síðunni er lokað í miðju kafi */
+async function doSplit(){
+  const p = partnerId(), box = $('#splitfr'), fr = box && box.checked ? social.friends.find(f => f.uid === p) : null; if (!p) return;
+  if (navigator.onLine === false) return toast('Þetta er aðeins hægt með netsambandi');
+  if (Store.saveSettings) Store.saveSettings(me.uid, settings).catch(() => {});   /* `pauseApp` stöðvar vistun sem bíður */
+  quietStart = true; pauseApp('Æfingarnar þínar eru fluttar. Ekki loka appinu á meðan.'); window.addEventListener('beforeunload', keepOpen);
+  const was = hid;
+  try { await Store.leaveHousehold(me.uid, was); if (fr) await Store.removeFriend(fr.fid); }
+  catch (e){ console.error(e); }
+  window.removeEventListener('beforeunload', keepOpen);
+  LS.set(activeKey(), null); ui.tab = 'home'; await afterAuth(me);
+  if (hid && hid !== was) toast('Tengingunni hefur verið slitið'); else openSheet('Það tókst ekki að slíta tengingunni', `<p style="margin-top:0">Ekkert hefur tapast og þið eruð enn tengd. Athugaðu netsambandið og reyndu aftur í Stillingum.</p><button class="cta" data-act="sheetclose">Loka</button>`);
+}
+let delErr = '';
+function openDelete(){
+  const p = partnerId(), pw = me.provider === 'password';
+  openSheet('Eyða aðgangi', `<p style="margin-top:0">Þetta er ekki hægt að taka til baka. Eftirfarandi hverfur endanlega:</p>
+    <ul class="plainlist">
+      <li>Allar æfingarnar þínar, markmið, mælingar og stillingar.</li>
+      <li>Nafn, mynd, netfang og vinakóði, og tengslin við vini.</li>
+      <li>Hrós og athugasemdir frá þér hjá vinum, og áskoranir sem þú stofnaðir.</li>
+    </ul>
+    ${p ? `<p>${esc(pname(p))} heldur sínum æfingum.</p>` : ''}
+    <p class="tiny">Nafnlausar samtölur um notkun standa eftir. Þær tengjast þér ekki.</p>
+    <div class="srow" style="padding:12px 0"><span>Viltu eiga afrit?<div class="tiny">Excel, CSV eða fullt afrit (JSON)</div></span><button class="btn" data-act="exportopen">Flytja út</button></div>
+    ${pw ? `<div class="ff"><label for="delpw">Lykilorðið þitt</label><input class="in" id="delpw" type="password" autocomplete="current-password"></div>` : ''}
+    <label class="srow" style="padding:12px 0"><span>Ég skil að gögnin koma ekki aftur</span><input type="checkbox" class="switch" id="delok"></label>
+    <div class="autherr" id="delerr" role="alert" ${delErr ? '' : 'hidden'}>${esc(delErr)}</div>
+    <button class="cta dangerbg" data-act="delgo" id="delgo" disabled>${pw ? 'Eyða aðgangi' : 'Staðfesta með Google og eyða'}</button><button class="btn ghost block" style="margin-top:8px" data-act="sheetclose">Hætta við</button>`);
+  delErr = ''; const c = $('#delok'); c.addEventListener('change', () => { $('#delgo').disabled = !c.checked; });
+}
+async function doDelete(){
+  const f = $('#delpw'), box = $('#delerr'), b = $('#delgo'), say = t => { if (box.isConnected){ box.textContent = t; box.hidden = !t; b.disabled = false; } };
+  if (navigator.onLine === false) return say('Þetta er aðeins hægt með netsambandi.');
+  if (f && !f.value) return say('Sláðu inn lykilorðið þitt.');
+  b.disabled = true; box.hidden = true;
+  try { await Store.reauth(f ? f.value : null); }   /* fyrsta kallið eftir smellinn: Google-glugginn opnast ekki annars */
+  catch (e){ const c = String((e && e.code) || '');
+    return say(/popup-closed|cancelled-popup|user-cancelled/.test(c) ? '' : /user-mismatch/.test(c) ? 'Þetta er ekki sami Google-reikningur og þú notar í appinu.'
+      : /wrong-password|invalid-credential|invalid-login/.test(c) ? 'Lykilorðið er rangt.' : /popup-blocked|operation-not-supported/.test(c) ? 'Vafrinn lokaði á Google-gluggann. Skráðu þig út og aftur inn og eyddu aðganginum strax á eftir.' : authErrorText(e)); }
+  runDelete();
+}
+async function runDelete(){
+  const u = me; draft = null; saveDraft(); pauseApp('Gögnunum þínum er eytt. Ekki loka appinu á meðan.'); window.addEventListener('beforeunload', keepOpen);
+  /* Rétt áður en aðganginum sjálfum er eytt, því síðan endurræsist um leið (store.js) */
+  const last = () => { window.removeEventListener('beforeunload', keepOpen);
+    try { Object.keys(localStorage).filter(k => k.startsWith('aefingabokin.') && k !== 'aefingabokin.wipe').forEach(k => localStorage.removeItem(k)); sessionStorage.setItem('aefingabokin.gone', '1'); } catch(e){} };
+  try { await Store.deleteAccount(u.uid, s => { if (s === 'last') last(); });
+    if (gate === 'work'){ me = null; authMode = 'start'; authInfo = goneTxt(); gate = 'login'; render(); }
+  } catch (e){ console.error(e); window.removeEventListener('beforeunload', keepOpen); goneTxt(); gate = 'delfail'; render(); }
+}
+/* Síðan endurræsist þegar aðganginum hefur verið eytt: skilaboðin bíða í flipanum */
+const goneTxt = () => { try { if (!sessionStorage.getItem('aefingabokin.gone')) return ''; sessionStorage.removeItem('aefingabokin.gone'); } catch(e){ return ''; } return 'Aðganginum þínum og öllum gögnunum hefur verið eytt.'; };
 
 let downloadsCap = null;
 if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { downloadsCap = d; }).catch(() => {});
@@ -5019,6 +5105,7 @@ function applyData(data){
   if (data.sessions) state.sessions = cleanActs(data.sessions);
   if (data.exercises) state.customExercises = objs(data.exercises).map(e => fixStrs({...e, custom: true}, ['name', 'g', 'alias', 'kind'])).filter(e => e.name).map(e => ({...e, g: e.g || 'Mínar æfingar'}));
   if (me) state.profiles.forEach(p => { if (p.id !== me.uid && Store.getPerson) loadPerson(p.id); });
+  if (draft && household && me && !(household.members || []).includes(draft.profileId)) draft.profileId = me.uid;   /* makinn fór á meðan æfing var skráð á hann */
   const saved = LS.get(activeKey());
   state.active = state.profiles.some(p => p.id === saved) ? saved : me.uid;
 }
@@ -5032,23 +5119,42 @@ function attach(tab){
   gate = 'loading'; render();
   if (unsub){ unsub(); unsub = null; }
   unsub = Store.subscribe(hid, data => {
+    if (((data.household && data.household.profiles || {})[me.uid] || {}).gone) return void rejoin();
     applyData(data);
     if (!household || !data.sessions) return;           // bíðum eftir fyrstu gögnum
     if (!socialStarted){ socialStarted = true; attachSocial(); setTimeout(activePing, 2000); }
     refreshSharedSubs(); scheduleSync();
     if (gate !== 'app'){ gate = 'app'; render();
       if (friendParam){ const c = friendParam; friendParam = null; clearParam('vinur'); trackArrival(freshUser ? 'friend_new' : 'friend_old'); setTimeout(() => openFriendInvite(c), 300); }
-      else setTimeout(() => { maybeShowNews(); setTimeout(maybeShowYear, 600); setTimeout(maybePoll, 1200); }, 900);
+      else if (!quietStart) setTimeout(() => { maybeShowNews(); setTimeout(maybeShowYear, 600); setTimeout(maybePoll, 1200); }, 900);
     } else softRender();
-  }, err => { console.error(err); if (gate !== 'app'){ gate = 'error'; gateMsg = 'Náði ekki í gögnin. Athugaðu netsambandið.'; render(); } else toast('Samstilling rofnaði'); });
+  }, async err => { console.error(err);
+    if (/permission-denied/.test(err.code || '') && me && await rejoin()) return;
+    if (gate !== 'app'){ gate = 'error'; gateMsg = 'Náði ekki í gögnin. Athugaðu netsambandið.'; render(); } else toast('Samstilling rofnaði'); });
 }
-async function afterAuth(user){
+/* Tengingunni við maka var slitið í öðru tæki: aðgangurinn á nú annað heimili. Skilar false ef svo er ekki. */
+let rejoining = null;
+function rejoin(){
+  if (rejoining) return rejoining;
+  const was = hid; clearTimeout(syncT);
+  rejoining = (async () => { let now; try { now = await Store.loadMembership(me.uid); } catch(e){ return false; }
+    if (gate === 'work' || hid !== was) return true;
+    if (now && now !== was){ await afterAuth(me); return true; }
+    if (!now && Store.refreshUser) Store.refreshUser().catch(() => {});   /* aðganginum var eytt í öðru tæki: Firebase skráir þá út */
+    return false; })().finally(() => { rejoining = null; });
+  return rejoining;
+}
+function detachAll(){
+  clearTimeout(syncT);   /* tómur æfingalisti má ekki ná að samstillast: þá hyrfu yfirlit vina */
   if (unsub){ unsub(); unsub = null; }
   detachSocial();
   if (measUnsub){ measUnsub(); measUnsub = null; } about = null; measurements = []; detachGoals();
   if (inboxUnsub){ inboxUnsub(); inboxUnsub = null; } inbox = []; stopComments(); commentsBy = {};
   household = null; state = { profiles: [], active: null, customExercises: [], sessions: [] };
-  if (!user){ me = null; hid = null; gate = 'login'; render(); return; }
+}
+async function afterAuth(user){
+  detachAll();
+  if (!user){ me = null; hid = null; gate = 'login'; authInfo = goneTxt() || authInfo; render(); return; }
   me = user; gate = 'loading'; render();
   try { hid = await Store.loadMembership(me.uid); }
   catch(e){ console.error(e); gate = 'error'; gateMsg = 'Náði ekki sambandi við gagnagrunninn. Athugaðu netið og reyndu aftur.'; render(); return; }
@@ -5147,6 +5253,11 @@ document.addEventListener('click', async e => {
       /* Útskráning eyðir gögnunum úr tækinu (store.js), líka því sem hefur ekki náð að sendast */
       if (Store.allSent && !await Store.allSent() && !confirm('Síðustu breytingar hafa ekki náð að sendast, líklega vegna netsins. Ef þú skráir þig út núna tapast þær. Skrá út samt?')) break;
       authMode = 'start'; authErr = ''; authInfo = ''; draft = null; saveDraft(); await Store.signOut(); break;
+    case 'splitopen': openSplit(); break;
+    case 'splitgo': doSplit(); break;
+    case 'delopen': openDelete(); break;
+    case 'delgo': doDelete(); break;
+    case 'delagain': runDelete(); break;
     case 'reload': location.reload(); break;
     case 'dropdraft': if (confirm('Henda æfingunni sem var í vinnslu?')){ draft = null; saveDraft(); ui.tab = 'home'; render(); window.scrollTo(0, 0); } break;
     case 'create': case 'join': {

@@ -137,6 +137,11 @@ const DemoStore = (() => {
     async loadMembership(uid){ if (freshSignup){ freshSignup = false; return null; } return (db.users[uid] || {}).householdId || null; },
     async createHousehold(u){ return 'H1'; }, async joinHousehold(){ return 'H1'; },
     subscribe(hid, cb){ return on('hh', () => cb({ household: clone(db.households[hid]), sessions: Object.values(db.sessions[hid]).map(clone), exercises: Object.values(db.exercises[hid]).map(clone) })); },
+    async leaveHousehold(uid, from){ const h = db.households[from], to = 'H2', mine = Object.entries(db.sessions[from]).filter(([, x]) => x.profileId === uid);
+      db.households[to] = { split: true, owner: uid, members: [uid], profiles: { [uid]: h.profiles[uid] } }; db.sessions[to] = Object.fromEntries(mine); db.exercises[to] = clone(db.exercises[from]);
+      mine.forEach(([id]) => delete db.sessions[from][id]); h.members = h.members.filter(x => x !== uid); delete h.profiles[uid]; h.locked = true; db.users[uid].householdId = to; await new Promise(r => setTimeout(r, 900)); return to; },
+    async setInvite(hid, key){ db.households[hid].invite = key; }, newKey(){ return 'SYNISHORNSYNISHORNSYNI'; },
+    async reauth(){ }, async deleteAccount(uid, step){ await new Promise(r => setTimeout(r, 900)); step && step('last'); authCb && authCb(null); },
     async putSession(hid, s){ db.sessions[hid][s.id] = clone(s); fire('hh'); },
     async deleteSession(hid, id){ delete db.sessions[hid][id]; fire('hh'); },
     async putExercise(hid, ex){ db.exercises[hid][ex.id] = clone(ex); fire('hh'); },

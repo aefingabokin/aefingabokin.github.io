@@ -72,6 +72,42 @@ export async function createFirebaseStore(){
   const hhRef = hid => F.doc(db, 'households', hid);
   const sessCol = hid => F.collection(db, 'households', hid, 'sessions');
   const exCol = hid => F.collection(db, 'households', hid, 'exercises');
+  const userRef = uid => F.doc(db, 'users', uid), sub = (uid, ...p) => F.collection(db, 'users', uid, ...p);
+
+  /* ---------- Slíta tengingu við maka og eyða aðgangi (3.17) ----------
+     Allt hér les beint af netþjóninum (afritið í símanum getur verið gamalt) og bíður eftir staðfestingu á hverju skrefi, því næsta skref eyðir
+     því sem það fyrra flutti. Án nets stöðvast það með villu í stað þess að bíða endalaust. Öll skrefin má endurtaka ef þau stöðvast í miðju kafi. */
+  const must = (p, ms = 30000) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'timeout' })), ms))]);
+  const rows = async q => (await must(F.getDocsFromServer(q))).docs;
+  const row = async ref => { const d = await must(F.getDocFromServer(ref)); return d.exists() ? d.data() : null; };
+  async function inBatches(items, put){
+    for (let i = 0; i < items.length; i += 400){ const b = F.writeBatch(db); items.slice(i, i + 400).forEach(x => put(b, x)); await must(b.commit()); }
+  }
+  const wipeDocs = docs => inBatches(docs, (b, d) => b.delete(d.ref));
+  async function eachOf(list, n, fn){ const q = list.slice(); await Promise.all([...Array(n)].map(async () => { while (q.length) await fn(q.shift()); })); }
+  const denied = e => /permission-denied|not-found/.test((e && e.code) || '');
+  const ownIn = (hid, uid) => rows(F.query(sessCol(hid), F.where('profileId', '==', uid)));
+
+  /* Seinni hlutinn: eigin æfingar úr gamla heimilinu og svo út úr því. `users/{uid}.leaving` stendur þar til þessu er lokið, svo ræsing appsins klárar
+     þetta ef netið datt út. Æfing sem barst í gamla heimilið á meðan (t.d. úr öðru tæki) er færð yfir en ekki hent. */
+  async function finishLeaving(uid, from, to){
+    const mine = await ownIn(from, uid);
+    if (mine.length){
+      const there = new Set((await ownIn(to, uid)).map(d => d.id));
+      await inBatches(mine.filter(d => !there.has(d.id)), (b, d) => b.set(F.doc(sessCol(to), d.id), d.data()));
+    }
+    /* Síðustu 450 fara í sama skrifi og útgangan. Annað tæki notandans sem er opið á gamla heimilinu sér þá aldrei æfingarnar hverfa, aðeins að
+       aðgangurinn er farinn; annars héldi það að þeim hefði verið eytt og eyddi yfirlitum vina ásamt hrósum. `gone` segir því það sama ef þær eru fleiri. */
+    const first = mine.slice(450);
+    if (first.length){ await must(F.updateDoc(hhRef(from), { [`profiles.${uid}.gone`]: true })); await wipeDocs(first); }
+    await leave(uid, from, b => { mine.slice(0, 450).forEach(d => b.delete(d.ref)); b.set(userRef(uid), { leaving: F.deleteField() }, { merge: true }); });
+  }
+  /* Heimilið læsist (`locked`): sá sem fer þekkir auðkenni þess og gæti annars gengið aftur inn. Sjá `leaves` og `joins` í firestore.rules. */
+  async function leave(uid, hid, also){
+    const h = await row(hhRef(hid)), b = F.writeBatch(db), rest = ((h && h.members) || []).filter(x => x !== uid);
+    if (rest.length) b.update(hhRef(hid), { members: rest, owner: rest[0], [`profiles.${uid}`]: F.deleteField(), locked: true, invite: F.deleteField(), joinKey: F.deleteField() });
+    also(b, rest.length > 0); await must(b.commit());
+  }
 
   return {
     configured: true,
@@ -103,11 +139,80 @@ export async function createFirebaseStore(){
     resetPassword(email){ return A.sendPasswordResetEmail(auth, email); },
     /* Er allt sem var skráð komið á netþjóninn? (false ef netið vantar: þá er það aðeins til í þessu tæki) */
     allSent(){ return within(F.waitForPendingWrites(db), 3000); },
+    /* Eyðing aðgangs krefst nýrrar staðfestingar: lykilorð eða Google-gluggi. Verður að vera fyrsta kallið eftir smellinn, annars lokar vafrinn á gluggann. */
+    async reauth(password){
+      const u = auth.currentUser;
+      if (((u.providerData || [])[0] || {}).providerId === 'password') return void await must(A.reauthenticateWithCredential(u, A.EmailAuthProvider.credential(u.email, password || '')));
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters({ login_hint: u.email || '' });
+      try { await A.reauthenticateWithPopup(u, p); }
+      catch (e){ if (!(/popup-blocked|operation-not-supported/.test(e.code || '') && Date.now() - new Date(u.metadata.lastSignInTime) < 240000)) throw e; }   /* nýkomin inn: Firebase tekur það gilt */
+    },
     async signOut(){ flag.set(true); try { await A.signOut(auth); } catch(e){ flag.set(false); throw e; } },
 
     async loadMembership(uid){
-      const snap = await F.getDoc(F.doc(db, 'users', uid));
-      return snap.exists() ? (snap.data().householdId || null) : null;
+      const snap = await F.getDoc(F.doc(db, 'users', uid)), u = snap.exists() ? snap.data() : {}, hid = u.householdId || null;
+      if (u.leaving && hid && u.leaving !== hid) finishLeaving(uid, u.leaving, hid).catch(e => console.warn('leaving', e));
+      return hid;
+    },
+
+    /* Slíta tengingu við maka: eigin æfingar (og eigin æfingaheiti, sem bæði eiga) flytjast í nýtt heimili. Makinn heldur sínu í því gamla. */
+    async leaveHousehold(uid, from){
+      const u = await row(userRef(uid)), h = await row(hhRef(from));
+      if (!u || u.householdId !== from || !h || (h.members || []).length < 2) return u && u.householdId;
+      const to = u.moving || F.doc(F.collection(db, 'households')).id;   /* `moving`: fyrri tilraun sem stöðvaðist */
+      if (!u.moving){
+        const b = F.writeBatch(db);
+        b.set(hhRef(to), { owner: uid, members: [uid], profiles: { [uid]: (h.profiles || {})[uid] || { name: '' } }, split: true, createdAt: F.serverTimestamp() });   /* split: forsíðan hvetur ekki til að bjóða maka */
+        b.set(userRef(uid), { moving: to }, { merge: true }); await must(b.commit());
+      }
+      const [mine, ex, old] = await Promise.all([ownIn(from, uid), rows(exCol(from)), u.moving ? rows(sessCol(to)) : []]), ids = new Set(mine.map(d => d.id));
+      await wipeDocs(old.filter(d => !ids.has(d.id)));
+      await inBatches([...mine.map(d => [sessCol(to), d]), ...ex.map(d => [exCol(to), d])], (b, [col, d]) => b.set(F.doc(col, d.id), d.data()));
+      const n = (await must(F.getCountFromServer(sessCol(to)))).data().count;
+      if (n !== mine.length) throw Object.assign(new Error(`afrit ${n} af ${mine.length}`), { code: 'copy-mismatch' });   /* engu er eytt nema allt sé komið yfir */
+      await must(F.setDoc(userRef(uid), { householdId: to, moving: F.deleteField(), leaving: from }, { merge: true }));
+      await finishLeaving(uid, from, to).catch(e => console.warn('leaving', e));   /* æfingarnar eru komnar yfir; næsta ræsing klárar restina */
+      return to;
+    },
+    /* Boðskóði í læst heimili (sá sem varð eftir býður nýjum maka) */
+    setInvite(hid, key){ return F.updateDoc(hhRef(hid), { invite: key }); },
+    newKey(){ return makeCode() + makeCode() + makeCode() + makeCode(); },
+
+    /* Eyða aðgangi. Kallað á eftir `reauth`. Fyrst það sem notandinn á hjá öðrum (á meðan tengslin leyfa lestur), svo hans eigið, síðast aðgangurinn. */
+    async deleteAccount(uid, step = () => {}){
+      const u = (await row(userRef(uid))) || {}, hid = u.householdId || null;
+      if (u.leaving && hid && u.leaving !== hid) await finishLeaving(uid, u.leaving, hid);
+      if (u.moving){ await wipeDocs(await rows(sessCol(u.moving))); await wipeDocs(await rows(exCol(u.moving))); await must(F.deleteDoc(hhRef(u.moving))); await must(F.setDoc(userRef(uid), { moving: F.deleteField() }, { merge: true })); }
+      const h = hid ? await row(hhRef(hid)) : null, others = ((h && h.members) || []).filter(x => x !== uid);
+      const pals = await rows(F.query(F.collection(db, 'friendships'), F.where('members', 'array-contains', uid)));
+      step('others');
+      for (const p of new Set([...others, ...pals.flatMap(d => d.data().members).filter(x => x !== uid)])) try {
+        const [acts, goals] = await Promise.all([rows(sub(p, 'shared')), rows(F.query(sub(p, 'goals'), F.where('shared', '==', true)))]);
+        for (const d of [...acts, ...goals]) if ((d.data().kudos || {})[uid]) await must(F.updateDoc(d.ref, { [`kudos.${uid}`]: F.deleteField() }));
+        await eachOf(acts, 12, async a => { for (const c of await rows(F.query(F.collection(a.ref, 'comments'), F.where('from', '==', uid)))){
+          /* Tilkynningin á undan: hún finnst aðeins út frá athugasemdinni, svo hún yrði annars eftir ef þetta stöðvast á milli. Hún gæti líka verið farin. */
+          await must(F.deleteDoc(F.doc(sub(p, 'inbox'), c.id))).catch(e => { if (!denied(e)) throw e; }); await must(F.deleteDoc(c.ref)); } });
+      } catch (e){ if (!denied(e)) throw e; console.warn('others', p, e); }   /* einn sem hefur lokað á lestur stöðvar ekki eyðinguna */
+      for (const c of await rows(F.query(F.collection(db, 'challenges'), F.where('members', 'array-contains', uid)))){
+        const d = c.data(); await must(d.owner === uid ? F.deleteDoc(c.ref) : F.updateDoc(c.ref, { members: F.arrayRemove(uid), [`progress.${uid}`]: F.deleteField(), [`names.${uid}`]: F.deleteField() }));
+      }
+      const req = F.collection(db, 'requests');
+      await wipeDocs([...await rows(F.query(req, F.where('to', '==', uid))), ...await rows(F.query(req, F.where('from', '==', uid))), ...pals]);
+      await wipeDocs(await rows(F.query(F.collection(db, 'feedback'), F.where('uid', '==', uid))));
+      step('own');
+      const acts = await rows(sub(uid, 'shared'));
+      await eachOf(acts, 12, async a => wipeDocs(await rows(F.collection(a.ref, 'comments'))));
+      /* Æfingarnar á undan yfirlitunum: annað opið tæki notandans býr yfirlitin til aftur á meðan æfingarnar eru til */
+      if (h){ await wipeDocs(others.length ? await ownIn(hid, uid) : await rows(sessCol(hid))); if (!others.length) await wipeDocs(await rows(exCol(hid))); }
+      await wipeDocs(acts); for (const k of ['shared', 'goals', 'measurements', 'inbox']) await wipeDocs(await rows(sub(uid, k)));
+      /* Síðasta skrifið: allt eða ekkert */
+      const me = await row(F.doc(db, 'people', uid)), mail = auth.currentUser.email ? F.doc(db, 'emails', auth.currentUser.email.toLowerCase()) : null, code = me && me.code ? F.doc(db, 'codes', me.code) : null;
+      const last = b => { b.delete(userRef(uid)); if (me) b.delete(F.doc(db, 'people', uid)); };
+      if (mail && ((await row(mail)) || {}).uid === uid) await must(F.deleteDoc(mail));
+      if (code && ((await row(code)) || {}).uid === uid) await must(F.deleteDoc(code));
+      if (h) await leave(uid, hid, (b, left) => { if (!left) b.delete(hhRef(hid)); last(b); });
+      else { const b = F.writeBatch(db); last(b); await must(b.commit()); }
+      step('last'); flag.set(true); try { await must(A.deleteUser(auth.currentUser)); } catch (e){ flag.set(false); throw e; }   /* onAuthChange endurræsir síðuna og hreinsar tækið */
     },
 
     async getSettings(uid){
@@ -135,9 +240,10 @@ export async function createFirebaseStore(){
       return ref.id;
     },
 
-    async joinHousehold(user, hid, name){
+    async joinHousehold(user, target, name){
+      const [hid, key] = String(target).split('.');   /* `auðkenni.boðskóði` ef heimilið er læst (sjá leaveHousehold) */
       // Ekki hægt að lesa heimilið fyrr en maður er orðinn meðlimur, svo við uppfærum beint
-      await F.updateDoc(hhRef(hid), { members: F.arrayUnion(user.uid), [`profiles.${user.uid}`]: { name } });
+      await F.updateDoc(hhRef(hid), { members: F.arrayUnion(user.uid), [`profiles.${user.uid}`]: { name }, ...(key ? { joinKey: key } : {}) });
       await F.setDoc(F.doc(db, 'users', user.uid), { householdId: hid, joinedAt: new Date().toISOString() }, { merge: true });
       return hid;
     },
@@ -283,7 +389,7 @@ export async function createFirebaseStore(){
     },
     createChallenge(c){ const ref = F.doc(F.collection(db, 'challenges')); return F.setDoc(ref, { ...c, progress: {}, createdAt: F.serverTimestamp() }).then(() => ref.id); },
     setProgress(cid, uid, value){ return F.updateDoc(F.doc(db, 'challenges', cid), { [`progress.${uid}`]: value }); },
-    leaveChallenge(cid, uid){ return F.updateDoc(F.doc(db, 'challenges', cid), { members: F.arrayRemove(uid), [`progress.${uid}`]: F.deleteField() }); },
+    leaveChallenge(cid, uid){ return F.updateDoc(F.doc(db, 'challenges', cid), { members: F.arrayRemove(uid), [`progress.${uid}`]: F.deleteField(), [`names.${uid}`]: F.deleteField() }); },
     deleteChallenge(cid){ return F.deleteDoc(F.doc(db, 'challenges', cid)); },
 
     /* Innlestur úr afriti (JSON úr fyrri útgáfu), í skömmtum */

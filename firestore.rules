@@ -103,12 +103,39 @@ service cloud.firestore {
         (me() in resource.data.members
           && request.resource.data.members == resource.data.members
           && request.resource.data.owner == resource.data.owner)
-        ||
-        (!(me() in resource.data.members)
+        || joins()
+        || leaves(hid)
+      );
+      // Sá sem er einn eftir má eyða heimilinu (Eyða aðgangi)
+      allow delete: if signedIn() && resource.data.members == [me()];
+
+      // Ganga í heimili með boðshlekk. Skráir aðeins sitt eigið nafn. Heimili sem einhver hefur yfirgefið er læst:
+      // þá dugar ekki að þekkja auðkenni þess, boðskóðinn (invite) sem sá sem varð eftir bjó til þarf að fylgja.
+      function joins() {
+        return !(me() in resource.data.members)
           && resource.data.members.size() < 2
           && request.resource.data.members == resource.data.members.concat([me()])
-          && onlyChanged(['members', 'profiles']))
-      );
+          && onlyChanged(['members', 'profiles', 'joinKey'])
+          && request.resource.data.profiles.diff(resource.data.profiles).affectedKeys().hasOnly([me()])
+          && (resource.data.get('locked', false) == false
+            || (resource.data.get('invite', '').size() >= 20
+              && request.resource.data.get('joinKey', '') == resource.data.invite));
+      }
+      // Slíta tengingu við maka: fjarlægir aðeins sjálfan sig, læsir heimilinu á eftir sér og verður að vera kominn
+      // í annað heimili (eða hættur) í sama skrifi, annars teldist hann áfram maki (isPartner).
+      function leaves(hid) {
+        return me() in resource.data.members
+          && resource.data.members.size() == 2
+          && request.resource.data.members == resource.data.members.removeAll([me()])
+          && request.resource.data.owner in request.resource.data.members
+          && onlyChanged(['members', 'profiles', 'owner', 'locked', 'invite', 'joinKey'])
+          && request.resource.data.profiles.diff(resource.data.profiles).affectedKeys().hasOnly([me()])
+          && !(me() in request.resource.data.profiles)
+          && request.resource.data.locked == true
+          && !request.resource.data.keys().hasAny(['invite', 'joinKey'])
+          && (!existsAfter(/databases/$(database)/documents/users/$(me()))
+            || getAfter(/databases/$(database)/documents/users/$(me())).data.get('householdId', null) != hid);
+      }
       match /sessions/{sid} {
         allow read, write: if isMember(hid);
       }
@@ -170,7 +197,9 @@ service cloud.firestore {
         && request.resource.data.text.size() > 0
         && request.resource.data.text.size() <= 2000
         && request.resource.data.get('uid', me()) == me();
-      allow read, update, delete: if isAdmin();
+      // Sá sem leyfði að haft yrði samband getur eytt sinni ábendingu (Eyða aðgangi)
+      allow read, delete: if isAdmin() || (signedIn() && resource.data.uid == me());
+      allow update: if isAdmin();
     }
 
     // ---------- Vinir ----------
@@ -178,7 +207,8 @@ service cloud.firestore {
     match /people/{uid} {
       allow get: if signedIn();
       allow list: if false;
-      allow write: if signedIn() && me() == uid && validPhoto(request.resource.data);
+      allow create, update: if signedIn() && me() == uid && validPhoto(request.resource.data);
+      allow delete: if signedIn() && me() == uid;
     }
     // Prófílmynd má vera að hámarki um 150 kB og aðeins JPEG, PNG eða WebP
     function validPhoto(d) {
@@ -190,7 +220,8 @@ service cloud.firestore {
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn() && request.resource.data.uid == me();
-      allow update, delete: if false;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.uid == me();
     }
     // Fletting á netfangi: aðeins eitt skjal í einu. Hver skráir aðeins sitt eigið staðfesta netfang.
     match /emails/{em} {
@@ -241,10 +272,12 @@ service cloud.firestore {
         || (me() in resource.data.members
             && onlyChanged(['progress'])
             && request.resource.data.progress.diff(resource.data.get('progress', {})).affectedKeys().hasOnly([me()]))
-        // Þátttakandi getur hætt
+        // Þátttakandi getur hætt og tekur aðeins sitt eigið nafn og framvindu með sér
         || (me() in resource.data.members
             && request.resource.data.members == resource.data.members.removeAll([me()])
-            && onlyChanged(['members', 'progress']))
+            && onlyChanged(['members', 'progress', 'names'])
+            && request.resource.data.get('progress', {}).diff(resource.data.get('progress', {})).affectedKeys().hasOnly([me()])
+            && request.resource.data.get('names', {}).diff(resource.data.get('names', {})).affectedKeys().hasOnly([me()]))
       );
       allow delete: if signedIn() && resource.data.owner == me();
     }

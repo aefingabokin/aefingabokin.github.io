@@ -54,7 +54,17 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.16.5, CACHE v89)
+## Staða (útgáfa 3.17, CACHE v90)
+3.17: slíta tengingu við maka og eyða aðgangi (Stillingar). **Nýju reglurnar þurfa að vera komnar í Firebase áður en appið er birt**: það skrifar reiti sem eldri reglur hafna. Eldri útgáfa virkar á nýju reglunum.
+- Slit (`leaveHousehold` í store.js): sá sem slítur flytur eigin æfingar og öll æfingaheiti í nýtt heimili, hinn heldur því gamla. Röðin: nýtt heimili (`users/{uid}.moving`) → afrit → talning á netþjóni →
+  `householdId` skipt og `leaving` sett → eigin æfingum eytt úr gamla og útganga í sama skrifi. Engu er eytt fyrr en talningin stemmir. `loadMembership` klárar `leaving` við næstu ræsingu.
+- Heimili sem einhver fór úr er `locked`: auðkennið (gamli boðshlekkurinn) dugar ekki lengur, þá þarf `invite`-kóða sem sá sem varð eftir býr til (`?join=auðkenni.kóði`, skrifað sem `joinKey`). `split` á nýja heimilinu
+  og `locked` á því gamla fela spjaldið „Bjóddu maka“ á forsíðunni. Ekki er hægt að tengjast aftur sem makar: aðgangur sem á heimili getur ekki gengið í annað.
+- Önnur opin tæki notandans færast sjálf (`rejoin`, við `permission-denied` eða `profiles.{uid}.gone`). **Tómur æfingalisti má aldrei ná í `syncShared`**, þá eyðast yfirlit og hrós vina; þess vegna hreinsar `detachAll` biðtímann.
+- Eyðing (`deleteAccount`, á eftir `reauth`): fyrst hrós, athugasemdir og áskoranir hjá maka og vinum, svo eigin gögn (æfingar á undan yfirlitum), síðast notandaskjal og heimili í einu skrifi og loks aðgangurinn sjálfur.
+  Má endurtaka hvar sem það stöðvast (`gate` = 'delfail'). Hrós og athugasemdir hjá þeim sem eru ekki lengur vinir eða maki standa eftir: reglurnar leyfa ekki lestur þar. **Nýtt safn eða reitur með uid eða nafni þarf að fara í `deleteAccount`.**
+- Reglurnar herða líka: sá sem gengur í heimili eða hættir í áskorun breytir aðeins sínum reitum. Próf: dev/test-haetta.mjs (viðmót) og `dev/reglur/` (reglurnar og store.js í hermi, sjá LESTU.md þar).
+- Táknin í „Hjálp og ábendingar“ voru teygð (150 px) af `.srow>span`; lagað. Prófanir: 45 af 50, sömu fimm þekktar.
 3.16.5: öryggisyfirferð. Próf: dev/test-oryggi.mjs (49 próf í allt, 44 standast, sömu fimm þekktar falla).
 - Gögn að utan (maki, vinir, afrit) eru hreinsuð um leið og þau berast: `cleanActs`/`cleanSess`, `cleanExs`, `cleanGoals`, `cleanNotes`, `cleanPerson` í ui.js. Reglurnar í Firebase sjá hver skrifar, ekki
   hvað stendur í reitunum. **Nýr reitur á æfingu sem fer í HTML þarf að fara í `ACT_NUM`/`ACT_STR` eða fá sína hreinsun**, og texti fer alltaf um `esc`. Áður komst HTML inn um `par` og `score` í golfi.
@@ -62,8 +72,7 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
   Skriftan neðst í `app/index.html` er leyfð með sha256-gildi: ef henni er breytt fellur prófið og skrifar rétta gildið. Enginn `onclick` í HTML. Sýnishornið er án stefnunnar (build_demo.py).
 - Útskráning eyðir afriti gagnanna úr vafranum (`WIPE` í store.js) og drögum, og varar við ef eitthvað hefur ekki náð að sendast (`allSent`). Áður lágu allar æfingar og mælingar eftir í tækinu.
 - Vinabeiðni sem er orðin að vináttu er eytt, annars gat sá sem var fjarlægður stofnað vináttuna aftur óspurður. Excel-hlutinn er með heilleikapróf (`SRI`). Texti í CSV verður ekki að formúlu.
-- Bíður ákvörðunar Arons: slíta tengingu við maka (fyrrverandi maki heldur aðgangi), eyða aðgangi, og hertar reglur (hætta í áskorun og ganga í heimili ættu aðeins að breyta eigin reitum;
-  stærðarmörk á hrós, nöfn og ábendingar). Reglurnar þarf að prófa í hermi (vantar Java) og Aron setur línurnar sjálfur inn.
+- Slit við maka og eyðing aðgangs komu í 3.17. Eftir standa stærðarmörk í reglunum á hrós, nöfn og ábendingar.
 3.16.4: innbyggðir vafrar í öðrum öppum (Instagram, Facebook, Messenger, Threads, TikTok, Snapchat, LinkedIn og óþekkt „webview“). Þar lokar Google á innskráningu og ekki er hægt að
 setja appið á heimaskjá. Þetta á við um þá sem smella á auglýsingu og um vina- og makaboð sem eru opnuð í Messenger.
 - `js/vafri.js`: `inApp()` (null í venjulegum vafra og í uppsettu appi) og `outsideUrl()` (`x-safari-https:` í iPhone, `intent:` í Android). Engin örugg leið er til að opna vafrann sjálfkrafa,
