@@ -54,8 +54,10 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.17, CACHE v90)
-3.17: slíta tengingu við maka og eyða aðgangi (Stillingar). **Nýju reglurnar þurfa að vera komnar í Firebase áður en appið er birt**: það skrifar reiti sem eldri reglur hafna. Eldri útgáfa virkar á nýju reglunum.
+## Staða (útgáfa 3.17.1, CACHE v91)
+3.17.1: næring í prufu (sjá kaflann „Næring (prufa)“ neðar). Aðrir notendur sjá enga breytingu og sækja ekkert af næringarskránum. Reglurnar fyrir hana (`prufa`, `users/{uid}/food`, `foods`) fóru í Firebase 28. des. 2026,
+á undan appinu; tvö netföng eru í `prufa`. Ný útgáfa af næringunni þarf nýtt `CACHE` eins og annað, því service workerinn geymir næringarskrárnar eftir fyrstu notkun.
+3.17 (CACHE v90, í loftinu 28. des. 2026): slíta tengingu við maka og eyða aðgangi (Stillingar). **Nýju reglurnar þurfa að vera komnar í Firebase áður en appið er birt**: það skrifar reiti sem eldri reglur hafna. Eldri útgáfa virkar á nýju reglunum.
 - Slit (`leaveHousehold` í store.js): sá sem slítur flytur eigin æfingar og öll æfingaheiti í nýtt heimili, hinn heldur því gamla. Röðin: nýtt heimili (`users/{uid}.moving`) → afrit → talning á netþjóni →
   `householdId` skipt og `leaving` sett → eigin æfingum eytt úr gamla og útganga í sama skrifi. Engu er eytt fyrr en talningin stemmir. `loadMembership` klárar `leaving` við næstu ræsingu.
 - Heimili sem einhver fór úr er `locked`: auðkennið (gamli boðshlekkurinn) dugar ekki lengur, þá þarf `invite`-kóða sem sá sem varð eftir býr til (`?join=auðkenni.kóði`, skrifað sem `joinKey`). `split` á nýja heimilinu
@@ -290,6 +292,27 @@ vinnslu (`draft.editPrev`) og eyðing setts endurstillir þær ekki.
 
 Eldri hönnunarvinna (í claude.ai): sýnishorn appsins, merkjatillögur, vikurit-stefnur, tillögur að „Vöðvum vikunnar“,
 drop sett og súpersett, og sjö síðna kynningarbæklingur.
+
+## Næring (prufa, í loftinu frá 3.17.1)
+Matardagbók, prótein- og orkumarkmið og þjálfun. Sést aðeins hjá netföngum sem stjórnandi setur í `prufa/{netfang}` (litlir stafir) í Firebase-stjórnborðinu.
+- `attachFood` í ui.js athugar `Store.foodAccess` eftir innskráningu og sækir `naering-ui.js` með `import()` aðeins ef svarið er já. Aðrir sækja ekkert af þessu, svo skrárnar eru
+  viljandi EKKI í `SHELL` (service workerinn geymir þær eftir fyrstu notkun) og ekki í sýnishorninu. Tengingin við appið er hluturinn sem `createFood` fær; einingin snertir ekkert annað í ui.js.
+- `naering.js` reikningarnir (engin DOM-tenging), `gogn.js` + `matur.js` almennur matur, `vorur.js` vörur með strikamerkjum (250 KB, sótt þegar leit eða skanni opnast),
+  `strikamerki.js` myndavélalesarinn (iPhone hefur ekki `BarcodeDetector`), `naering-stil.js` útlitið. Allir CSS-klasar byrja á `nf-` og smellir nota `data-nf`, svo ekkert rekst á appið.
+- Gögn: `users/{uid}/food/` (lýst efst í naering-ui.js), aðeins notandinn sjálfur les þau. Fer með í `deleteAccount` og í JSON-afritið. `foods/{strikamerki}` er sameiginleg vöruskrá án upplýsinga um hver skráði.
+- Stillingin `food`: '' (boð á Vikunni), 'on' eða 'off'. Engin notkunartölfræði er send um næringu.
+- Engar tölur birtast hjá yngri en 18 ára eða þeim sem merkja við átröskun (`gate`). Ekki kalla þetta næringarráðgjöf: starfsheitið er lögverndað.
+- Öryggið í `targets` gildir um öll markmið: aldrei undir hvíldarbrennslu, kolvetni aldrei neikvæð, og í þyngdartapi aldrei undir `MIN` (1.200 kcal hjá konum, 1.500 hjá körlum, 1.350 annars;
+  Aron staðfesti tölurnar 28. des. 2026, næringarfræðingur hefur ekki lesið þær). Mæld orkuþörf undir 1,1 × hvíldarbrennslu (`needLow`) þýðir að skráninguna vantar: vikufundurinn bíður þá (`why: 'skraning'`) og lækkar aldrei.
+- Orkuþörfin í áætluninni er formúlan (`guess`) þar til vikufundur tekur mælingu inn (`P.meas`). Markmið, hraði, samsetning og hlé reikna tölurnar aftur (`replan`) en hreyfa ekki þörfina.
+- Hreyfing í naering-ui.js: gildi sem fjaðra (`av(lykill, gildi)`, máluð á `[data-an]` í `anPaint`), einnota klasar með tímaglugga (`fxOn`/`fx`) svo endurteikning byrji ekki hreyfingu aftur, og `sig()` í `take` svo
+  bergmál af eigin skrifi teikni ekki upp á nýtt. Magnhjólið (`dial…`, `DL`) er sama eðlisfræði og þyngdarhjólið. Allt slokknar með „minnka hreyfingu“ (`calm()`).
+- Vörulistinn er búinn til með `dev/naering/saekja-vorur.py` og almenni maturinn með `dev/naering/saekja-mat.py` úr `matarlisti.txt`. Leiðréttingar á einstökum vörum fara í `SLEPPA`/`LAGA` þar, ekki beint í skrárnar.
+- Óþekkt strikamerki er flett upp hjá Open Food Facts (í `connect-src`), aðeins númerið er sent. Geta þarf heimildar (ODbL) við vörurnar.
+- Fyrir almenna útgáfu vantar: ensku, persónuverndartexta og yfirlestur næringarfræðings á reglunum.
+- Próf: `dev/test-naering.mjs` (reikningarnir, þarf hvorki vafra né hermi), `dev/reglur/naering.mjs` (reglurnar), `dev/reglur/naering-app.mjs a|n|skjair|api` (allt appið; `api` ýtir af handahófi, `FRAE`, `SKREF`, `BREIDD`, `HAED`),
+  `dev/test-strikamerki.mjs` og `dev/test-myndavel.mjs`.
+- Áður en prufan er víkkuð út fyrir fáa sem er treyst: reglurnar leyfa sama aðgangi að staðfesta eigin vöru þrisvar og setja engin mörk á fjölda nýrra vara í `foods/`.
 
 ## Hugmyndir sem bíða (ekki byrja án samþykkis Arons)
 Hóp- og vinnustaðakeppnir (í anda Lífshlaupsins), Android-app með Health Connect, tilkynningum og Now Bar á Samsung

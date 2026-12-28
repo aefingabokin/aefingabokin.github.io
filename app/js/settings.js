@@ -21,6 +21,7 @@ export const DEFAULTS = {
   homeCards: ['week', 'summary', 'goals', 'stats', 'muscles', 'kudos', 'recent', 'prs'],
   templates: [],        // sniðmát æfinga sem notandinn vistar (fljótleg skráning)
   homeHidden: [],
+  food: '',             // næring (prufa): '' = óspurt | on = spjald á forsíðunni | off = falið. Hefur aðeins áhrif hjá þeim sem hafa verið hleypt inn
   tabsHidden: [],
   kgStep: 'auto',       // auto | 2.5 | 1.25 | 1 | 0.5
   startTab: 'home',     // home | log
@@ -113,6 +114,7 @@ export function normalize(s){
   const hr = Number(o.maxHr); o.maxHr = hr >= 120 && hr <= 230 ? Math.round(hr) : null;
   if (!['on', 'off'].includes(o.keypad)) o.keypad = 'on';
   if (!['on', 'off'].includes(o.wheel)) o.wheel = 'on';
+  if (!['on', 'off'].includes(o.food)) o.food = '';
   const ge = o.gearEx && typeof o.gearEx === 'object' && !Array.isArray(o.gearEx) ? o.gearEx : {};
   o.gearEx = Object.fromEntries(Object.entries(ge).filter(([k, v]) => k && k.length <= 80 && ['bar', 'db', 'stack', 'plate2', 'plate1', 'kb1', 'kb2'].includes(v)).slice(-120));
   o.barKg = BAR_KG.includes(String(o.barKg)) ? String(o.barKg) : '20';

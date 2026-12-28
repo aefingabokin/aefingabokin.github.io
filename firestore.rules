@@ -281,5 +281,55 @@ service cloud.firestore {
       );
       allow delete: if signedIn() && resource.data.owner == me();
     }
+
+    // ---------- Næring (prufa) ----------
+    // Hverjir fá að prófa: eitt skjal á hvert netfang (með litlum stöfum), aðeins búið til í Firebase-stjórnborðinu.
+    // Hver notandi getur aðeins athugað sitt eigið netfang. Sé skjalinu eytt lokast fyrir nýja skráningu en notandinn getur áfram lesið og eytt sínu.
+    function iPrufu() {
+      return signedIn() && request.auth.token.email_verified == true
+        && exists(/databases/$(database)/documents/prufa/$(request.auth.token.email.lower()));
+    }
+    match /prufa/{netfang} {
+      allow get: if signedIn() && request.auth.token.email_verified == true && request.auth.token.email.lower() == netfang;
+    }
+
+    // Matardagbók, áætlun og eigin vörur: eingöngu notandinn sjálfur, hvorki maki né vinir
+    match /users/{uid}/food/{id} {
+      allow read, delete: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid && iPrufu()
+        && request.resource.data.keys().size() <= 20
+        && request.resource.data.get('items', {}).size() <= 100;
+    }
+
+    // Vörur sem notendur skrá af umbúðum og nýtast öllum. Aðeins varan: enginn reitur segir hver skráði hana.
+    // Gildin eru í 100 g. ok = hve margir hafa borið þau saman við miðann.
+    function foodOk(d) {
+      return d.keys().hasOnly(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi', 'ok'])
+        && d.keys().hasAll(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi', 'ok'])
+        && d.n is string && d.n.size() >= 2 && d.n.size() <= 60
+        && d.b is string && d.b.size() <= 40
+        && d.kcal is number && d.kcal >= 0 && d.kcal <= 905
+        && d.p is number && d.p >= 0 && d.c is number && d.c >= 0 && d.f is number && d.f >= 0
+        && d.fi is number && d.fi >= 0 && d.fi <= 100
+        && d.p + d.c + d.f <= 103
+        && (math.abs(4 * d.p + 4 * d.c + 9 * d.f + 2 * d.fi - d.kcal) <= 30
+            || math.abs(4 * d.p + 4 * d.c + 9 * d.f + 2 * d.fi - d.kcal) <= d.kcal * 0.25);
+    }
+    // Venjuleg strikamerki, eða 23 og vörunúmer (kjöt, fiskur og ostur með þyngd í merkinu). Önnur númer sem byrja á 02, 04
+    // eða 2 eru búin til í búðinni og geta átt við aðra vöru annars staðar, svo þau fara ekki hingað.
+    function foodCode(c) {
+      return c.matches('^([13-9][0-9]{7}|(0[0135-9]|1[0-9]|[3-9][0-9])[0-9]{11}|23[0-9]{5})$');
+    }
+    match /foods/{code} {
+      allow get: if iPrufu() || isAdmin();
+      allow list, delete: if isAdmin();
+      allow create: if iPrufu()
+        && foodCode(code) && foodOk(request.resource.data) && request.resource.data.ok == 0;
+      allow update: if foodOk(request.resource.data) && (isAdmin() || (iPrufu() && (
+        // Passar við miðann
+        (onlyChanged(['ok']) && request.resource.data.ok == resource.data.ok + 1 && request.resource.data.ok <= 3)
+        // Leiðrétting, aðeins á meðan enginn hefur staðfest gildin
+        || (resource.data.ok == 0 && request.resource.data.ok == 0))));
+    }
   }
 }

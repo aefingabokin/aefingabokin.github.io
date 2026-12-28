@@ -1,0 +1,406 @@
+; Almennur matur í næringarhlutanum. saekja-mat.py les þessa skrá og býr til matur.js.
+; Heiti | lýsing hjá USDA (byrjun nægir), eða = og leitarmynstur í vorur.js | skammtar í grömmum | fleiri leitarorð
+# Grænmeti
+Agúrka | Cucumber, with peel, raw | dl 55, sneið 7, hálf 150 | gúrka gúrkur agúrkur
+Aspas, soðinn | Asparagus, cooked, boiled, drained | stöngull 15 | spergill
+Blaðlaukur, hrár | Leeks, (bulb and lower leaf-portion), raw | hálfur 45 | púrrulaukur púrra
+Blaðsalat | Lettuce, green leaf, raw | blað 10, skál 40 | salat kál lambhagasalat
+Blómkál, hrátt | Cauliflower, raw | skammtur 100 |
+Blómkál, soðið | Cauliflower, cooked, boiled, drained, without salt | skammtur 100 |
+Eggaldin, soðið | Eggplant, cooked, boiled, drained, without salt | skammtur 100 | aubergine
+Engifer, ferskt | Ginger root, raw | tsk 2 |
+Grasker, bakað | Squash, winter, butternut, cooked, baked, without salt | skammtur 150 | butternut
+Grænar baunir, niðursoðnar | Peas, green (includes baby and lesuer types), canned, drained solids, unprepared | dl 70 | ora ertur
+Grænar ertur, soðnar | Peas, green, cooked, boiled, drained, without salt | dl 65 | grænar baunir frosnar
+Grænkál, hrátt | Kale, raw | handfylli 20 | kale
+Grænmetisblanda, soðin | Vegetables, mixed, frozen, cooked, boiled, drained, without salt | skammtur 100 | frosið grænmeti
+Gulrætur, hráar | Carrots, raw | stykki 60 | gulrót
+Gulrætur, soðnar | Carrots, cooked, boiled, drained, without salt | stykki 50 | gulrót
+Gulrófa, hrá | Rutabagas, raw | sneið 40 | rófa rófur gulrófur
+Gulrófa, soðin | Rutabagas, cooked, boiled, drained, without salt | skammtur 100 | rófa rófur gulrófur rófustappa
+Hvítkál, hrátt | Cabbage, raw | dl 30 |
+Hvítkál, soðið | Cabbage, cooked, boiled, drained, without salt | skammtur 100 |
+Hvítlaukur | Garlic, raw | rif 3 |
+Jöklasalat | Lettuce, iceberg (includes crisphead types), raw | blað 15, skál 60 | iceberg kál salat
+Kartöflur, hráar | Potatoes, flesh and skin, raw | kartafla 90 | kartafla
+Kartafla, bökuð með hýði | Potatoes, baked, flesh and skin, without salt | kartafla 170 | bökunarkartafla kartöflur bakaðar
+Kartöflumús | Potatoes, mashed, home-prepared, whole milk and butter added | dl 90, skammtur 200 | kartöflustappa
+Franskar kartöflur, úr ofni | Potatoes, french fried, all types, salt added in processing, frozen, home-prepared, oven heated | skammtur 120 | frönskur
+Franskar kartöflur, djúpsteiktar | Fast foods, potato, french fried in vegetable oil | skammtur 120 | frönskur
+Kínakál | Cabbage, chinese (pe-tsai), raw | dl 30 |
+Klettasalat | Arugula, raw | handfylli 15 | rúkóla rucola
+Kúrbítur, hrár | Squash, summer, zucchini, includes skin, raw | hálfur 100 | zucchini
+Laukur, hrár | Onions, raw | stykki 110, sneið 10 | rauðlaukur
+Laukur, steiktur | Onions, yellow, sauteed | msk 15 | rauðlaukur
+Maís, soðinn | Corn, sweet, yellow, cooked, boiled, drained, without salt | stöngull 100 | maískólfur maísstöngull
+Maís, niðursoðinn | Corn, sweet, yellow, canned, whole kernel, drained solids | dl 70, msk 12 | maísbaunir
+Ólífur, grænar | Olives, pickled, canned or bottled, green | stykki 4 | ólífa
+Ólífur, svartar | Olives, ripe, canned (small-extra large) | stykki 4 | ólífa
+Paprika, græn | Peppers, sweet, green, raw | hálf 70, stykki 140 |
+Paprika, gul | Peppers, sweet, yellow, raw | hálf 75, stykki 150 | appelsínugul
+Paprika, rauð | Peppers, sweet, red, raw | hálf 75, stykki 150 |
+Radísur | Radishes, raw | stykki 5 | radísa hreðkur
+Rauðkál, hrátt | Cabbage, red, raw | dl 30 |
+Rauðrófur, niðursoðnar | Beets, canned, drained solids | sneið 8, skammtur 60 | rauðrófa rauðbeður
+Rauðrófur, soðnar | Beets, cooked, boiled, drained | skammtur 100 | rauðrófa rauðbeður
+Rósakál, soðið | Brussels sprouts, cooked, boiled, drained, without salt | stykki 21, skammtur 100 |
+Sellerí | Celery, raw | stöngull 40 | stilksellerí
+Sellerírót, soðin | Celeriac, cooked, boiled, drained, without salt | skammtur 100 | seljurót
+Skalottlaukur | Shallots, raw | stykki 25 |
+Spergilkál, hrátt | Broccoli, raw | skammtur 100 | brokkolí brokkoli broccoli
+Spínat, hrátt | Spinach, raw | handfylli 30 |
+Spínat, soðið | Spinach, cooked, boiled, drained, without salt | dl 75 |
+Strengjabaunir, soðnar | Beans, snap, green, cooked, boiled, drained, without salt | skammtur 100 | grænar baunir belgbaunir haricot
+Súrar gúrkur | Pickles, cucumber, sweet (includes bread and butter pickles) | sneið 7, msk 15 | sýrðar gúrkur agúrkur
+Súrkál | Sauerkraut, canned, solids and liquids | msk 15, dl 60 | sauerkraut
+Sveppir, hráir | Mushrooms, white, raw | stykki 18 | sveppur
+Sveppir, steiktir | Mushrooms, white, stir-fried | dl 45 | sveppur
+Sykurertur, hráar | Peas, edible-podded, raw | handfylli 40 | sykurbaunir snjóbaunir
+Sæt kartafla, bökuð | Sweet potato, cooked, baked in skin, flesh, without salt | skammtur 150 | sætar kartöflur
+Sæt kartafla, hrá | Sweet potato, raw, unprepared | skammtur 150 | sætar kartöflur
+Tómatar | Tomatoes, red, ripe, raw, year round average | stykki 90, smár 15 | tómatur kirsuberjatómatar
+Tómatar, niðursoðnir | Tomatoes, red, ripe, canned, packed in tomato juice | dl 100, dós 400 | hakkaðir tómatar
+Tómatmauk | Tomato products, canned, paste, without salt added | msk 16 | tómatpúrra
+Tómatar, sólþurrkaðir í olíu | Tomatoes, sun-dried, packed in oil, drained | stykki 5 |
+Vorlaukur | Onions, spring or scallions (includes tops and bulb), raw | stykki 15 |
+# Ávextir og ber
+Ananas, ferskur | Pineapple, raw, all varieties | sneið 85, dl 70 |
+Ananas, niðursoðinn | Pineapple, canned, juice pack, drained | sneið 45 |
+Appelsína | Oranges, raw, all commercial varieties | stykki 140 | appelsínur
+Apríkósur, þurrkaðar | Apricots, dried, sulfured, uncooked | stykki 7 | apríkósa
+Avókadó | Avocados, raw, all commercial varieties | hálft 75, stykki 150 | lárpera avocado
+Bláber | Blueberries, raw | dl 62 | aðalbláber
+Brómber | Blackberries, raw | dl 60 |
+Döðlur, ferskar | Dates, medjool | stykki 24 | medjool daðla
+Eplamauk, ósætt | Applesauce, canned, unsweetened, without added ascorbic acid | dl 100 | eplamús
+Ferskja | Peaches, yellow, raw | stykki 150 | ferskjur
+Gráfíkjur, þurrkaðar | Figs, dried, uncooked | stykki 8 | fíkjur fíkja
+Granatepli, kjarnar | Pomegranates, raw | dl 73 |
+Greipaldin | Grapefruit, raw, pink and red, all areas | hálft 120 | grape
+Hindber | Raspberries, raw | dl 52 |
+Jarðarber | Strawberries, raw | dl 62, stykki 12 | jarðaber
+Kantalópa | Melons, cantaloupe, raw | sneið 100 | melóna cantaloupe
+Hunangsmelóna | Melons, honeydew, raw | sneið 125 | melóna gul
+Kirsuber | Cherries, sweet, raw | dl 58, stykki 8 |
+Kíví | Kiwifruit, green, raw | stykki 70 | kiwi
+Klementína | Clementines, raw | stykki 74 | klementínur mandarína mandarínur
+Límóna (lime) | Limes, raw | stykki 67 |
+Mangó | Mangos, raw | hálft 100, dl 70 | mango
+Nektarína | Nectarines, raw | stykki 140 | nektarínur
+Papaja | Papayas, raw | dl 60 | papaya
+Ástaraldin | Passion-fruit, (granadilla), purple, raw | stykki 18 | passion
+Pera | Pears, raw | stykki 170 | perur
+Plóma | Plums, raw | stykki 66 | plómur
+Rabarbari, hrár | Rhubarb, raw | stöngull 50 | rabbabari
+Rifsber | Currants, red and white, raw | dl 47 |
+Rúsínur | Raisins, dark, seedless | msk 10, lítill pakki 14 | rúsína
+Sítróna | Lemons, raw, without peel | stykki 60 | sítrónur
+Sólber | Currants, european black, raw | dl 47 |
+Sveskjur | Plums, dried (prunes), uncooked | stykki 9 | sveskja
+Trönuber, þurrkuð | Cranberries, dried, sweetened | msk 8 |
+Vatnsmelóna | Watermelon, raw | sneið 280, dl 65 | melóna
+Vínber | Grapes, red or green (European type | dl 64, stykki 5 |
+# Kjöt
+Beikon, hrátt | Pork, cured, bacon, unprepared | sneið 20 | bacon
+Beikon, steikt | Pork, cured, bacon, pre-sliced, cooked, pan-fried | sneið 8 | bacon
+Hreindýrakjöt, hrátt | Game meat, caribou, raw | skammtur 150 | hreindýr villibráð
+Hreindýrakjöt, eldað | Game meat, caribou, cooked, roasted | skammtur 120 | hreindýr villibráð
+Hrossakjöt, hrátt | Game meat, horse, raw | skammtur 150 | folaldakjöt folald hestakjöt
+Hrossakjöt, eldað | Game meat, horse, cooked, roasted | skammtur 120 | folaldakjöt folald hestakjöt folaldalund
+Lambabógur, eldaður | Lamb, shoulder, whole (arm and blade), separable lean and fat, trimmed to 1/8" fat, choice, cooked, roasted | skammtur 120 | súpukjöt lambakjöt
+Lambahakk, hrátt | Lamb, ground, raw | skammtur 150 | kindahakk
+Lambahakk, eldað | Lamb, ground, cooked, broiled | skammtur 120 | kindahakk
+Lambahryggur, eldaður | Lamb, loin, separable lean and fat, trimmed to 1/8" fat, choice, cooked, roasted | sneið 80 | lambakjöt
+Lambakótilettur, grillaðar | Lamb, rib, separable lean and fat, trimmed to 1/8" fat, choice, cooked, broiled | kótiletta 60 | kótelettur lambakjöt
+Lambalæri, hrátt með fitu | Lamb, leg, whole (shank and sirloin), separable lean and fat, trimmed to 1/8" fat, choice, raw | skammtur 150 | lambakjöt
+Lambalæri, eldað með fitu | Lamb, leg, whole (shank and sirloin), separable lean and fat, trimmed to 1/8" fat, choice, cooked, roasted | sneið 60 | lambakjöt sunnudagssteik
+Lambalifur, steikt | Lamb, variety meats and by-products, liver, cooked, pan-fried | skammtur 100 | lifur
+Lambaskanki, eldaður | Lamb, foreshank, separable lean and fat, trimmed to 1/8" fat, cooked, braised | skammtur 200 | lambaskankar
+Nautahakk 5%, hrátt | Beef, ground, 95% lean meat / 5% fat, raw | skammtur 150 | ungnautahakk hakk
+Nautahakk 5%, eldað | Beef, ground, 95% lean meat / 5% fat, crumbles, cooked, pan-browned | skammtur 120 | ungnautahakk hakk
+Nautahakk 10%, hrátt | Beef, ground, 90% lean meat / 10% fat, raw | skammtur 150 | ungnautahakk hakk
+Nautahakk 20%, hrátt | Beef, ground, 80% lean meat / 20% fat, raw | skammtur 150 | ungnautahakk hakk hamborgari
+Hamborgarakjöt, steikt | Beef, ground, 80% lean meat / 20% fat, patty, cooked, pan-broiled | stykki 90 | hamborgari borgari buff
+Nautagúllas, eldað | Beef, chuck for stew, separable lean and fat, all grades, cooked, braised | skammtur 120 | gúllas nautakjöt
+Nautalund, hrá | Beef, loin, tenderloin steak, boneless, separable lean only, trimmed to 0" fat, all grades, raw | steik 200 | nautakjöt
+Nautalund, grilluð | Beef, loin, tenderloin steak, boneless, separable lean only, trimmed to 0" fat, all grades, cooked, grilled | steik 160 | nautakjöt
+Nautasteik, ribeye, grilluð | Beef, rib eye steak, boneless, lip off, separable lean and fat, trimmed to 0" fat, all grades, cooked, grilled | steik 200 | rib eye rifjasteik nautakjöt
+Nautasteik, innralæri, elduð | Beef, round, top round roast, boneless, separable lean only, trimmed to 0" fat, all grades, cooked, roasted | sneið 50 | roast beef nautakjöt
+Roast beef, álegg | Roast beef, deli style, prepackaged, sliced | sneið 15 | nautakjöt
+Pepperóní | Pepperoni, beef and pork, sliced | sneið 2 | pepperoni
+Salamí | Salami, dry or hard, pork, beef | sneið 5 | spægipylsa
+Svínakjöt, reykt og eldað | Pork, cured, ham, whole, separable lean only, roasted | sneið 60 | hamborgarhryggur jólaskinka
+Svínahakk, hrátt | Pork, ground, 84% lean / 16% fat, raw | skammtur 150 | grísahakk
+Svínakótilettur, steiktar | Pork, fresh, loin, center loin (chops), boneless, separable lean only, cooked, pan-broiled | kótiletta 110 | kótelettur grísakótilettur
+Svínalund, hrá | Pork, fresh, loin, tenderloin, separable lean only, raw | skammtur 150 | grísalund
+Svínalund, elduð | Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted | skammtur 120 | grísalund
+Svínasíða, hrá | Pork, fresh, belly, raw | skammtur 100 | purusteik grísasíða
+Svínarif, elduð | Pork, fresh, spareribs, separable lean and fat, cooked, braised | skammtur 200 | grísarif rif
+# Kjúklingur og fuglar
+Kjúklingabringa, hrá | Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw | bringa 200 | bringur kjúklingur
+Kjúklingalæri án skinns, hrátt | Chicken, broilers or fryers, dark meat, thigh, meat only, raw | læri 110 | kjúklingur úrbeinað
+Kjúklingalæri án skinns, eldað | Chicken, broilers or fryers, thigh, meat only, cooked, roasted | læri 80 | kjúklingur úrbeinað
+Kjúklingalæri með skinni, eldað | Chicken, broilers or fryers, thigh, meat and skin, cooked, roasted | læri 100 | kjúklingur
+Kjúklingaleggur með skinni, eldaður | Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted | leggur 70 | kjúklingaleggir kjúklingur
+Kjúklingavængir, eldaðir | Chicken, broilers or fryers, wing, meat and skin, cooked, roasted | vængur 34 | kjúklingur
+Kjúklingur, heill, eldaður með skinni | Chicken, broilers or fryers, meat and skin, cooked, roasted | skammtur 150 | grillaður kjúklingur
+Kjúklingahakk, hrátt | Chicken, ground, raw | skammtur 150 |
+Kjúklinganaggar | Chicken, nuggets, white meat, precooked, frozen, not reheated | naggur 18 | nuggets
+Kalkúnabringa, elduð | Turkey, whole, breast, meat only, cooked, roasted | sneið 50 | kalkúnn
+Kalkúnahakk, hrátt | Turkey, Ground, raw | skammtur 150 | kalkúnn
+Kalkúnn, eldaður með skinni | Turkey, whole, meat and skin, cooked, roasted | skammtur 150 |
+Önd, elduð með skinni | Duck, domesticated, meat and skin, cooked, roasted | skammtur 150 | andabringa
+Gæs án skinns, elduð | Goose, domesticated, meat only, cooked, roasted | skammtur 120 | villibráð gæsabringa
+# Fiskur og sjávarfang
+Þorskur, hrár | Fish, cod, Atlantic, raw | flak 200 | þorskhnakkar fiskur
+Ýsa, hrá | Fish, haddock, raw | flak 200 | fiskur
+Ýsa, reykt | Fish, haddock, smoked | flak 150 | fiskur
+Ufsi, eldaður | Fish, pollock, Atlantic, cooked, dry heat | flak 170 | fiskur
+Karfi, eldaður | Fish, ocean perch, Atlantic, cooked, dry heat | flak 100 | fiskur
+Keila, elduð | Fish, cusk, cooked, dry heat | flak 150 | fiskur
+Langa, elduð | Fish, ling, cooked, dry heat | flak 170 | fiskur
+Steinbítur, eldaður | Fish, wolffish, Atlantic, cooked, dry heat | flak 170 | fiskur
+Lúða, elduð | Fish, halibut, Atlantic and Pacific, cooked, dry heat | sneið 160 | fiskur
+Grálúða, elduð | Fish, halibut, greenland, cooked, dry heat | sneið 160 | fiskur
+Rauðspretta, elduð | Fish, flatfish (flounder and sole species), cooked, dry heat | flak 130 | koli sólkoli fiskur
+Skötuselur, eldaður | Fish, monkfish, cooked, dry heat | skammtur 150 | fiskur
+Lax, hrár | Fish, salmon, Atlantic, farmed, raw | sneið 180 | fiskur
+Lax, reyktur | =^(beyki|birki|tað)?-?reyktur lax$ | sneið 20 | fiskur graflax
+Silungur, hrár | Fish, trout, rainbow, farmed, raw | flak 160 | bleikja regnbogasilungur urriði fiskur
+Silungur, eldaður | Fish, trout, rainbow, farmed, cooked, dry heat | flak 140 | bleikja regnbogasilungur urriði fiskur
+Makríll, eldaður | Fish, mackerel, Atlantic, cooked, dry heat | flak 90 | fiskur
+Síld, marineruð | Fish, herring, Atlantic, pickled | biti 15 | fiskur
+Hrogn, elduð | Fish, roe, mixed species, cooked, dry heat | sneið 50 | þorskhrogn
+Túnfiskur í vatni | Fish, tuna, light, canned in water, drained solids | dós 120 | fiskur
+Túnfiskur í olíu | Fish, tuna, light, canned in oil, drained solids | dós 120 | fiskur
+Túnfiskur, eldaður | Fish, tuna, yellowfin, fresh, cooked, dry heat | steik 150 | fiskur
+Sardínur í olíu | Fish, sardine, Atlantic, canned in oil, drained solids with bone | dós 90 | fiskur
+Rækjur, soðnar | Crustaceans, shrimp, cooked | dl 60 | rækja
+Humar, soðinn | Crustaceans, lobster, northern, cooked, moist heat | skammtur 100 | leturhumar
+Hörpuskel, gufusoðin | Mollusks, scallop, (bay and sea), cooked, steamed | stykki 15 | hörpudiskur
+Kræklingur, soðinn | Mollusks, mussel, blue, cooked, moist heat | skammtur 85 | bláskel
+Krabbastangir (surimi) | Crustaceans, crab, alaska king, imitation, made from surimi | stykki 17 | krabbalíki krabbi
+Fiskistautar | Fish, fish sticks, frozen, prepared | stykki 28 | fiskifingur fiskur
+# Egg, mjólk og ostur
+Egg, hrátt | Egg, whole, raw, fresh | egg 50 |
+Egg, steikt | Egg, whole, cooked, fried | egg 46 | spælt
+Eggjahræra | Egg, whole, cooked, scrambled | dl 90 | hrærð egg
+Eggjahvíta | Egg, white, raw, fresh | hvíta 33, dl 100 | eggjahvítur
+Eggjarauða | Egg, yolk, raw, fresh | rauða 17 | eggjarauður
+Undanrenna | Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim) | glas 250, dl 103 | mjólk
+Rjómi | Cream, fluid, heavy whipping | msk 15, dl 100 | þeyttur
+Sýrður rjómi 18% | Cream, sour, cultured | msk 15, dl 100 |
+Grísk jógúrt | Yogurt, Greek, plain, whole milk | msk 20, dl 100 |
+Grísk jógúrt, léttari | Yogurt, Greek, plain, lowfat | msk 20, dl 100 | létt
+Jógúrt, hrein | Yogurt, plain, whole milk | dl 103, dós 180 |
+Jógúrt með ávöxtum | Yogurt, fruit, low fat, 10 grams protein per 8 ounce | dós 180 | jarðarberjajógúrt
+AB-mjólk, hrein | =^(hrein )?ab.?mjólk$ | dl 103, skál 250 | súrmjólk
+Smjör | Butter, salted | tsk 5, msk 14 |
+Brie | Cheese, brie | sneið 20 | ostur
+Camembert | Cheese, camembert | sneið 20 | ostur
+Cheddar | Cheese, cheddar (Includes | sneið 20, dl 48 | ostur rifinn
+Fetaostur | Cheese, feta | msk 15 | feta ostur salatostur
+Geitaostur, mjúkur | Cheese, goat, soft type | sneið 20 | ostur
+Gouda | Cheese, gouda | sneið 12 | ostur brauðostur
+Gráðaostur | Cheese, blue | sneið 20 | blár ostur gráðostur
+Mozzarella, fersk | =^(icelandic )?mozzarella( ostur| perlur)?$ | sneið 20, kúla 125 | ostur
+Mozzarella, rifin | Cheese, mozzarella, low moisture, part-skim, shredded | dl 45 | ostur pizzaostur rifinn
+Mysuostur, brúnn | Cheese, gjetost | sneið 10 | brúnostur ostur
+Parmesan, rifinn | Cheese, parmesan, grated | msk 5 | ostur parmigiano
+Rjómaostur | Cheese, cream | msk 15 | ostur philadelphia
+Ricotta | Cheese, ricotta, whole milk | msk 15, dl 105 | ostur
+Smurostur | =^(hreinn|papriku|sveppa|skinkumyrja|beikon) smurostur$ | msk 18 | ostur
+Mysuprótein, duft | Beverages, Protein powder whey based | skeið 30 | próteinduft whey prótein
+# Korn, pasta og brauð
+Hafragrautur, með vatni | Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt | skál 250, dl 100 | grautur
+Bygg, soðið | Barley, pearled, cooked | dl 66, skammtur 150 | bankabygg perlubygg
+Búlgur, soðið | Bulgur, cooked | dl 77, skammtur 150 | bulgur
+Hrísgrjón, ósoðin | Rice, white, long-grain, regular, raw, enriched | dl 80 |
+Hýðishrísgrjón, soðin | Rice, brown, long-grain, cooked | dl 85, bolli 160 | brún hrísgrjón
+Kínóa, soðið | Quinoa, cooked | dl 78, skammtur 150 | quinoa
+Kúskús, soðið | Couscous, cooked | dl 66, skammtur 150 | couscous
+Pasta, ósoðið | Pasta, dry, enriched | skammtur 80 | spagettí spaghetti makkarónur
+Pasta, soðið | Pasta, cooked, enriched, without added salt | dl 55, skammtur 200 | spagettí spaghetti makkarónur
+Heilhveitipasta, soðið | Pasta, whole-wheat, cooked | dl 55, skammtur 200 | spagettí spaghetti
+Eggjanúðlur, soðnar | Noodles, egg, enriched, cooked | dl 67, skammtur 200 | núðlur
+Hrísgrjónanúðlur, soðnar | Rice noodles, cooked | dl 74, skammtur 200 | núðlur
+Hveiti | Wheat flour, white, all-purpose, enriched, bleached | dl 55, msk 8 | mjöl
+Heilhveiti | Wheat flour, whole-grain (Includes | dl 52 | mjöl
+Rúgmjöl | Rye flour, dark | dl 55 | mjöl
+Maíssterkja | Cornstarch | msk 8 | maizena maísena maísmjöl sósujafnari
+Hveitiklíð | Wheat bran, crude | msk 4 |
+Hafraklíð | Oat bran, raw | msk 6, dl 40 |
+Franskbrauð | Bread, white, commercially prepared (includes soft bread crumbs) | sneið 30 | hvítt brauð samlokubrauð
+Heilhveitibrauð | Bread, whole-wheat, commercially prepared | sneið 32 | gróft brauð
+Fjölkornabrauð | Bread, multi-grain (includes whole-grain) | sneið 35 | gróft brauð kornbrauð
+Súrdeigsbrauð | Bread, french or vienna (includes sourdough) | sneið 50 | baguette snittubrauð
+Pítubrauð | Bread, pita, white, enriched | stykki 60 | píta
+Naanbrauð | Bread, naan, plain, commercially prepared | stykki 90 | naan
+Beygla | Bagels, plain, enriched, with calcium propionate | stykki 100 | bagel
+Hamborgarabrauð | =^(bónus )?hamborgarabrauð( \d+ stk)?$ | stykki 60 | borgarabrauð
+Pylsubrauð | Rolls, hamburger or hotdog, plain | stykki 45 |
+Smjördeigshorn | Croissants, butter | stykki 57 | croissant
+Tortilla úr hveiti | Tortillas, ready-to-bake or -fry, flour, shelf stable | kaka 45, stór 70 | vefja tortillur
+Tortilla úr maís | Tortillas, ready-to-bake or -fry, corn | kaka 26 | vefja tortillur
+Hrökkbrauð | Crackers, crispbread, rye | sneið 10 | hrökkkex
+Brauðrasp | Bread, crumbs, dry, grated, plain | msk 7 | raspur
+Granóla | Cereals ready-to-eat, granola, homemade | dl 50 | múslí musli
+Kornflögur | Cereals ready-to-eat, RALSTON Corn Flakes | skál 30 | kornflex corn flakes
+Vöfflur | Waffles, plain, prepared from recipe | vaffla 75 | vaffla
+Pönnukökur, amerískar | Pancakes, plain, prepared from recipe | stykki 38 | pönnukaka lummur
+# Baunir
+Kjúklingabaunir, niðursoðnar | Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained solids | dl 65, dós 240 | kjúklingabaun
+Nýrnabaunir, niðursoðnar | Beans, kidney, red, mature seeds, canned, drained solids | dl 70, dós 240 |
+Svartar baunir, soðnar | Beans, black, mature seeds, cooked, boiled, without salt | dl 73 |
+Hvítar baunir, soðnar | Beans, white, mature seeds, cooked, boiled, without salt | dl 75 |
+Bakaðar baunir | Beans, baked, canned, plain or vegetarian | dl 107 | baunir í tómatsósu
+Linsubaunir, soðnar | Lentils, mature seeds, cooked, boiled, without salt | dl 84 | linsur
+Linsubaunir, þurrar | Lentils, raw | dl 80 | linsur
+Gular baunir, soðnar | Peas, split, mature seeds, cooked, boiled, without salt | dl 83 | baunasúpa hálfbaunir
+Edamame-baunir | Edamame, frozen, prepared | dl 65 | sojabaunir
+Tófú, þétt | Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari) | skammtur 100 | tofu
+Tempeh | Tempeh | skammtur 100 |
+Hummus | Hummus, commercial | msk 15 |
+Falafel | Falafel, home-prepared | stykki 17 |
+# Hnetur og fræ
+Blandaðar hnetur, ristaðar | Nuts, mixed nuts, dry roasted, with peanuts, without salt added | handfylli 30 | hnetublanda hnetumix
+Brasilíuhnetur | Nuts, brazilnuts, dried, unblanched | handfylli 30, stykki 5 | parahnetur
+Furuhnetur | Nuts, pine nuts, dried | msk 9 |
+Heslihnetur | Nuts, hazelnuts or filberts | handfylli 30 |
+Jarðhnetur, ristaðar | Peanuts, all types, dry-roasted, without salt | handfylli 30 | salthnetur
+Kasjúhnetur, ristaðar | Nuts, cashew nuts, dry roasted, without salt added | handfylli 30 | kasjú cashew
+Makadamíuhnetur | Nuts, macadamia nuts, raw | handfylli 30 | macadamia
+Möndlur | Nuts, almonds | handfylli 30, stykki 1.2 | mandla
+Pekanhnetur | Nuts, pecans | handfylli 30 |
+Pistasíuhnetur | Nuts, pistachio nuts, raw | handfylli 30 | pistasíur
+Valhnetur | Nuts, walnuts, english | handfylli 30 |
+Kókosmjöl | Nuts, coconut meat, dried (desiccated), not sweetened | msk 5, dl 35 | kókos
+Kókosmjólk, úr dós | Nuts, coconut milk, canned | dl 95, dós 400 | kókos
+Chiafræ | Seeds, chia seeds, dried | msk 12 |
+Graskersfræ | Seeds, pumpkin and squash seed kernels, dried | msk 9 |
+Hampfræ | Seeds, hemp seed, hulled | msk 10 |
+Hörfræ | Seeds, flaxseed | msk 10 |
+Sesamfræ | Seeds, sesame seeds, whole, dried | msk 9 |
+Sólblómafræ | Seeds, sunflower seed kernels, dried | msk 9 |
+Möndlusmjör | Nuts, almond butter, plain, without salt added | msk 16 |
+Tahini | Seeds, sesame butter, tahini, from roasted and toasted kernels | msk 15 | sesamsmjör
+# Feiti og sósur
+Avókadóolía | Oil, avocado | tsk 5, msk 14 | olía
+Kókosolía | Oil, coconut | tsk 5, msk 14 | olía
+Repjuolía | Oil, canola | tsk 5, msk 14 | olía canola
+Sesamolía | Oil, sesame, salad or cooking | tsk 5, msk 14 | olía
+Sólblómaolía | Oil, sunflower, linoleic, (approx. 65%) | tsk 5, msk 14 | olía
+Þorskalýsi | Fish oil, cod liver | tsk 5, msk 14 | lýsi
+Smjörlíki | Margarine, regular, 80% fat, composite, stick, with salt | tsk 5, msk 14 | margarín
+Majónes | Salad dressing, mayonnaise, regular | tsk 5, msk 14 | mæjónes mæjó
+Kokteilsósa | =^kokteilsósa$ | msk 15 | sósa
+Pítusósa | =^pítusósa$ | msk 15 | sósa
+Remúlaði | =^remúlaði$ | msk 15 | sósa
+Bearnaise-sósa | =^(bearnaise.?sósa|bernaise( sósa)?)$ | msk 15, dl 100 | bernaise béarnaise
+Brún sósa | Gravy, beef, canned, ready-to-serve | msk 15, dl 98 | kjötsósa
+Hvít sósa | Sauce, homemade, white, medium | msk 16, dl 105 | uppstúfur jafningur
+BBQ-sósa | Sauce, barbecue | msk 17 | grillsósa sósa
+Tómatsósa | Catsup | msk 17 | ketchup sósa
+Pastasósa, tómat | Sauce, pasta, spaghetti/marinara, ready-to-serve | dl 108 | marinara sósa
+Pestó, grænt | Sauce, pesto, ready-to-serve, shelf stable | msk 16 | pesto
+Salsasósa | Sauce, salsa, ready-to-serve | msk 18 | sósa
+Sinnep | Mustard, prepared, yellow | tsk 5 |
+Sojasósa | Soy sauce made from soy and wheat (shoyu) | tsk 5, msk 16 | soya sósa
+Sriracha | Sauce, hot chile, sriracha | tsk 6 | chilisósa sterk sósa
+Teriyaki-sósa | Sauce, teriyaki, ready-to-serve | msk 18 | sósa
+Sesarsósa | Salad dressing, caesar dressing, regular | msk 15 | caesar sósa
+Balsamedik | Vinegar, balsamic | msk 16 | balsamik edik
+# Sætt og snarl
+Sykur | Sugars, granulated | tsk 4, msk 12, dl 85 | strásykur
+Púðursykur | Sugars, brown | msk 13 |
+Hunang | Honey | tsk 7, msk 21 |
+Hlynsíróp | Syrups, maple | msk 20 | síróp maple
+Sulta | Jams and preserves | tsk 7, msk 20 | jarðarberjasulta
+Kakóduft, ósætt | Cocoa, dry powder, unsweetened | msk 5 |
+Mjólkursúkkulaði | Candies, milk chocolate | moli 5, 5 molar 25 | súkkulaði
+Dökkt súkkulaði, 70% | Chocolate, dark, 70-85% cacao solids | moli 5, 5 molar 25 | súkkulaði
+Hvítt súkkulaði | Candies, white chocolate | moli 5, 5 molar 25 |
+Súkkulaðismyrja með heslihnetum | Chocolate-flavored hazelnut spread | msk 18 | nutella
+Hlaup og gúmmí | Candies, gumdrops, starch jelly pieces | handfylli 40 | nammi sælgæti hlaupbangsar
+Karamellur | Candies, caramels | stykki 10 | karamella nammi
+Kartöfluflögur | Snacks, potato chips, plain, salted | handfylli 20, skál 50 | snakk flögur
+Tortillaflögur | Snacks, tortilla chips, plain, white corn, salted | handfylli 20, skál 50 | nachos doritos snakk
+Popp, poppað í olíu | Snacks, popcorn, oil-popped, white popcorn, salt added | dl 5, skál 40 | popcorn poppkorn
+Popp, án fitu | Snacks, popcorn, air-popped | dl 3, skál 25 | popcorn poppkorn
+Saltkringlur | Snacks, pretzels, hard, plain, salted | handfylli 30 | pretzel
+Saltkex | Crackers, saltines (includes oyster, soda, soup) | stykki 3 | kex
+Hafrakex, sætt | Cookies, oatmeal, commercially prepared, regular | stykki 18 | hafrakökur kex
+Piparkökur | Cookies, gingersnaps | stykki 7 | piparkaka
+Súkkulaðibitakökur | Cookies, chocolate chip, commercially prepared, regular, higher fat, enriched | stykki 12 | smákökur cookies
+Brúnka | Cookies, brownies, prepared from recipe | stykki 40 | brownie brownies
+Súkkulaðikaka með kremi | Cake, chocolate, commercially prepared with chocolate frosting | sneið 80 | skúffukaka kaka
+Ostakaka | Cake, cheesecake, commercially prepared | sneið 100 | kaka
+Eplabaka | Pie, apple, prepared from recipe | sneið 130 | eplakaka
+Kleinuhringur | Doughnuts, yeast-leavened, glazed, enriched | stykki 60 | donut
+Bláberjamúffa | Muffins, blueberry, commercially prepared | stykki 110 | muffins möffins
+Bananabrauð | Bread, banana, prepared from recipe | sneið 60 |
+Múslístöng | Snacks, granola bars, soft, uncoated, plain | stykki 28 | múslíbar granóla
+Nautakjöt, þurrkað | Snacks, beef jerky, chopped and formed | sneið 20 | beef jerky
+Vanilluís | Ice creams, vanilla | kúla 65, dl 56 | rjómaís ís
+Súkkulaðiís | Ice creams, chocolate | kúla 65, dl 56 | rjómaís ís
+Frostpinni | Frozen novelties, ice type, pop | stykki 60 | ís klaki
+# Drykkir
+Vatn | Beverages, water, tap, drinking | glas 250 |
+Kaffi, svart | Beverages, coffee, brewed, prepared with tap water | bolli 200 |
+Te | Beverages, tea, black, brewed, prepared with tap water | bolli 200 | svart te
+Appelsínusafi | Orange juice, canned, unsweetened | glas 250 | ávaxtasafi djús
+Eplasafi | Apple juice, canned or bottled, unsweetened, without added ascorbic acid | glas 250 | ávaxtasafi djús
+Kóladrykkur | Beverages, carbonated, cola, regular | glas 250, dós 330 | gosdrykkur kók coke pepsi gos
+Appelsínugos | Beverages, carbonated, orange | glas 250, dós 330 | gosdrykkur appelsín fanta gos
+Gosdrykkur, sykurlaus | Beverages, carbonated, low calorie, other than cola or pepper, without caffeine | glas 250, dós 330 | gos kók zero coke pepsi max
+Orkudrykkur, sykurlaus | Beverages, Energy Drink, sugar free | dós 330 | orka
+Heitt súkkulaði | Milk, chocolate beverage, hot cocoa, homemade | bolli 200 | kakó
+Möndlumjólk, ósæt | Beverages, almond milk, unsweetened, shelf stable | glas 250 |
+Sojamjólk, ósæt | Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D | glas 250 | soyamjólk
+Kókosvatn | Beverages, Coconut water, ready-to-drink, unsweetened | glas 250 |
+Bjór | Alcoholic beverage, beer, regular, all | dós 330, stór 500 | áfengi
+Bjór, orkuminni (light) | Alcoholic beverage, beer, light | dós 330, stór 500 | lite léttur áfengi
+Rauðvín | Alcoholic beverage, wine, table, red | glas 150 | vín áfengi
+Hvítvín | Alcoholic beverage, wine, table, white | glas 150 | vín áfengi freyðivín
+Sterkt áfengi, 40% | Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof | skot 30 | vodka gin viskí romm
+# Réttir og skyndibiti
+Hamborgari með öllu | Fast foods, hamburger; single, large patty; with condiments, vegetables and mayonnaise | stykki 220 | borgari
+Ostborgari með öllu | Fast foods, cheeseburger; single, large patty; with condiments, vegetables and mayonnaise | stykki 230 | borgari
+Kjúklingaborgari, djúpsteiktur | Fast Foods, crispy chicken filet sandwich, with lettuce and mayonnaise | stykki 160 | borgari
+Pizza með osti | Fast Food, Pizza Chain, 14" pizza, cheese topping, regular crust | sneið 107 | pítsa margarita
+Pizza með pepperóní | Fast Food, Pizza Chain, 14" pizza, pepperoni topping, regular crust | sneið 111 | pítsa
+Djúpsteiktur kjúklingur | Fast Foods, Fried Chicken, Drumstick, meat and skin with breading | leggur 75 | kfc
+Kafbátur með kalkún | Fast foods, submarine sandwich, turkey breast on white bread with lettuce and tomato | stykki 200 | samloka subway bátur
+Kafbátur með skinku | Fast foods, submarine sandwich, ham on white bread with lettuce and tomato | stykki 200 | samloka subway bátur
+Burrito með baunum og nautakjöti | Fast foods, burrito, with beans and beef | stykki 200 | vefja
+Taco með nautahakki | Fast foods, taco with beef, cheese and lettuce, hard shell | stykki 70 |
+Kjúklingavefja með sósu | Fast foods, grilled chicken in tortilla, with lettuce, cheese, and ranch sauce | stykki 130 | wrap
+Lasagna með kjöti | Restaurant, Italian, lasagna with meat | skammtur 300 | lasanja
+Spagettí með kjötsósu | Restaurant, Italian, spaghetti with meat sauce | skammtur 350 | bolognese spaghetti hakk
+Makkarónur með osti | Macaroni and cheese, frozen entree | skammtur 250 | mac and cheese
+Chili con carne | Chili con carne with beans, canned entree | dl 100, skál 300 |
+Vorrúllur | Restaurant, Chinese, egg rolls, assorted | stykki 85 | vorrúlla
+Steikt hrísgrjón | Restaurant, Chinese, fried rice, without meat | dl 58, skammtur 200 | kínverskt
+Kjúklingur í súrsætri sósu | Restaurant, Chinese, sweet and sour chicken | skammtur 250 | kínverskt
+Kjúklingur með grænmeti, wok | Restaurant, Chinese, chicken and vegetables | skammtur 250 | kínverskt
+Kjúklingasúpa með núðlum | Soup, chunky chicken noodle, canned, ready-to-serve | diskur 300 | súpa
+Grænmetissúpa | Soup, chunky vegetable, canned, ready-to-serve | diskur 300 | súpa
+Tómatsúpa | Soup, tomato, canned, prepared with equal volume water | diskur 300 | súpa
+Sveppasúpa | Soup, cream of mushroom, canned, prepared with equal volume | diskur 300 | súpa
+# Íslenskur matur
+Bjúgu | =^(kinda|hrossa|sveita)?bjúgu$ | hálft 120 | sperðlar
+Fiskibollur | =^(glútenlausar )?fiskibollur( fish cakes| með viðbættu omega-3)?$ | bolla 50, skammtur 200 | fiskibolla
+Flatkökur | =^flatkökur$ | hálf 25, stykki 50 | flatkaka
+Grjónagrautur | =^grjónagrautur$ | skál 250 | grautur
+Hangikjöt, álegg | =^hangi(kjöt|sneiðar|álegg)$ | sneið 15 |
+Hrásalat | =^hrásalat$ | msk 20, dl 90 |
+Kartöflusalat | =^kartöflusalat | msk 25, dl 100 |
+Kjötsúpa | =^íslensk kjötsúpa$ | diskur 350 | súpa lambakjöt
+Kleinur | =^(gæða|mini|ömmu)?-?kleinur$ | stykki 45 | kleina
+Laufabrauð | =^laufabrauð$ | kaka 30 |
+Lifrarkæfa | =lifrarkæfa$ | msk 18 | kæfa
+Plokkfiskur | =^(klassískur )?plokkfiskur$ | skammtur 300 | fiskur
+Pylsa | =^(vínar|eðal|danskar |osta ?)pylsur$ | stykki 55 | pylsur pulsa vínarpylsa vínarpylsur
+Sviðasulta | =^sviðasulta | sneið 40 | svið
+Túnfisksalat | =^túnfisksalat$ | msk 20 | salat
+Vínarbrauð | =^vínarbrauð | stykki 80 |

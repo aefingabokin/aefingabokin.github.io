@@ -8,6 +8,9 @@
      feedback/{id}                   ábendingar, hugmyndir og villur frá notendum (aðeins stjórnandi les)
      metrics/{totals|custom|cohorts|day-YYYY-MM-DD|week-YYYY-Www}  nafnlausar samtölur fyrir stjórnborðið (/admin)
      users/{uid}/measurements/{id}    mælingar: þyngd, fituprósenta, ummál o.fl. (aðeins notandinn sjálfur)
+     users/{uid}/food/{id}            næring (prufa): d-ÁÁÁÁ-MM-DD (dagur), plan (áætlun) og v-… (eigin vörur), aðeins notandinn sjálfur
+     foods/{strikamerki}              vara af umbúðum sem nýtist öllum, án upplýsinga um hver skráði hana
+     prufa/{netfang}                  aðgangar sem fá að prófa næringuna (aðeins skrifað í Firebase-stjórnborðinu)
      households/{hid}                 { owner, members: [uid, uid], profiles: { uid: { name } }, createdAt }
      households/{hid}/sessions/{id}   ein æfing (lyftingar, hlaup, sund …)
      households/{hid}/exercises/{id}  æfingar sem þið búið til sjálf
@@ -205,6 +208,7 @@ export async function createFirebaseStore(){
       /* Æfingarnar á undan yfirlitunum: annað opið tæki notandans býr yfirlitin til aftur á meðan æfingarnar eru til */
       if (h){ await wipeDocs(others.length ? await ownIn(hid, uid) : await rows(sessCol(hid))); if (!others.length) await wipeDocs(await rows(exCol(hid))); }
       await wipeDocs(acts); for (const k of ['shared', 'goals', 'measurements', 'inbox']) await wipeDocs(await rows(sub(uid, k)));
+      await wipeDocs(await rows(sub(uid, 'food')).catch(e => { if (denied(e)) return []; throw e; }));   /* næringin: reglurnar fyrir hana gætu vantað */
       /* Síðasta skrifið: allt eða ekkert */
       const me = await row(F.doc(db, 'people', uid)), mail = auth.currentUser.email ? F.doc(db, 'emails', auth.currentUser.email.toLowerCase()) : null, code = me && me.code ? F.doc(db, 'codes', me.code) : null;
       const last = b => { b.delete(userRef(uid)); if (me) b.delete(F.doc(db, 'people', uid)); };
@@ -227,6 +231,33 @@ export async function createFirebaseStore(){
       return snap.exists() ? (snap.data().about || null) : null;
     },
     saveAbout(uid, about){ return F.setDoc(F.doc(db, 'users', uid), { about }, { merge: true }); },
+    /* ---------- Næring (prufa, sjá naering-ui.js) ----------
+       Aðeins fyrir aðganga sem stjórnandi hleypir inn: skjalið prufa/{netfang} er búið til í Firebase-stjórnborðinu og enginn getur skrifað það úr appinu.
+       true/false, eða null ef ekki náðist í svarið (netlaust). */
+    async foodAccess(email){
+      try { return (await F.getDoc(F.doc(db, 'prufa', email.toLowerCase()))).exists(); }
+      catch (e){ return denied(e) ? false : null; }
+    },
+    /* Dagar frá `since` og svo áætlunin og eigin vörur. cb fær allt saman í einum lista. */
+    subscribeFood(uid, since, cb, onError){
+      const col = sub(uid, 'food'), cur = [null, null], fc = [true, true], emit = () => cur[0] && cur[1] && cb([...cur[0], ...cur[1]], fc[0] || fc[1]), map = s => s.docs.map(d => ({ ...d.data(), id: d.id }));   /* seinna gildið: true á meðan svarið er aðeins úr afritinu í tækinu */
+      const u1 = F.onSnapshot(F.query(col, F.where('date', '>=', since)), s => { cur[0] = map(s); fc[0] = !!s.metadata.fromCache; emit(); }, onError);
+      const u2 = F.onSnapshot(F.query(col, F.where('kind', 'in', ['plan', 'vara'])), s => { cur[1] = map(s); fc[1] = !!s.metadata.fromCache; emit(); }, onError);
+      return () => { u1(); u2(); };
+    },
+    /* Einn dagur: hver matur er sér reitur í `items`, svo skráning úr tveimur tækjum sama dag rekst ekki á. null = fjarlægja. */
+    putFoodDay(uid, date, items, more){
+      const it = Object.fromEntries(Object.entries(items || {}).map(([k, v]) => [k, v === null ? F.deleteField() : v]));
+      return F.setDoc(F.doc(sub(uid, 'food'), 'd-' + date), { kind: 'dagur', date, ...(items ? { items: it } : {}), ...more }, { merge: true });
+    },
+    putFood(uid, d){ return F.setDoc(F.doc(sub(uid, 'food'), d.id), d); },
+    async wipeFood(uid){ await wipeDocs(await rows(sub(uid, 'food'))); },
+    async allFood(uid){ return (await rows(sub(uid, 'food'))).map(d => ({ ...d.data(), id: d.id })); },   /* fyrir afritið: allir dagar frá upphafi, beint af netþjóni */
+    /* Vörur sem notendur hafa skráð af umbúðum (foods/{strikamerki}): aðeins varan, aldrei hver skráði hana */
+    async getProduct(code){ const d = await must(F.getDoc(F.doc(db, 'foods', code)), 5000); return d.exists() ? d.data() : null; },
+    putProduct(code, d){ return F.setDoc(F.doc(db, 'foods', code), d); },
+    confirmProduct(code, ok){ return F.updateDoc(F.doc(db, 'foods', code), { ok }); },
+
     subscribeMeasurements(uid, cb, onError){
       return F.onSnapshot(F.collection(db, 'users', uid, 'measurements'), s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), onError);
     },

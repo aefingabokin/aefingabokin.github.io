@@ -617,13 +617,14 @@ function render(){
     const n = view.querySelector('.nwwh'); if (n){ if (tour) n.replaceWith(tour); else newsWheel(n); } return; }
   if (ui.tab !== ui.peek) ui.peek = null;   /* hnappar á borð við „Settu þér markmið“ opna flipann þótt hann sé falinn í valmyndinni */
   if (settings.tabsHidden.includes(ui.tab) && !ui.peek) ui.tab = 'home';
+  if (ui.tab === 'naering' && !food) ui.tab = document.body.dataset.tab = 'home';
   viewFx(`app:${ui.tab}:${ui.tab === 'log' ? (draft ? 'd' : ui.planPreview ? 'p' : 'n') : ''}`);
   const who = $('#who');
-  who.hidden = ui.tab === 'settings';
+  who.hidden = ui.tab === 'settings' || ui.tab === 'naering';
   $('#settingsBtn').hidden = ui.tab === 'settings';
   document.querySelectorAll('.tabs button').forEach(b => { b.hidden = settings.tabsHidden.includes(b.dataset.tab); });
   who.innerHTML = state.profiles.map(p => `<button data-pid="${esc(p.id)}" aria-pressed="${p.id === state.active}">${avatar(p.id, 28, pname(p.id))}${esc(pname(p.id))}</button>`).join('');
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === ui.tab ? 'page' : 'false'));
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === (ui.tab === 'naering' ? 'home' : ui.tab) ? 'page' : 'false'));
   { const tb = document.querySelector('.tabs'); if (tb) tabInd(tb); }
   try {
     if (ui.tab === 'home') renderHome();
@@ -631,6 +632,7 @@ function render(){
     else if (ui.tab === 'history') renderHistory();
     else if (ui.tab === 'friends') renderFriends();
     else if (ui.tab === 'settings') renderSettings();
+    else if (ui.tab === 'naering'){ view.innerHTML = food.screen(); food.mounted(); }
     else renderProgress();
   } catch (err){ renderCrash(err); }
   whMount();
@@ -804,6 +806,8 @@ function setupTo(g){ setSettingQuiet('setup', g === 'done' ? '' : g); gate = g; 
 const setupSports = () => [...document.querySelectorAll('[data-act="sportpick"][aria-pressed="true"]')].map(x => x.dataset.k);
 function setupEnd(tab){ trackSignup(); setSettingQuiet('setup', ''); attach(tab); window.scrollTo(0, 0); }
 
+/* Næringarspjaldið (prufa) fylgir vikunni, aðeins hjá þeim sem hafa aðgang að því (sjá attachFood) */
+const foodCard = i => { const h = food && state.active === me.uid ? food.card() : ''; return h ? `<div class="hpart hp-food" style="order:${i}">${h}</div>` : ''; };
 /* Vikan */
 function renderHome(){
   const now = new Date(), ws = addDays(weekStart(now), ui.weekOffset * 7), we = addDays(ws, 6);
@@ -863,7 +867,9 @@ function renderHome(){
     if (!parts[id]) return;
     const h = `<div class="hpart hp-${id}" style="order:${i}">${parts[id]}</div>`;
     if (SIDE.includes(id)) sideHtml += h; else mainHtml += h;
+    if (id === 'week') mainHtml += foodCard(i);
   });
+  if (settings.homeHidden.includes('week')) mainHtml += foodCard(-1);
   view.innerHTML = `
     ${verifyBanner()}
     <div class="hhead"><div class="eyebrow">${DAYSFULL[now.getDay()]} ${now.getDate()}. ${MONFULL[now.getMonth()]}</div>
@@ -3379,7 +3385,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.17';
+const APP_VERSION = '3.17.1';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -4793,6 +4799,7 @@ function renderSettings(){
     <div class="glass sgroup">${OPTIONAL_TABS.map(t => `<label class="srow"><span>${t.name}</span>
       <input type="checkbox" class="switch" data-tabtoggle="${t.id}" ${settings.tabsHidden.includes(t.id) ? '' : 'checked'}></label>`).join('')}</div>
 
+    ${food ? food.settings() : ''}
     <div class="sec-h">Íþróttir</div>
     <div class="glass sgroup">
       <div class="sitem"><div class="slabel">Íþróttir sem birtast við skráningu<div class="tiny">Hinar eru alltaf aðgengilegar undir „Fleiri íþróttir“.</div></div></div>
@@ -4968,7 +4975,7 @@ const goneTxt = () => { try { if (!sessionStorage.getItem('aefingabokin.gone')) 
 let downloadsCap = null;
 if (window.claude && typeof window.claude.use === 'function') window.claude.use('downloads').then(d => { downloadsCap = d; }).catch(() => {});
 async function exportData(){
-  const data = JSON.stringify({version: 4, profiles: state.profiles, customExercises: state.customExercises, sessions: state.sessions, about, measurements, goals: myGoals, exportedAt: new Date().toISOString()}, null, 2);
+  const data = JSON.stringify({version: 4, profiles: state.profiles, customExercises: state.customExercises, sessions: state.sessions, about, measurements, goals: myGoals, ...(food ? { food: await food.data() } : {}), exportedAt: new Date().toISOString()}, null, 2);
   deliverFile(new Blob([data], {type: 'application/json'}), `aefingabokin-${today()}.json`);
 }
 let importData = null;
@@ -5113,7 +5120,8 @@ function attach(tab){
   attachGoals();
   if (Store.subscribeInbox && !inboxUnsub) inboxUnsub = Store.subscribeInbox(me.uid, list => { inbox = cleanNotes(list); if (ui.tab === 'home') softRender(); }, e => console.warn('inbox', e));
   if (Store.subscribeMeasurements && !measUnsub)
-    measUnsub = Store.subscribeMeasurements(me.uid, list => { measurements = list; if (ui.tab === 'progress' || ui.tab === 'settings') softRender(); }, e => console.warn('measurements', e));
+    measUnsub = Store.subscribeMeasurements(me.uid, list => { measurements = list; if (ui.tab === 'progress' || ui.tab === 'settings' || food) softRender(); }, e => console.warn('measurements', e));
+  attachFood();
   draft = loadDraft();
   ui.tab = draft ? 'log' : tab || (settings.startTab === 'log' ? 'log' : 'home');
   gate = 'loading'; render();
@@ -5144,10 +5152,30 @@ function rejoin(){
     return false; })().finally(() => { rejoining = null; });
   return rejoining;
 }
+/* ---------- Næring (prufa) ----------
+   Aðeins hjá aðgöngum sem stjórnandi hleypir inn með skjali í prufa/{netfang}. Aðrir sækja hvorki kóðann né vörulistann og sjá ekkert. */
+let food = null, foodRun = 0;
+async function attachFood(){
+  if (food || !Store.foodAccess || !me || !me.email) return;
+  const run = ++foodRun;
+  try {
+    if (await Store.foodAccess(me.email) !== true) return;
+    const m = await import('./naering-ui.js'); if (run !== foodRun || !me) return;
+    food = m.createFood({ me: me.uid, Store, esc, num, today, ymd, parseYmd, addDays, toast, fail, ageOf, kmOf, minsOf, kpf, exName, newId: uid, privacy: privacyNote(),
+      sessName: titleOf, liftHistory: id => liftHistory(id, me.uid), sessions: () => state.sessions.filter(s => s.profileId === me.uid), measurements: () => measurements, about: () => about, settings: () => settings, set: setSetting,
+      openSheet, closeSheet, sheetOpen, tab: () => ui.tab, render, refresh(){ if (gate === 'app' && ['home', 'naering', 'settings'].includes(ui.tab)) softRender(); },
+      go(t){ if (ui.tab !== 'settings') prevTab = ui.tab; ui.tab = t; render(); },
+      saveAbout(v){ about = { ...(about || {}), ...v, updatedAt: new Date().toISOString() }; Store.saveAbout(me.uid, about).catch(fail('Vistun')); },
+      /* Þyngd úr næringunni: mæling dagsins er leiðrétt ef hún er til, annars verður til ný */
+      putWeight(v){ const i = measurements.reduce((b, x, k) => x.date === today() && Number(x.weight) > 0 && (b < 0 || String(x.createdAt || '') >= String(measurements[b].createdAt || '')) ? k : b, -1), m = i >= 0 ? { ...measurements[i], ...v } : { id: uid(), date: today(), createdAt: new Date().toISOString(), ...v };
+        if (i >= 0) measurements[i] = m; else measurements.push(m); Store.putMeasurement(me.uid, m).catch(fail('Vistun mælingar')); } });
+  } catch (e){ console.warn('næring', e); }
+}
 function detachAll(){
   clearTimeout(syncT);   /* tómur æfingalisti má ekki ná að samstillast: þá hyrfu yfirlit vina */
   if (unsub){ unsub(); unsub = null; }
   detachSocial();
+  foodRun++; if (food){ food.stop(); food = null; }
   if (measUnsub){ measUnsub(); measUnsub = null; } about = null; measurements = []; detachGoals();
   if (inboxUnsub){ inboxUnsub(); inboxUnsub = null; } inbox = []; stopComments(); commentsBy = {};
   household = null; state = { profiles: [], active: null, customExercises: [], sessions: [] };
