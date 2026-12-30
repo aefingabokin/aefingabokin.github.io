@@ -10,6 +10,7 @@ import { PALETTES, HOME_CARDS, OPTIONAL_TABS, SCHEMA, PLATE_KG, normalize, readL
 import { createKeypad, barHtml, plateColor, platesFor, plateText } from './keypad.js';
 import { createWheel, wheelTour } from './wheel.js';
 import { inApp, outsideUrl } from './vafri.js';
+import { MONTH_STYLES, monthData, monthHtml, monthPreview } from './manudur.js';
 
 export function startApp(Store){
 
@@ -418,7 +419,7 @@ let me = null, hid = null, unsub = null, household = null, pendingRender = false
 let joinTarget = new URLSearchParams(location.search).get('join');
 let state = { profiles: [], active: null, customExercises: [], sessions: [] };
 let draft = null;
-let ui = { tab: 'home', weekOffset: 0, histFilter: 'all', histBoth: false, progMode: 'goals', progEx: null, progType: 'run', bodyMetric: null, bodyRange: '3m', exScope: 'mine', exFmt: 'is', fMode: 'week', fWeekOffset: 0, boardMetric: 'sessions' };
+let ui = { tab: 'home', weekOffset: 0, monthOffset: 0, histFilter: 'all', histBoth: false, progMode: 'goals', progEx: null, progType: 'run', bodyMetric: null, bodyRange: '3m', exScope: 'mine', exFmt: 'is', fMode: 'week', fWeekOffset: 0, boardMetric: 'sessions' };
 let settings = readLocal(), prevTab = 'home', setSaveT = null;
 let whl = null;   /* þyngdarhjólið (wheel.js) */
 let kp = null, kpLift = null;   /* talnaborð appsins (keypad.js) og samhengi núverandi setts */
@@ -584,11 +585,11 @@ function liftHistory(exId, pid = state.active){
 const view = $('#view');
 /* Hleðsluskjárinn kemur úr index.html (merkið með súlum); geymdur til að sýna aftur ef hlaða þarf á ný */
 const BOOT_HTML = view && view.querySelector('.boot') ? view.innerHTML : '<div class="gate"><p class="muted" style="text-align:center">Hleð…</p></div>';
-/* Hreyfing við skjáskipti: `enter` þegar nýr skjár opnast, annars það sem `nextFx` biður um (`swap`, `wkn`, `wkp`).
+/* Hreyfing við skjáskipti: `enter` þegar nýr skjár opnast, annars það sem `nextFx` biður um (`swap`, `wkn`, `wkp`, `mon`, `mop`).
    Aðrar teikningar (t.d. gögn sem berast rétt eftir að appið opnast) byrja ekki hreyfinguna upp á nýtt: `--fxd` er
    neikvæð töf svo nýju spjöldin halda áfram þar sem þau gömlu voru stödd. */
 let lastView = '', nextFx = null, fxT = null, fxAt = 0;
-const FX = ['enter', 'swap', 'wkn', 'wkp'];
+const FX = ['enter', 'swap', 'wkn', 'wkp', 'mon', 'mop'];
 function viewFx(key){
   const fx = key !== lastView ? 'enter' : nextFx;
   lastView = key; nextFx = null;
@@ -657,7 +658,7 @@ function renderCrash(err){
 /* Ekki teikna upp á nýtt meðan verið er að skrifa í reit (gögn geta borist frá hinu tækinu) */
 function softRender(){
   const a = document.activeElement;
-  if (a && view.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ pendingRender = true; return; }
+  if (cardDrag || (a && view.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))){ pendingRender = true; return; }
   render();
 }
 
@@ -748,7 +749,7 @@ function renderGate(){
   } else if (gate === 'front'){
     view.innerHTML = `<div class="gate setup">${setupTop('Hvað viltu sjá á forsíðunni?', 'Þetta er það fyrsta sem þú sérð þegar þú opnar appið. Röðinni má breyta í Stillingum.')}
       <div class="glass sgroup">${settingItem(SCHEMA.appearance.find(x => x.key === 'weekStyle'))}</div>
-      <div class="glass sgroup">${settings.homeCards.filter(id => id !== 'week').map(id => { const c = HOME_CARDS.find(x => x.id === id); return `<label class="srow"><span>${c.name}</span><input type="checkbox" class="switch" data-homecard="${id}" ${settings.homeHidden.includes(id) ? '' : 'checked'}></label>`; }).join('')}</div>
+      <div class="glass sgroup">${settings.homeCards.filter(id => id !== 'week' && id !== 'food').map(id => { const c = HOME_CARDS.find(x => x.id === id); return `<label class="srow"><span>${c.name}</span><input type="checkbox" class="switch" data-homecard="${id}" ${settings.homeHidden.includes(id) ? '' : 'checked'}></label>`; }).join('')}</div>
       <button class="cta" data-act="setupnext">Áfram</button></div>`;
   } else if (gate === 'gym'){
     const it = k => SCHEMA.logging.find(x => x.key === k);
@@ -809,7 +810,20 @@ const setupSports = () => [...document.querySelectorAll('[data-act="sportpick"][
 function setupEnd(tab){ trackSignup(); setSettingQuiet('setup', ''); attach(tab); window.scrollTo(0, 0); }
 
 /* Næringarspjaldið (prufa) fylgir vikunni, aðeins hjá þeim sem hafa aðgang að því (sjá attachFood) */
-const foodCard = i => { const h = food && state.active === me.uid ? food.card() : ''; return h ? `<div class="hpart hp-food" style="order:${i}">${h}</div>` : ''; };
+const foodCard = () => food && state.active === me.uid ? food.card() : '';
+/* Mánuðurinn (manudur.js): æfingadagar þess sem er valinn efst og dagar í röð */
+const monthStyleOf = () => MONTH_STYLES.some(([v]) => v === settings.monthStyle) ? settings.monthStyle : 'calendar';
+const MON_UNIT = { day: ['dagur', 'dagar', 'day', 'days'], week: ['vika', 'vikur', 'week', 'weeks'], sess: ['æfing', 'æfingar', 'workout', 'workouts'] };
+function monthCard(){
+  const now = new Date(), at = new Date(now.getFullYear(), now.getMonth() + ui.monthOffset, 1), en = curLang === 'en', full = MONFULL[at.getMonth()];
+  const M = monthData(mySessions().map(s => ({ date: s.date, type: TYPES[s.type] ? s.type : 'other', min: minsOf(s), title: titleOf(s) })), at.getFullYear(), at.getMonth(), today());
+  return monthHtml(M, monthStyleOf(), { esc, color: tc, icons: ICON, pid: state.active, weeks: M.now ? weekStreak() : 0, wd: en ? [...'MTWTFSS'] : [...'MÞMFFLS'],
+    title: `${full[0].toUpperCase()}${full.slice(1)}${M.y === now.getFullYear() ? '' : ` ${M.y}`}${state.active === me.uid ? '' : ` hjá ${pname(state.active)}`}`,
+    label: x => `${fmtDate(x.date)}: ${x.on ? x.list.map(s => s.title).join(', ') : 'engin æfing'}`,
+    unit: (n, k) => en ? MON_UNIT[k][n === 1 ? 2 : 3] : plural(n, MON_UNIT[k][0], MON_UNIT[k][1]),
+    of: n => `af ${n} ${plural(n, 'degi', 'dögum')}`,
+    range: r => { const a = parseYmd(r.from), b = parseYmd(r.to), sm = a.getMonth() === b.getMonth(); return `Lengsta röðin: ${r.n} ${plural(r.n, 'dagur', 'dagar')}, ${sm ? `${a.getDate()}.–${b.getDate()}. ${MON[b.getMonth()]}` : `${a.getDate()}. ${MON[a.getMonth()]} – ${b.getDate()}. ${MON[b.getMonth()]}`}`; } });
+}
 /* Vikan */
 function renderHome(){
   const now = new Date(), ws = addDays(weekStart(now), ui.weekOffset * 7), we = addDays(ws, 6);
@@ -851,6 +865,8 @@ function renderHome(){
       <div class="stat glass"><div class="l">Lyft</div><div class="v">${vol >= 10000 ? `${nf(vol/1000, 1)} <small>tonn</small>` : `${nf(vol)} <small>kg</small>`}</div></div>
       <div class="stat glass"><div class="l">Tími</div><div class="v">${nf(mins)} <small>mín</small></div></div>
     </div>`,
+    food: foodCard(),
+    month: settings.homeHidden.includes('month') ? '' : monthCard(),
     kudos: installCard('home') + commentCard() + kudosCard(),
     summary: summaryCard(),
     muscles: musclesCard(days),
@@ -863,15 +879,13 @@ function renderHome(){
   /* Skráð er með hnappinum fyrir miðju í flipastikunni, svo enginn sér hnappur á forsíðunni */
   /* Á breiðum skjá (t.d. opinn Fold á hlið) fara stóru spjöldin í aðaldálk og hin í hliðardálk.
      order heldur röðinni sem notandinn valdi þegar allt er í einum dálki. */
-  const SIDE = ['goals', 'kudos', 'prs', 'summary', 'muscles'];
+  const SIDE = ['month', 'goals', 'kudos', 'prs', 'summary', 'muscles'];
   let mainHtml = '', sideHtml = '';
   settings.homeCards.filter(id => !settings.homeHidden.includes(id)).forEach((id, i) => {
     if (!parts[id]) return;
     const h = `<div class="hpart hp-${id}" style="order:${i}">${parts[id]}</div>`;
     if (SIDE.includes(id)) sideHtml += h; else mainHtml += h;
-    if (id === 'week') mainHtml += foodCard(i);
   });
-  if (settings.homeHidden.includes('week')) mainHtml += foodCard(-1);
   view.innerHTML = `
     ${verifyBanner()}
     <div class="hhead"><div class="eyebrow">${DAYSFULL[now.getDay()]} ${now.getDate()}. ${MONFULL[now.getMonth()]}</div>
@@ -880,7 +894,8 @@ function renderHome(){
     ${state.profiles.length < 2 && !(household && (household.locked || household.split)) ? `<div class="hpart hp-invite" style="order:-1"><div class="glass" style="padding:16px;margin-bottom:12px"><b>Bjóddu maka að vera með.</b>
       <p class="muted" style="margin:4px 0 10px">Makinn sér allt og getur skráð fyrir ykkur bæði. Vinum bætirðu við í Vinir-flipanum.</p>
       <button class="btn primary" data-act="invite">Senda boðshlekk</button></div></div>` : ''}
-    ${mainHtml}</div><div class="hside">${sideHtml}</div></div>`;
+    ${mainHtml}</div><div class="hside">${sideHtml}</div></div>
+    <button class="btn ghost block hedit" data-act="homeedit">${GRIP}<span>Raða spjöldum</span></button>`;
 }
 function kudosCard(){
   if (state.active !== me.uid) return '';
@@ -1477,7 +1492,7 @@ function saveLog(){
   const wasNew = i < 0, lvl = shareLevel(s);
   if (Store.putShared && lvl !== 'none'){ const isNewShared = !(shared[s.profileId] || []).some(x => x.id === s.id);
     pushShared(s.profileId, sharedOf(s, lvl), isNewShared).catch(e => console.warn(e)); }
-  draft = null; saveDraft(); ui.tab = 'home'; ui.weekOffset = 0; render(); window.scrollTo(0, 0);
+  draft = null; saveDraft(); ui.tab = 'home'; ui.weekOffset = ui.monthOffset = 0; render(); window.scrollTo(0, 0);
   if (wasNew){ trackSessions([s]); checkNewBadges(); }
   if (s.pb === 'cf' && wasNew && s.profileId === me.uid){ const p0 = s.prs[0], prev = pbBest(pbHistory(s.profileId, p0.key, s.id)), df = pbDiff(p0, prev);
     setTimeout(() => celebrate('Nýtt personal best!', `${p0.name}: ${pbText(p0)}${df ? ` (${df})` : ''}${s.prs.length > 1 ? `, og ${s.prs.length - 1} ${s.prs.length === 2 ? 'annað' : 'önnur'}` : ''}`), 400); }
@@ -3280,7 +3295,7 @@ async function activePing(){
   if (!statsOn()) return;
   const k = 'aefingabokin.ping.' + me.uid, last = JSON.parse(LS.get(k) || '{}'), t = today(), wk = weekKey();
   /* Útlit þeirra sem opna appið, einu sinni í viku: sýnir hvað er í notkun núna, líka hjá þeim sem hafa aldrei breytt neinu */
-  if (last.look !== wk){ bump(`week-${wk}`, { look: { [`palette_${settings.palette}`]: 1, [`theme_${settings.theme}`]: 1, [`weekStyle_${settings.weekStyle}`]: 1 } }); last.look = wk; LS.set(k, JSON.stringify(last)); }
+  if (last.look !== wk){ bump(`week-${wk}`, { look: { [`palette_${settings.palette}`]: 1, [`theme_${settings.theme}`]: 1, [`weekStyle_${settings.weekStyle}`]: 1, [`monthStyle_${settings.homeHidden.includes('month') ? 'off' : settings.monthStyle}`]: 1 } }); last.look = wk; LS.set(k, JSON.stringify(last)); }
   if (last.day === t) return;
   bump(dayKey(), { active: 1, platform: { [platformOf()]: 1 }, installed: standalone() ? 1 : 0 });
   if (last.week !== wk){
@@ -3387,7 +3402,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.18';
+const APP_VERSION = '3.19';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -4752,6 +4767,9 @@ function settingItem(it){
       return `<button class="wsopt" data-set="weekStyle" data-val="${v}" aria-pressed="${weekStyleOf() === v}"><span class="wsprev ws-${v}">${prev}</span><b>${names[v]}</b><span class="tiny">${v === 'dots' ? 'Sjálfgefið' : '&nbsp;'}</span></button>`; }).join('');
     return `<div class="sitem"><div class="slabel">${it.label}${hint}</div><div class="wsgrid">${opts}</div></div>`;
   }
+  if (it.type === 'monthstyle') return `<div class="sitem"><div class="slabel">${it.label}${hint}</div><div class="wsgrid">${MONTH_STYLES.map(([v, n]) =>
+    `<button class="wsopt" data-set="monthStyle" data-val="${v}" aria-pressed="${monthStyleOf() === v}">${monthPreview(v, ['lift', 'run', 'swim'].map(tc))}<b>${n}</b><span class="tiny">${v === 'calendar' ? 'Sjálfgefið' : '&nbsp;'}</span></button>`).join('')}</div>
+    ${settings.homeHidden.includes('month') ? '<p class="tiny mo-off">Spjaldið er falið núna. Kveiktu á „Mánuðurinn“ undir „Forsíðan“ til að sjá það.</p>' : ''}</div>`;
   if (it.type === 'palette'){
     const dark = prefersDark(settings);
     return `<div class="sitem"><div class="slabel">${it.label}</div><div class="swatches" role="group" aria-label="${it.label}">${PALETTES.map(p => { const c = dark ? p.dark : p.light;
@@ -4761,7 +4779,6 @@ function settingItem(it){
     `<button class="chip" data-set="${it.key}" data-val="${v}" aria-pressed="${String(settings[it.key]) === v}">${l}</button>`).join('')}</div></div>`;
 }
 function renderSettings(){
-  const order = settings.homeCards;
   const partner = partnerId();
   view.innerHTML = `
     <div class="set-top"><button class="roundbtn glass" data-act="setback" aria-label="Til baka">${ICON.l}</button><h1>Stillingar</h1></div>
@@ -4790,12 +4807,8 @@ function renderSettings(){
     <div class="sec-h">Útlit</div>
     <div class="glass sgroup">${SCHEMA.appearance.map(settingItem).join('')}</div>
 
-    <div class="sec-h sec-hrow"><span>Forsíðan</span><button class="linkbtn editbtn" data-act="reorder" aria-pressed="${!!ui.reorder}">${ui.reorder ? 'Lokið' : 'Breyta uppröðun'}</button></div>
-    ${ui.reorder ? `<p class="tiny" style="margin:-2px 4px 8px">Haltu í ${GRIP} og dragðu spjöldin í þá röð sem þú vilt.</p>` : ''}
-    <div class="glass sgroup ${ui.reorder ? 'reordering' : ''}" id="homeorder">${order.map(id => { const c = HOME_CARDS.find(x => x.id === id), on = !settings.homeHidden.includes(id);
-      return `<div class="orow ${on ? '' : 'off'}" data-hc="${id}"><span>${c.name}</span>
-        ${ui.reorder ? `<button class="handle" aria-label="Færa ${c.name}. Notaðu örvatakkana upp og niður." data-hc="${id}">${GRIP}</button>`
-          : `<input type="checkbox" class="switch" data-homecard="${id}" aria-label="Sýna ${c.name}" ${on ? 'checked' : ''}>`}</div>`; }).join('')}</div>
+    <div class="sec-h">Forsíðan</div>
+    ${cardList()}
 
     <div class="sec-h">Flipar neðst</div>
     <div class="glass sgroup">${OPTIONAL_TABS.map(t => `<label class="srow"><span>${t.name}</span>
@@ -4854,34 +4867,67 @@ function renderSettings(){
     <button class="btn ghost block kbonly" style="margin-top:12px" data-act="kbhelp">Flýtilyklar á lyklaborði</button>
     <div class="soon">Fleiri stillingar bætast hér við eftir því sem appið stækkar.<br>${state.sessions.length} æfingar skráðar. Útgáfa ${APP_VERSION} · <a href="../?kynning">Um Æfingabókina</a><br><span class="tiny">Vöðvakortið byggir á <a href="https://www.z-anatomy.com" target="_blank" rel="noopener">Z-Anatomy</a> (CC BY-SA 4.0).</span></div>`;
   const f = $('#importFile'); if (f) f.addEventListener('change', importFile);
-  if (ui.reorder) setupReorder($('#homeorder'));
+  setupReorder($('#homeorder'));
 }
-/* Dregið til að raða spjöldum forsíðunnar (fingur eða mús), og örvatakkar fyrir lyklaborð */
+/* Spjöld forsíðunnar: röð og sýnileiki á einum stað. Sami listi er í Stillingum og í glugganum „Raða spjöldum“ á forsíðunni.
+   Næringin er aðeins með hjá þeim sem hafa hana og rofinn hennar er stillingin `food`. */
+let cardDrag = false;
+function cardList(id = 'homeorder'){
+  const wide = window.matchMedia && window.matchMedia('(min-width: 1000px) and (orientation: landscape)').matches;
+  return `<p class="tiny hohint">Dragðu í ${GRIP} til að breyta röðinni og slökktu á því sem þú vilt ekki sjá.${wide ? ' <span>Á breiðum skjá eru dálkarnir tveir og röðin gildir í hvorum fyrir sig.</span>' : ''}</p>
+    <div class="glass sgroup" id="${id}">${settings.homeCards.filter(id => id !== 'food' || food).map(id => { const c = HOME_CARDS.find(x => x.id === id), f = id === 'food', on = f ? settings.food !== 'off' : !settings.homeHidden.includes(id);
+      return `<div class="orow ${on ? '' : 'off'}" data-hc="${id}"><button type="button" class="handle" aria-label="Færa ${c.name}. Notaðu örvatakkana upp og niður." data-hc="${id}">${GRIP}</button><span>${c.name}</span>
+        <input type="checkbox" class="switch" ${f ? 'data-settoggle="food" data-on="on" data-off="off"' : `data-homecard="${id}"`} aria-label="Sýna ${c.name}" ${on ? 'checked' : ''}></div>`; }).join('')}</div>`;
+}
+function openCards(){ openSheet('Raða spjöldum', `${cardList('cardorder')}<button class="btn block" style="margin-top:12px" data-act="cardstyle">Breyta útliti spjalda</button>`); setupReorder($('#cardorder')); }
+/* Dregið með fingri eða mús: röðin sem haldið er í fylgir fingrinum, hinar víkja og glugginn eða síðan skrunar við brúnirnar.
+   Skjalinu er ekki breytt fyrr en sleppt er. Örvatakkar gera það sama á lyklaborði. */
 function setupReorder(list){
   if (!list) return;
-  const commit = () => { const order = [...list.querySelectorAll('.orow')].map(r => r.dataset.hc);
-    if (order.join() !== settings.homeCards.join()){ settings = normalize({ ...settings, homeCards: order }); writeLocal(settings);
-      clearTimeout(setSaveT); if (me && Store.saveSettings) setSaveT = setTimeout(() => Store.saveSettings(me.uid, settings).catch(() => {}), 600); } };
+  const all = () => [...list.querySelectorAll('.orow')], calm = calmMq;
+  const commit = () => {
+    /* Spjald sem er ekki í listanum (næringin áður en hún er sótt) heldur sæti sínu */
+    const seen = all().map(r => r.dataset.hc); let i = 0; const order = settings.homeCards.map(id => seen.includes(id) ? seen[i++] : id);
+    if (order.join() === settings.homeCards.join()) return;
+    settings = normalize({ ...settings, homeCards: order }); writeLocal(settings);
+    clearTimeout(setSaveT); if (me && Store.saveSettings) setSaveT = setTimeout(() => Store.saveSettings(me.uid, settings).catch(() => {}), 600);
+    if (ui.tab === 'home') render();   /* forsíðan á bak við gluggann breytist um leið */
+  };
+  const slide = (row, dy) => { if (calm() || Math.abs(dy) < 1 || !row.animate) return; row.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.28,1)' }); };
   list.querySelectorAll('.handle').forEach(h => {
     h.addEventListener('pointerdown', e => {
-      e.preventDefault();
-      const row = h.closest('.orow'); row.classList.add('dragging');
-      try { h.setPointerCapture(e.pointerId); } catch(_){}
-      const move = ev => {
-        const rows = [...list.querySelectorAll('.orow')].filter(x => x !== row);
-        const over = rows.find(x => { const r = x.getBoundingClientRect(); return ev.clientY >= r.top && ev.clientY <= r.bottom; });
-        if (!over) return;
-        const r = over.getBoundingClientRect();
-        list.insertBefore(row, ev.clientY < r.top + r.height / 2 ? over : over.nextSibling);
+      if (e.button > 0 || cardDrag) return; e.preventDefault(); h.focus({ preventScroll: true });
+      const row = h.closest('.orow'), rows = all(), from = rows.indexOf(row), box = rows.map(r => { const b = r.getBoundingClientRect(); return [b.top, b.height]; });
+      const sheet = h.closest('#sheet'), top = () => sheet ? sheet.scrollTop : window.scrollY, y0 = e.clientY, s0 = top(); let y = y0, to = from, raf = 0;
+      cardDrag = true; row.classList.add('dragging'); list.classList.add('reordering'); try { h.setPointerCapture(e.pointerId); } catch(_){} try { navigator.vibrate && navigator.vibrate(8); } catch(_){}
+      const paint = () => {
+        const lim = [box[0][0] - box[from][0], box[rows.length - 1][0] + box[rows.length - 1][1] - box[from][0] - box[from][1]], dy = Math.max(lim[0], Math.min(lim[1], y - y0 + top() - s0)), t0 = box[from][0] + dy, b0 = t0 + box[from][1], half = i => box[i][0] + box[i][1] / 2;
+        to = rows.reduce((n, r, i) => i > from && b0 > half(i) ? n + 1 : i < from && t0 < half(i) ? n - 1 : n, from);   /* röð víkur þegar farið er yfir miðju hennar */
+        row.style.transform = `translateY(${dy}px)`;
+        rows.forEach((r, i) => { if (i !== from) r.style.transform = i > from && i <= to ? `translateY(${-box[from][1]}px)` : i < from && i >= to ? `translateY(${box[from][1]}px)` : ''; });
       };
-      const up = () => { row.classList.remove('dragging'); h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); commit(); };
+      /* Skrunar aðeins á meðan endi listans er utan skjásins (í síma þarf hann að komast upp fyrir valmyndina neðst) */
+      const edge = () => { raf = 0; const m = sheet ? 80 : 120, b = sheet ? sheet.getBoundingClientRect() : { top: 0, bottom: window.innerHeight }, l = list.getBoundingClientRect(), up = b.top + m - y, dn = y - (b.bottom - m);
+        const v = up > 0 && l.top < b.top + m ? -up : dn > 0 && l.bottom > b.bottom - m ? dn : 0; if (!v) return;
+        const was = top(); (sheet || window).scrollBy(0, Math.max(-14, Math.min(14, v / 5))); if (top() !== was){ paint(); raf = requestAnimationFrame(edge); } };
+      const move = ev => { y = ev.clientY; paint(); if (!raf && window.requestAnimationFrame) raf = requestAnimationFrame(edge); };
+      const up = ev => {
+        ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => h.removeEventListener(n, i ? up : move)); if (raf) cancelAnimationFrame(raf);
+        const was = row.getBoundingClientRect().top, off = ev.type === 'pointercancel';
+        rows.forEach(r => r.style.transform = ''); row.classList.remove('dragging'); list.classList.remove('reordering');
+        if (!off && to !== from) list.insertBefore(row, to > from ? rows[to].nextSibling : rows[to]);
+        slide(row, was - row.getBoundingClientRect().top); cardDrag = false;
+        try { h.focus({ preventScroll: true }); } catch(_){}
+        if (!off) commit(); if (pendingRender) softRender();
+      };
       h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
     });
     h.addEventListener('keydown', e => {
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
-      e.preventDefault(); const row = h.closest('.orow');
-      if (e.key === 'ArrowUp' && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
-      if (e.key === 'ArrowDown' && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+      e.preventDefault(); const row = h.closest('.orow'), o = e.key === 'ArrowUp' ? row.previousElementSibling : row.nextElementSibling; if (!o) return;
+      const a = row.getBoundingClientRect().top, b = o.getBoundingClientRect().top;
+      if (e.key === 'ArrowUp') list.insertBefore(row, o); else list.insertBefore(o, row);
+      slide(row, a - row.getBoundingClientRect().top); slide(o, b - o.getBoundingClientRect().top);
       h.focus(); commit();
     });
   });
@@ -5364,7 +5410,8 @@ document.addEventListener('click', async e => {
     case 'fbsend': sendFeedback(); break;
     case 'pollpick': pollPick = d.v; document.querySelectorAll('.pollopt').forEach(x => x.setAttribute('aria-checked', String(x.dataset.v === d.v))); $('[data-act="pollsend"]').disabled = false; break;
     case 'pollsend': sendPoll(); break;
-    case 'reorder': ui.reorder = !ui.reorder; render(); break;
+    case 'homeedit': openCards(); break;
+    case 'cardstyle': closeSheet(); $('#settingsBtn').click(); { const el = view.querySelector('[data-set="weekStyle"]'); if (el) el.closest('.sitem').scrollIntoView({ block: 'start' }); } break;
     case 'cmsend': sendComment(d.owner, d.sid); break;
     case 'cmquick': { const t = $('#cmtext'); if (t){ t.value = d.q; t.focus(); updateCount(); } break; }
     case 'cmdel': if (confirm('Eyða athugasemd?')){ const key = `${d.owner}/${d.sid}`; const c = (commentsBy[key] || []).find(x => x.id === d.cid);
@@ -5384,7 +5431,7 @@ document.addEventListener('click', async e => {
       else Store.sendRequest(me.uid, pname(me.uid), u).catch(fail('Beiðni'));
       closeSheet(); toast('Vinabeiðni send'); break; }
     case 'kudosopen': openKudosSheet(); break;
-    case 'setback': ui.reorder = false; ui.tab = prevTab && prevTab !== 'settings' ? prevTab : 'home'; render(); window.scrollTo(0, 0); break;
+    case 'setback': ui.tab = prevTab && prevTab !== 'settings' ? prevTab : 'home'; render(); window.scrollTo(0, 0); break;
     case 'addfriend': openAddFriend(''); break;
     case 'photopick': pickPhoto(); break;
     case 'goalsopen': ui.tab = ui.peek = 'progress'; ui.progMode = 'goals'; render(); window.scrollTo(0, 0); break;
@@ -5438,6 +5485,8 @@ document.addEventListener('click', async e => {
     case 'leavech': if (confirm('Hætta í áskoruninni?')){ Store.leaveChallenge(d.cid, me.uid).catch(fail('Breyting')); chAll = chAll.filter(c => c.id !== d.cid); knownChallenges(); render(); } break;
     case 'delch': if (confirm('Eyða áskoruninni fyrir alla?')){ Store.deleteChallenge(d.cid).catch(fail('Eyðing')); chAll = chAll.filter(c => c.id !== d.cid); knownChallenges(); render(); } break;
     case 'newlog': ui.tab = 'log'; render(); window.scrollTo(0, 0); break;
+    case 'mprev': ui.monthOffset--; nextFx = 'mop'; render(); break;
+    case 'mnext': if (ui.monthOffset < 0){ ui.monthOffset++; nextFx = 'mon'; render(); } break;
     case 'wprev': ui.weekOffset--; nextFx = 'wkp'; render(); break;
     case 'wnext': if (ui.weekOffset < 0){ ui.weekOffset++; nextFx = 'wkn'; render(); } break;
     case 'pickex': openExPicker(); break;
@@ -5659,6 +5708,7 @@ document.addEventListener('change', e => {
   if (d.cur === 'sec' && draft){ const v = parseSec(t.value), ex = curEx(); if (v != null && ex && ex.cur){ ex.cur.sec = t.value = secRaw(v); saveDraft(); paintTimedLbl(); } return; }
   if (d.impi != null && importState){ importState.items[+d.impi].pick = t.checked; const from = importState.range === 'all' ? '0000' : ymd(addDays(new Date(), -parseInt(importState.range, 10))), n = importState.items.filter(x => x.pick && x.date >= from).length;
     const go = $('[data-act="impgo"]'); if (go){ go.disabled = !n; go.textContent = `Lesa inn ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'æfingu' : 'æfingar'}`; } return; }
+  if (d.homecard || d.settoggle === 'food'){ const r = t.closest('.orow'); if (r) r.classList.toggle('off', !t.checked); }
   if (d.settoggle){ setSetting(d.settoggle, t.checked ? d.on : d.off); return; }
   if (d.setnum){ const v = num(t.value); setSetting(d.setnum, v); if (t.value && settings[d.setnum] == null) toast('Gildið er utan marka'); return; }
   if (d.gshare){ const g = myGoals.find(x => x.id === d.gshare); if (g){ g.shared = t.checked; Store.putGoal(me.uid, { id: g.id, shared: t.checked }, true).catch(fail('Breyting')); render(); toast(t.checked ? 'Vinir og maki sjá markmiðið' : 'Aðeins þú sérð markmiðið'); } return; }

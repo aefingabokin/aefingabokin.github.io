@@ -10,6 +10,7 @@ Forsíðan (kynningarsíðan) er í rótinni og appið sjálft í `app/` (síða
 - `js/coach.js` – æfingaplan/einkaþjálfari (vöðvaflokkar, plön, markmið, tvöföld framvinda).
 - `js/importers.js` – innlestur úr úrum (Garmin, Strava, Apple Health, GPX/TCX). `js/pools.js` – 128 sundlaugar.
 - `js/wheel.js` – þyngdarhjólið og teikningar af búnaði (3.15), án tengsla við önnur skjöl. Líka notað á forsíðunni (`wheelTour`).
+- `js/manudur.js` – mánaðarspjaldið á Vikunni (3.19): reikningar og fjögur útlit.
 - `js/vafri.js` – þekkir innbyggða vafra (Instagram o.fl., 3.16.4). Líka notað á forsíðunni.
 - `js/keypad.js` – talnaborð appsins (3.7) og plötureikningur. `ui.js` sér um samhengið (`kpCtx`) og aðgerðirnar (`kpAct`).
 - `admin/` + `app/js/admin.js`, `app/js/admin-view.js` – stjórnborð (aðeins nafnlausar samtölur í `metrics/`).
@@ -54,7 +55,15 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.18, CACHE v93)
+## Staða (útgáfa 3.19, CACHE v94)
+3.19: mánaðarspjald á Vikunni og uppröðun spjalda sem sést. Þarf ekki nýjar reglur í Firebase.
+- `js/manudur.js` (engin DOM-tenging): `monthData` reiknar dagana og raðirnar (röð telst í heild þótt hún nái yfir mánaðamót, og dagurinn í dag rýfur hana ekki), `monthHtml` teiknar útlitin fjögur:
+  `calendar` (sjálfgefið), `pulse`, `ring`, `count` (`settings.monthStyle`). Klasarnir byrja á `mo-`, útlitið sjálft á `mos-`. Spjaldið lagar sig að eigin breidd (`@container`), ekki skjánum.
+  Litur punktanna í dagatalinu er 12% dekkri í ljósu útliti (`--mo-dk`) svo talan nái 4,5:1 í öllum þemum.
+- Spjöldin á Vikunni: `cardList()` er sami listi í Stillingum og í glugganum „Raða spjöldum“ (hnappur neðst á Vikunni). Engin breytingahamur lengur, handfang og rofi sjást alltaf. `setupReorder` breytir skjalinu
+  ekki fyrr en sleppt er; örvatakkar virka á handfanginu. Næringin (`food`) er í röðinni en aðeins sýnd þeim sem hafa hana, og rofinn hennar er `settings.food`, aldrei `homeHidden`.
+- Nýtt spjald: bæta í `HOME_CARDS` og `DEFAULTS.homeCards`; hjá eldri notendum lendir það á eftir spjaldinu sem er á undan því í sjálfgefnu röðinni (`normalize`). Á breiðum skjá ræður `SIDE` dálkinum.
+- Tölfræði: `look.monthStyle_<útlit|off>` í vikuskjalinu. Próf: dev/test-manudur.mjs og dev/test-reorder.js. Drátt með fingri og mús verður að skoða í alvöru Chrome.
 3.18: næringin (prufa) og Pilates. **Nýju reglurnar um `foods` og atkvæði (`m-…`) þurfa að vera komnar í Firebase til að vörugrunnurinn virki**; án þeirra virkar allt annað og varan vistast aðeins hjá notandanum. 3.17.2 á nýju reglunum: sama.
 - Endurtenging: Firestore reynir áskrift sem fær villu ekki aftur. `listen()` í naering-ui.js tengist á ný (1,5 s, tvöfaldast upp í mínútu; strax við `online`, þegar appið er opnað aftur eða ýtt er á „Byrja“). Á meðan `lost` er
   svarinu úr afritinu í tækinu sleppt, annars gæti tómt afrit þurrkað áætlunina af skjánum.

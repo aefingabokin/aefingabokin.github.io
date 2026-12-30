@@ -18,7 +18,7 @@ const VIS = { none: 'Ekkert', ask: 'Spyrja í hvert skipti', summary: 'Alltaf yf
 const GOALS = { weekly: 'Vikuleg venja', strength: 'Styrkur', runtime: 'Hraði', total: 'Heildarmarkmið' };
 const SOURCES = { garmin: 'Garmin', apple: 'Apple Watch', strava: 'Strava', gpx: 'GPX-skrá', tcx: 'TCX-skrá' };
 const PLAT = { android: 'Android', ios: 'iPhone', desktop: 'Tölva' };
-const LOOK = { palette: Object.fromEntries(PALETTES.map(p => [p.id, p.name])), theme: { system: 'Eins og síminn', light: 'Ljóst', dark: 'Dökkt' }, weekStyle: { dots: 'Punktar', bars: 'Súlurit', tiles: 'Flísar', rings: 'Hringir' } };
+const LOOK = { palette: Object.fromEntries(PALETTES.map(p => [p.id, p.name])), theme: { system: 'Eins og síminn', light: 'Ljóst', dark: 'Dökkt' }, weekStyle: { dots: 'Punktar', bars: 'Súlurit', tiles: 'Flísar', rings: 'Hringir' }, monthStyle: { calendar: 'Dagatal', pulse: 'Púls', ring: 'Hringur', count: 'Tala', off: 'Falið' } };
 const SHARES = { friend: 'Vinahlekkur', partner: 'Boð til maka', week: 'Mynd af vikunni', year: 'Mynd af árinu' };
 const ARRIVE = { friend_new: 'Nýir um vinahlekk', partner: 'Makar um boð', friend_old: 'Áttu þegar aðgang' };
 const POLL = { great: 'Mjög gott', good: 'Gott', ok: 'Í lagi', old: 'Vil frekar − og + takkana' };
@@ -177,7 +177,8 @@ export function renderDashboard(el, m, opt = {}){
   <div class="agrid3">
     <section class="glass acard"><h2>Útlit í notkun</h2><p class="tiny">${lookWk ? `Hjá ${nf(lookN(lookWk))} sem opnuðu appið í viku ${esc(String(lookWk.id).split('-W')[1] || '')}` : 'Það sem fólk hefur valið frá upphafi. Tölur um virka notendur bætast við í hverri viku.'}</p>
       ${bars(pal, k => LOOK.palette[k] || k, () => 'var(--c-other)')}<p class="tiny">Ljóst eða dökkt:</p>${bars(look('theme'), k => LOOK.theme[k] || k, () => 'var(--c-lift)')}
-      <p class="tiny">Útlit vikurits:</p>${bars(look('weekStyle'), k => LOOK.weekStyle[k] || k, () => 'var(--c-walk)')}</section>
+      <p class="tiny">Útlit vikurits:</p>${bars(look('weekStyle'), k => LOOK.weekStyle[k] || k, () => 'var(--c-walk)')}
+      <p class="tiny">Útlit mánaðarins:</p>${bars(look('monthStyle'), k => LOOK.monthStyle[k] || k, () => 'var(--c-swim)')}</section>
     <section class="glass acard"><h2>Appinu deilt</h2><p class="tiny">Síðustu ${range} dagar. Aðeins fjöldinn, ekki hver deildi eða hverjum.</p>${bars(sorted(shares), k => SHARES[k] || k, () => 'var(--c-run)')}
       <p class="tiny">Komu inn um hlekk:</p>${bars(sorted(arr), k => ARRIVE[k] || k, () => 'var(--c-swim)')}</section>
     <section class="glass acard"><h2>Spurning: þyngdarhjólið</h2>${shown || answers ? `<p class="tiny">${nf(answers)} ${answers % 10 === 1 && answers % 100 !== 11 ? 'svar' : 'svör'}, spurningin birtist hjá ${nf(shown)}. Skrifuð svör eru efst með ábendingunum.</p>${bars(sorted(poll), k => POLL[k] || k, () => 'var(--c-lift)')}`

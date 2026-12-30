@@ -17,8 +17,9 @@ export const DEFAULTS = {
   glass: 'on',          // on | off
   lang: 'is',           // tungumál viðmóts: is | en
   weekStyle: 'dots',    // útlit vikurits: dots (punktar) | bars (súlurit) | tiles (flísar) | rings (hringir)
+  monthStyle: 'calendar', // útlit mánaðarins: calendar (dagatal) | pulse (púls) | ring (hringur) | count (tala), sjá manudur.js
   sportPalette: 'classic', // litir íþrótta: classic | hraun | orka | nordurljos | solarlag | jokull
-  homeCards: ['week', 'summary', 'goals', 'stats', 'muscles', 'kudos', 'recent', 'prs'],
+  homeCards: ['week', 'food', 'month', 'summary', 'goals', 'stats', 'muscles', 'kudos', 'recent', 'prs'],
   templates: [],        // sniðmát æfinga sem notandinn vistar (fljótleg skráning)
   homeHidden: [],
   food: '',             // næring (prufa): '' = óspurt | on = spjald á forsíðunni | off = falið. Hefur aðeins áhrif hjá þeim sem hafa verið hleypt inn
@@ -57,6 +58,8 @@ export const PALETTES = [
 
 export const HOME_CARDS = [
   { id: 'week',   name: 'Vikuritið' },
+  { id: 'food',   name: 'Næring' },          // aðeins hjá þeim sem hafa næringuna; stillingin `food` ræður hvort spjaldið sést
+  { id: 'month',  name: 'Mánuðurinn' },
   { id: 'goals',  name: 'Markmið' },
   { id: 'summary', name: 'Vikusamantekt (sun. og mán.)' },
   { id: 'stats',  name: 'Tölur vikunnar' },
@@ -79,6 +82,7 @@ export const SCHEMA = {
     { key: 'palette', label: 'Litaþema', type: 'palette' },
     { key: 'textSize', label: 'Textastærð', type: 'choice', options: [['normal', 'Venjuleg'], ['large', 'Stærri']] },
     { key: 'weekStyle', label: 'Útlit vikurits', hint: 'Hvernig æfingar dagsins birtast í vikunni', type: 'weekstyle' },
+    { key: 'monthStyle', label: 'Útlit mánaðarins', hint: 'Hvernig æfingadagar mánaðarins birtast á forsíðunni', type: 'monthstyle' },
     { key: 'glass', label: 'Gegnsæ glerjáferð', hint: 'Slökktu á henni ef síminn hikstar eða textinn sést illa', type: 'toggle', on: 'on', off: 'off' }
   ],
   logging: [
@@ -98,14 +102,15 @@ export function normalize(s){
   const o = { ...DEFAULTS, ...(s && typeof s === 'object' ? s : {}) };
   const ids = HOME_CARDS.map(c => c.id);
   o.homeCards = (Array.isArray(o.homeCards) ? o.homeCards : []).filter(id => ids.includes(id));
-  // Ný spjöld fara á sinn sjálfgefna stað, ekki aftast
-  DEFAULTS.homeCards.forEach((id, i) => { if (!o.homeCards.includes(id)) o.homeCards.splice(Math.min(i, o.homeCards.length), 0, id); });
-  o.homeHidden = (Array.isArray(o.homeHidden) ? o.homeHidden : []).filter(id => ids.includes(id));
+  // Nýtt spjald fer á eftir því sem er á undan því í sjálfgefnu röðinni, ekki aftast
+  DEFAULTS.homeCards.forEach((id, i) => { if (!o.homeCards.includes(id)) o.homeCards.splice(i ? o.homeCards.indexOf(DEFAULTS.homeCards[i - 1]) + 1 : 0, 0, id); });
+  o.homeHidden = (Array.isArray(o.homeHidden) ? o.homeHidden : []).filter(id => ids.includes(id) && id !== 'food');
   o.tabsHidden = (Array.isArray(o.tabsHidden) ? o.tabsHidden : []).filter(id => OPTIONAL_TABS.some(t => t.id === id));
   if (s && typeof s === 'object' && !s.palette) o.palette = 'glacier';
   if (!['look', 'front', 'sports', 'gym', 'about'].includes(o.setup)) o.setup = '';
   if (!PALETTES.some(p => p.id === o.palette)) o.palette = DEFAULTS.palette;
   if (!['dots', 'bars', 'tiles', 'rings'].includes(o.weekStyle)) o.weekStyle = DEFAULTS.weekStyle;   // eldri A–D verða punktar
+  if (!['calendar', 'pulse', 'ring', 'count'].includes(o.monthStyle)) o.monthStyle = DEFAULTS.monthStyle;
   if (!['classic', 'hraun', 'orka', 'nordurljos', 'solarlag', 'jokull'].includes(o.sportPalette)) o.sportPalette = DEFAULTS.sportPalette;
   o.sports = (Array.isArray(o.sports) ? o.sports : []).filter(id => SPORT_IDS.includes(id));
   if (!o.sports.length) o.sports = DEFAULTS.sports.slice();

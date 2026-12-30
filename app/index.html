@@ -515,9 +515,9 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--ink-2);min-heigh
 @media (max-width:370px){.sportpick{grid-template-columns:1fr}}
 
 /* Vikurit með táknum: útgáfur A–D */
-:root{--on-c:#FFFFFF}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--on-c:#0F1C28}}
-:root[data-theme="dark"]{--on-c:#0F1C28}
+:root{--on-c:#FFFFFF;--mo-dk:12%}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--on-c:#0F1C28;--mo-dk:0%}}
+:root[data-theme="dark"]{--on-c:#0F1C28;--mo-dk:0%}
 .wc{position:relative;min-height:44px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
 .wc.none{background:var(--hair)}
 .wc.today{box-shadow:inset 0 0 0 2px var(--ink)}
@@ -714,14 +714,19 @@ button.kcard>span:nth-child(2){flex:1}
 .ccard>span:nth-child(2){flex:1;font-size:14px}
 
 /* Uppröðun forsíðuspjalda */
-.sec-hrow{display:flex;justify-content:space-between;align-items:center}
-.editbtn{font-size:14px;text-decoration:none;color:var(--ink);background:var(--field);border-radius:999px;padding:4px 12px;min-height:32px}
-.editbtn[aria-pressed="true"]{background:var(--solid);color:var(--solid-ink)}
-.reordering .orow{transition:background .15s}
-.orow .handle{flex:none;width:44px;height:44px;border:0;background:none;border-radius:12px;color:var(--ink-2);display:grid;place-items:center;cursor:grab;touch-action:none}
+.orow:has(.handle){padding:6px 16px 6px 6px;gap:4px}
+.orow .handle{flex:none;width:44px;height:44px;border:0;background:none;border-radius:12px;color:var(--ink-3);display:grid;place-items:center;cursor:grab;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .orow .handle:active{cursor:grabbing}
-.orow.dragging{background:var(--glass-strong);box-shadow:0 8px 24px rgba(0,0,0,.18);position:relative;z-index:2;border-radius:14px}
-@media (prefers-reduced-motion: reduce){.reordering .orow{transition:none}}
+.reordering{-webkit-user-select:none;user-select:none}
+.reordering .orow:not(.dragging){transition:transform .2s var(--e-out)}
+.orow.dragging{background:linear-gradient(var(--glass-solid),var(--glass-solid)),var(--bg-base);box-shadow:0 10px 28px rgba(0,0,0,.22);position:relative;z-index:2;border-radius:16px}
+.orow.dragging .handle{color:var(--ink)}
+.hohint{margin:-2px 4px 10px}
+.hohint svg{width:15px;height:15px;vertical-align:-2.5px}
+.sheet .hohint{margin:0 2px 12px;font-size:14px}
+.hedit{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+.hedit svg{width:16px;height:16px}
+@media (prefers-reduced-motion: reduce){.reordering .orow:not(.dragging){transition:none}}
 
 /* Golf: met og par */
 .pbpill{display:inline-flex;align-items:center;margin-left:8px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.4;vertical-align:2px;white-space:nowrap;background:var(--c-bike);color:#1A1200}
@@ -1704,6 +1709,98 @@ html.yr-open, html.yr-open body{overflow:hidden}
   .yr .confetti{display:none !important}
   .yr-s .yr-in > *, .yr-s .yr-bar i, .yr-s .yr-months i{animation:none !important}
 }
+/* ================= Mánuðurinn (3.19, js/manudur.js): dagatal, púls, hringur og tala ================= */
+.mo{padding:16px;container-type:inline-size}
+.mo button[data-wday]{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;-webkit-tap-highlight-color:transparent}
+.mo-st b{display:block;font-size:22px;font-weight:800;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mo-st small{font-size:14px;font-weight:700;letter-spacing:0}
+.mo-st span{display:block;font-size:12.5px;line-height:1.3;color:var(--ink-2);margin-top:2px}
+.mo-none{margin:12px 0 0;font-size:13.5px;color:var(--ink-2)}
+.mo-off{padding:0 16px 14px;margin:0}
+/* Dagatal: punktur á æfingadegi, band á milli daga í röð */
+.mo-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px}
+.mo-cal>i{font-style:normal;font-size:12px;font-weight:600;text-align:center;color:var(--ink-3);padding-bottom:2px}
+.mo .mo-d{position:relative;display:grid;place-items:center;height:38px;min-width:0}
+.mo-d em{position:relative;z-index:1;font-style:normal;width:34px;height:34px;border-radius:17px;display:grid;place-items:center;font-size:14px;font-weight:600;color:var(--ink-3);font-variant-numeric:tabular-nums;transition:transform .18s var(--e-out)}
+.mo-d.on em{color:var(--on-c);font-weight:800}
+.mo-d.fut:not(.on) em{opacity:.5}
+.mo-d.tdy em{box-shadow:0 0 0 2px var(--glass-solid),0 0 0 4px var(--ink)}
+.mo-d.tdy:not(.on) em{color:var(--ink);font-weight:800}
+.mo-d.pv::before,.mo-d.nx::after{content:"";position:absolute;top:50%;height:22px;margin-top:-11px;background:color-mix(in srgb, var(--ink) 13%, transparent)}
+.mo-d.pv::before{left:0;right:50%}
+.mo-d.nx::after{left:50%;right:0}
+.mo-sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:14px;border-top:1px solid var(--hair)}
+.mo-sts .mo-none{grid-column:1 / -1;margin:0}
+/* Púls: súla á dag */
+.mo-two{display:flex;gap:28px;margin:0 0 14px}
+.mo-two .mo-st b{font-size:32px;letter-spacing:-.02em}
+.mo-two .mo-st small{font-size:16px}
+.mo-bars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:96px auto auto;column-gap:3px}
+.mo .mo-b{grid-row:1;height:100%;display:flex;align-items:flex-end;justify-content:center;min-width:0}
+.mo-b i{display:block;width:100%;max-width:16px;border-radius:8px;transform-origin:50% 100%}
+.mo-b s{display:block;width:5px;height:5px;border-radius:3px;background:var(--ink-3);opacity:.6;margin-bottom:2px;flex:none}
+.mo-b.fut s{opacity:.25}
+.mo-b.tdy s{background:var(--ink);opacity:1}
+.mo-bars u{grid-row:2;height:4px;margin-top:7px;border-radius:2px;background:var(--ink);transform-origin:0 50%}
+.mo-bars em{grid-row:3;justify-self:center;width:0;display:flex;justify-content:center;white-space:nowrap;margin-top:5px;font-style:normal;font-size:11.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.mo-bars em.tdy{color:var(--ink);font-weight:800}
+.mo-key{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);margin:10px 0 0}
+.mo-key i{flex:none;width:18px;height:4px;border-radius:2px;background:var(--ink)}
+/* Hringur */
+.mo-rw{display:flex;align-items:center;gap:20px}
+.mo-ring{position:relative;flex:0 1 216px;aspect-ratio:1;margin:-6px 0 -4px -8px}
+.mo-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.mo-ring path{fill:none;stroke:color-mix(in srgb, var(--ink) 15%, transparent);stroke-width:6.4}
+.mo .mo-p{position:absolute;width:20px;height:20px;translate:-50% -50%;display:grid;place-items:center;border-radius:10px}
+.mo-p i{width:14px;height:14px;border-radius:7px}
+.mo-p s{width:5px;height:5px;border-radius:3px;background:var(--ink-3)}
+.mo-p.fut s{opacity:.35}
+.mo-p.tdy i{box-shadow:0 0 0 2px var(--glass-solid),0 0 0 3.5px var(--ink)}
+.mo-p.tdy s{background:var(--ink);box-shadow:0 0 0 3px var(--glass-solid),0 0 0 4.5px var(--ink)}
+.mo-mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.mo-mid b{font-size:50px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mo-mid span{font-size:13px;color:var(--ink-2);margin-top:2px}
+.mo-col{display:grid;gap:16px;flex:1;min-width:0}
+/* Tala og vikurnar sem dálkar */
+.mo-cw{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:2px}
+.mo-hero b{display:block;font-size:76px;font-weight:800;line-height:.88;letter-spacing:-.05em;margin-left:-3px;font-variant-numeric:tabular-nums}
+.mo-hero strong{display:block;font-size:17px;font-weight:700;line-height:1.25;margin:8px 0}
+.mo-hero small{display:block;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.mo-mx{display:grid;grid-template-columns:16px repeat(var(--w),20px);grid-auto-rows:20px;gap:4px;flex:none}
+.mo-mx>i{font-style:normal;font-size:11px;font-weight:600;color:var(--ink-3);display:grid;place-items:center start}
+.mo .mo-c{display:block;width:20px;height:20px;border-radius:10px;position:relative}
+.mo-c i{display:block;width:20px;height:20px;border-radius:10px;background:color-mix(in srgb, var(--ink) 11%, transparent)}
+.mo-c.fut i{background:none;box-shadow:inset 0 0 0 1.5px var(--hair)}
+.mo-c.tdy i{box-shadow:0 0 0 2px var(--glass-solid),0 0 0 3.5px var(--ink)}
+.mo button[data-wday]:active :is(em,i){transform:scale(.9)}
+.mo button[data-wday]:focus-visible{outline:2px solid var(--ink);outline-offset:1px;border-radius:12px}
+@media (hover:hover) and (pointer:fine){.mo-d:is(button):not(.on):hover em{background:var(--hov);color:var(--ink)}.mo-d.on:hover em{transform:scale(1.07)}.mo button.mo-b:hover i,.mo button.mo-p:hover i,.mo button.mo-c:hover i{filter:brightness(1.12)}}
+/* Þröngt spjald (hliðardálkur á minni spjaldtölvu) og breitt spjald */
+@container (max-width: 290px){
+  .mo-d em{width:30px;height:30px;font-size:13px}
+  .mo-rw{flex-direction:column;align-items:stretch;gap:14px}.mo-ring{flex:none;width:100%;max-width:220px;margin:0 auto}.mo-col{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .mo-st b{font-size:19px}.mo-st small{font-size:12.5px}.mo-st span{font-size:12px}
+  .mo-two{gap:16px}.mo-hero b{font-size:56px}.mo-cw{gap:8px}.mo-mx{grid-template-columns:14px repeat(var(--w),16px);grid-auto-rows:16px}.mo .mo-c,.mo-c i{width:16px;height:16px}
+  .mo-key{font-size:12px}
+}
+@container (min-width: 560px){
+  .mo-calw{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:36px;align-items:center}
+  .mo-sts{grid-template-columns:none;gap:18px;margin:0;padding:0 0 0 28px;border-top:0;border-left:1px solid var(--hair)}
+  .mo-rw{gap:44px}.mo-cw{justify-content:flex-start;gap:72px}.mo-bars{column-gap:6px}
+}
+/* Smámyndir í Stillingum */
+.mo-pv{width:96px;height:56px;display:block}
+.mo-pv .o{fill:var(--ink-3)}.mo-pv .r{fill:color-mix(in srgb, var(--ink) 15%, transparent)}.mo-pv .k{fill:var(--ink)}
+.mo-pv text{font:800 16px var(--font);fill:var(--ink);letter-spacing:-.04em}
+/* Hreyfing: dagarnir birtast í réttri röð þegar skjárinn opnast; efnið rennur til hliðar þegar flett er */
+#view.enter .mo-d.on em, #view.enter .mo-p i, #view.enter .mo-c.on i, #view.enter button.mo-c i{animation:cpop .42s var(--e-spring) calc(var(--fxd, 0s) + .16s + var(--i) * .014s) backwards}
+#view.enter .mo-d.pv::before, #view.enter .mo-d.nx::after{animation:fadein .4s ease calc(var(--fxd, 0s) + .42s + var(--i) * .012s) backwards}
+#view.enter .mo-b i{animation:growy .55s var(--e-out) calc(var(--fxd, 0s) + .16s + var(--i) * .014s) backwards}
+#view.enter .mo-bars u{animation:growx .5s var(--e-out) calc(var(--fxd, 0s) + .62s) backwards}
+#view.enter .mo-ring path{animation:fadein .5s ease calc(var(--fxd, 0s) + .6s) backwards}
+#view.mon .mo-body{animation:wkn .3s var(--e-out) var(--fxd, 0s) backwards}
+#view.mop .mo-body{animation:wkp .3s var(--e-out) var(--fxd, 0s) backwards}
+@media (prefers-reduced-motion: reduce){#view.enter .mo *, #view.enter .mo *::before, #view.enter .mo *::after, #view.mon .mo-body, #view.mop .mo-body{animation:none}.mo-d em{transition:none}}
 </style>
 </head>
 <body data-gate="loading">
