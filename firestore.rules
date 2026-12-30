@@ -294,19 +294,29 @@ service cloud.firestore {
     }
 
     // Matardagbók, áætlun og eigin vörur: eingöngu notandinn sjálfur, hvorki maki né vinir
+    function dagOk() {
+      return request.resource.data.keys().size() <= 20 && request.resource.data.get('items', {}).size() <= 100;
+    }
+    function varaNy(code) {
+      return !exists(/databases/$(database)/documents/foods/$(code)) && existsAfter(/databases/$(database)/documents/foods/$(code));
+    }
     match /users/{uid}/food/{id} {
       allow read, delete: if signedIn() && me() == uid;
-      allow create, update: if signedIn() && me() == uid && iPrufu()
-        && request.resource.data.keys().size() <= 20
-        && request.resource.data.get('items', {}).size() <= 100;
+      allow create: if signedIn() && me() == uid && iPrufu() && dagOk()
+        // Atkvæði um vöru (m-strikamerki): „ny“ aðeins þegar varan er skráð í fyrsta sinn, í sama skrifi
+        && (!id.matches('^m-.*') || request.resource.data.get('v', '') != 'ny' || varaNy(id.split('-')[1]));
+      allow update: if signedIn() && me() == uid && iPrufu() && dagOk() && !id.matches('^m-.*');
     }
 
     // Vörur sem notendur skrá af umbúðum og nýtast öllum. Aðeins varan: enginn reitur segir hver skráði hana.
-    // Gildin eru í 100 g. ok = hve margir hafa borið þau saman við miðann.
+    // Gildin eru í 100 g. ok = hve margir hafa borið þau saman við miðann, no = hve margir merktu vöruna ranga,
+    // alt = leiðrétting sem bíður og altN = hve margir hafa skráð þær tölur. Sama aðferð og í kjosa í app/js/naering.js.
     function foodOk(d) {
-      return d.keys().hasOnly(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi', 'ok'])
-        && d.keys().hasAll(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi', 'ok'])
-        && d.n is string && d.n.size() >= 2 && d.n.size() <= 60
+      return d.keys().hasOnly(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi', 'ok', 'no', 'alt', 'altN'])
+        && d.keys().hasAll(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi', 'ok']) && gildiOk(d);
+    }
+    function gildiOk(d) {
+      return d.n is string && d.n.size() >= 2 && d.n.size() <= 60
         && d.b is string && d.b.size() <= 40
         && d.kcal is number && d.kcal >= 0 && d.kcal <= 905
         && d.p is number && d.p >= 0 && d.c is number && d.c >= 0 && d.f is number && d.f >= 0
@@ -320,16 +330,42 @@ service cloud.firestore {
     function foodCode(c) {
       return c.matches('^([13-9][0-9]{7}|(0[0135-9]|1[0-9]|[3-9][0-9])[0-9]{11}|23[0-9]{5})$');
     }
+    // Atkvæðið er geymt hjá notandanum sjálfum og verður til í sama skrifi: eitt á hvern aðgang
+    function kaus(code) {
+      return !exists(/databases/$(database)/documents/users/$(me())/food/$('m-' + code))
+        && existsAfter(/databases/$(database)/documents/users/$(me())/food/$('m-' + code));
+    }
+    function skradi(code) {
+      return get(/databases/$(database)/documents/users/$(me())/food/$('m-' + code)).data.v == 'ny';
+    }
+    function altOk(a) {
+      return a.keys().hasOnly(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi']) && a.keys().hasAll(['n', 'b', 'kcal', 'p', 'c', 'f', 'fi']) && gildiOk(a);
+    }
+    function breyting(o, n) {
+      return
+        // Passar við miðann
+        (onlyChanged(['ok']) && n.ok == o.ok + 1 && n.ok <= 3)
+        // Merkt röng
+        || (onlyChanged(['no']) && n.no == o.get('no', 0) + 1 && n.no <= 5)
+        // Leiðrétting sem bíður
+        || (onlyChanged(['alt', 'altN']) && !('alt' in o) && n.altN == 1 && altOk(n.alt))
+        // Annar með sömu tölur, en ekki nógu margir enn
+        || (onlyChanged(['altN']) && 'alt' in o && n.altN == o.altN + 1 && n.altN < 3 && o.ok > 0)
+        // Leiðréttingin tekur við: tveir ef enginn hafði staðfest þær gömlu, annars þrír
+        || ('alt' in o && o.altN + 1 >= (o.ok > 0 ? 3 : 2) && !('alt' in n) && !('altN' in n) && !('no' in n) && n.ok == 1
+            && n.n == o.alt.n && n.b == o.alt.b && n.kcal == o.alt.kcal && n.p == o.alt.p && n.c == o.alt.c && n.f == o.alt.f && n.fi == o.alt.fi);
+    }
     match /foods/{code} {
       allow get: if iPrufu() || isAdmin();
       allow list, delete: if isAdmin();
       allow create: if iPrufu()
-        && foodCode(code) && foodOk(request.resource.data) && request.resource.data.ok == 0;
+        && foodCode(code) && foodOk(request.resource.data) && request.resource.data.ok == 0
+        && !request.resource.data.keys().hasAny(['no', 'alt', 'altN']) && kaus(code);
       allow update: if foodOk(request.resource.data) && (isAdmin() || (iPrufu() && (
-        // Passar við miðann
-        (onlyChanged(['ok']) && request.resource.data.ok == resource.data.ok + 1 && request.resource.data.ok <= 3)
-        // Leiðrétting, aðeins á meðan enginn hefur staðfest gildin
-        || (resource.data.ok == 0 && request.resource.data.ok == 0))));
+        (kaus(code) && breyting(resource.data, request.resource.data))
+        // Sá sem skráði vöruna lagar hana sjálfur, aðeins á meðan enginn annar hefur sagt neitt um hana
+        || (resource.data.ok == 0 && request.resource.data.ok == 0
+            && !resource.data.keys().hasAny(['no', 'alt', 'altN']) && !request.resource.data.keys().hasAny(['no', 'alt', 'altN']) && skradi(code)))));
     }
   }
 }

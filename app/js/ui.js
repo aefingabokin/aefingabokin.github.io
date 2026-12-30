@@ -97,8 +97,9 @@ const TYPES = {
   class:  { name: 'Hóptími', hint: 'Spinning, CrossFit, HIIT og fleira', subs: {
             spin: 'Spinning', crossfit: { name: 'CrossFit', fields: ['box', 'wodline', 'pbs', 'dur', 'intensity', 'hr'] }, hiit: 'HIIT', pump: 'Body Pump', circuit: 'Hringþjálfun', zumba: 'Zumba', boxfit: 'Boxfit' },
             fields: ['dur', 'intensity', 'hr'], customSub: 'Annar tími' },
-  yoga:   { name: 'Jóga og teygjur', hint: 'Jóga, pilates og liðleiki', subs: { yoga: 'Jóga', hot: 'Heitt jóga', pilates: 'Pilates', stretch: 'Teygjur', mobility: 'Liðleiki' },
+  yoga:   { name: 'Jóga og teygjur', hint: 'Jóga, teygjur og liðleiki', subs: { yoga: 'Jóga', hot: 'Heitt jóga', stretch: 'Teygjur', mobility: 'Liðleiki' },
             fields: ['dur'] },
+  pilates: { name: 'Pilates', hint: 'Á dýnu eða í reformer', subs: { pilates: 'Pilates', mat: 'Pilates á dýnu', reformer: 'Reformer pilates' }, fields: ['dur', 'intensity', 'hr'] },
   ball:   { name: 'Boltaíþróttir', hint: 'Fótbolti, körfubolti og fleira', subs: { football: 'Fótbolti', basketball: 'Körfubolti', handball: 'Handbolti', volleyball: 'Blak' },
             fields: ['dur', 'intensity', 'result'] },
   racket: { name: 'Spaðaíþróttir', hint: 'Padel, tennis, badminton', subs: { padel: 'Padel', tennis: 'Tennis', badminton: 'Badminton', squash: 'Squash', tabletennis: 'Borðtennis' },
@@ -156,6 +157,7 @@ const SPORT_ICONS = {
   ski:    '<path d="M12 2.5v19M3.8 7.3l16.4 9.4M20.2 7.3L3.8 16.7M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/>',
   class:  '<path d="M13.5 2L4.5 13.5h7L10.5 22l9-11.5h-7z"/>',
   yoga:   '<circle cx="12" cy="4.5" r="1.8"/><path d="M12 8v5.5M5.5 11.5l6.5 2 6.5-2M4 20c3-.8 4.6-3.5 8-3.5s5 2.7 8 3.5"/>',
+  pilates: '<circle cx="4.8" cy="10.2" r="1.8"/><path d="M7.2 13.2L12 18l8.5-9.5M9.6 15.6l6.4-3.6M3 21.5h18"/>',
   ball:   '<circle cx="12" cy="12" r="9"/><path d="M12 7.5l4 2.9-1.5 4.6h-5L8 10.4zM12 3v4.5M16 10.4l4.5-1.4M14.5 15l2.8 4M9.5 15l-2.8 4M8 10.4L3.5 9"/>',
   racket: '<ellipse cx="14" cy="9" rx="6" ry="6.5" transform="rotate(35 14 9)"/><path d="M9.7 13.8L4 19.5M3 21.5l2.5-2.5M11 6.5l6 5M12.8 4.6l5.4 4.6"/>',
   golf:   '<path d="M8 21.5V3l9.5 4L8 11"/><path d="M4 21.5h9"/>',
@@ -3385,7 +3387,7 @@ function commentCard(){
 }
 
 /* ---------- Ábendingar ---------- */
-const APP_VERSION = '3.17.2';
+const APP_VERSION = '3.18';
 const FB_TYPES = { idea: { name: 'Hugmynd', desc: 'Viðbót eða breyting sem væri gaman að sjá', ph: 'T.d. væri gott að geta…' },
   bug: { name: 'Villa', desc: 'Eitthvað virkar ekki eins og það á að gera', ph: 'Hvað gerðist, og hvað áttirðu von á?' },
   other: { name: 'Annað', desc: 'Hrós, spurning eða annað', ph: 'Skrifaðu hér…' } };
@@ -5082,6 +5084,7 @@ function cleanExs(list){
 /* Æfing (eigin, maka eða úr afriti) og yfirlit æfingar frá vini: sömu reitir */
 function cleanSess(x){
   fixNums(x, ACT_NUM); fixStrs(x, ACT_STR); if (!x.type) x.type = 'other';
+  if (x.type === 'yoga' && x.sub === 'pilates') x.type = 'pilates';   /* var undirflokkur í jóga fram að 3.18 */
   if (x.intensity && !has_(INTENSITY, x.intensity)) x.intensity = null;
   if (x.effort && !has_(EFFORT, x.effort)) x.effort = null;
   if (x.effortAuto && !has_(EFFORT, x.effortAuto)) delete x.effortAuto;

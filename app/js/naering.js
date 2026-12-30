@@ -16,7 +16,7 @@ export function restKcal(p){
 export function lean(p){ const f = p.fat || clamp(1.2 * bmiOf(p.kg, p.cm) + 0.23 * p.age - 10.8 * (p.sex === 'male' ? 1 : p.sex === 'female' ? 0 : 0.5) - 5.4, 6, 55); return p.kg * (1 - f / 100); }
 export const DAILY = { sit: [1.35, 'Sit mest allan daginn'], mix: [1.5, 'Til skiptis á fótum og sitjandi'], feet: [1.6, 'Á fótum mestallan daginn'], hard: [1.75, 'Líkamleg vinna'] };
 /* Orka æfingar umfram hvíld (MET − 1). Hlaup og ganga eftir vegalengd þegar hún er til. */
-const MET = { lift: 4, crossfit: 7, run: 9.5, walk: 3.5, hike: 6, swim: 7, bike: 7, yoga: 2.5, golf: 4.3, class: 6.5, ball: 7, racket: 6.5, row: 7, climb: 5.8, combat: 7.5, dance: 5.5, ski: 7, other: 5 };
+const MET = { lift: 4, crossfit: 7, run: 9.5, walk: 3.5, hike: 6, swim: 7, bike: 7, yoga: 2.5, pilates: 3, golf: 4.3, class: 6.5, ball: 7, racket: 6.5, row: 7, climb: 5.8, combat: 7.5, dance: 5.5, ski: 7, other: 5 };
 export function sessionKcal(s, kg){ if (s.type === 'run' && s.km) return s.km * kg * 0.95; if (s.type === 'walk' && s.km) return s.km * kg * 0.5; return ((MET[s.type] || 5) - 1) * kg * (s.min || 0) / 60; }
 export const firstGuess = (p, trainPerDay = 0) => restKcal(p).kcal * DAILY[p.daily || 'sit'][0] + trainPerDay;
 
@@ -134,14 +134,48 @@ export function advice(x){
 }
 
 /* ---------- 7. Hvað á ég að borða? ---------- */
-/* Prófar skammtastærðir í hverri máltíð og velur þær sem passa best í það sem er eftir. Prótein vegur mest, umframorka kostar mest. */
-export function suggest(left, meals, foods, { at = 'kvold', n = 3 } = {}){
+/* Prófar skammtastærðir í hverri máltíð og velur þær sem passa best í það sem er eftir. Prótein vegur mest, umframorka kostar mest.
+   Svo eru `n` valdar: hver úr sínu hráefni (`h`) ef hægt er, síður það sem var borðað nýlega (`recent`), aldrei það sem er falið (`hide`), og dagurinn (`seed`) breytir röðinni þar sem litlu munar. `skip` = þegar sýndar. */
+const jit = s => { let v = 2166136261; for (const c of s) v = Math.imul(v ^ c.charCodeAt(0), 16777619) >>> 0; v = Math.imul(v ^ v >>> 15, 2246822507) >>> 0; return ((v ^ v >>> 13) >>> 0) / 4294967296; };
+export function suggest(left, meals, foods, { at = 'kvold', n = 3, hide = [], skip = [], recent = [], seed = '' } = {}){
   const R = [], goal = { kcal: Math.max(150, left.kcal), p: Math.max(10, left.p), c: Math.max(0, left.c), f: Math.max(0, left.f) };
-  for (const m of meals.filter(v => v.at.includes(at))){ let best = null; const go = (i, it, s) => { if (i === m.items.length){ const over = Math.max(0, s.kcal - goal.kcal * 1.03), e = 3 * Math.abs(s.p - goal.p) / goal.p + 1.2 * Math.abs(s.kcal - goal.kcal) / goal.kcal + 5 * over / goal.kcal + 0.4 * Math.abs(s.f - goal.f) / Math.max(20, goal.f) + 0.3 * Math.abs(s.c - goal.c) / Math.max(40, goal.c); if (!best || e < best.e) best = { e, it, s }; return; }
+  for (const m of meals.filter(v => v.at.includes(at) && !hide.includes(v.id) && !skip.includes(v.id))){ let best = null; const go = (i, it, s) => { if (i === m.items.length){ const over = Math.max(0, s.kcal - goal.kcal * 1.03), e = 3 * Math.abs(s.p - goal.p) / goal.p + 1.2 * Math.abs(s.kcal - goal.kcal) / goal.kcal + 5 * over / goal.kcal + 0.4 * Math.abs(s.f - goal.f) / Math.max(20, goal.f) + 0.3 * Math.abs(s.c - goal.c) / Math.max(40, goal.c); if (!best || e < best.e) best = { e, it, s }; return; }
       const [id, sizes] = m.items[i], q = foods[id]; for (const g of sizes){ const k = g / 100; go(i + 1, [...it, [id, g]], { kcal: s.kcal + q.kcal * k, p: s.p + q.p * k, c: s.c + q.c * k, f: s.f + q.f * k, fi: s.fi + (q.fi || 0) * k }); } };
-    go(0, [], { kcal: 0, p: 0, c: 0, f: 0, fi: 0 }); R.push({ id: m.id, name: m.name, items: best.it, sum: best.s, err: best.e }); }
-  return R.sort((a, b) => a.err - b.err).slice(0, n);
+    go(0, [], { kcal: 0, p: 0, c: 0, f: 0, fi: 0 }); R.push({ id: m.id, h: m.h, ad: m.ad, name: m.name, items: best.it, sum: best.s, err: best.e, v: best.e + (recent.includes(m.h) ? 0.3 : 0) + (seed ? 0.45 * jit(seed + m.id) : 0) }); }
+  const out = [], cost = m => m.v + (out.some(o => o.h === m.h) ? 0.7 : 0);
+  while (out.length < n && R.length){ let k = 0; for (let i = 1; i < R.length; i++) if (cost(R[i]) < cost(R[k])) k = i; out.push(R.splice(k, 1)[0]); }
+  return out;
 }
+/* Eldunaraðferð sem þarf olíu: olían fer í máltíðina, nema hún sé þar fyrir */
+export function cook(m, oil, foods){
+  const was = (m.items.find(x => x[0] === 'olia') || [0, 0])[1], g = Math.max(was, oil || 0); if (g === was) return m;
+  const items = was || m.items.some(x => x[0] === 'olia') ? m.items.map(x => x[0] === 'olia' ? ['olia', g] : x) : [...m.items, ['olia', g]], q = foods.olia, k = (g - was) / 100;
+  return { ...m, items, sum: { kcal: m.sum.kcal + q.kcal * k, p: m.sum.p + q.p * k, c: m.sum.c + q.c * k, f: m.sum.f + q.f * k, fi: m.sum.fi } };
+}
+
+/* ---------- 7b. Sameiginlega vöruskráin: hvað er rétt þegar skráningum ber ekki saman ---------- */
+/* Skjalið foods/{strikamerki}: gildin, ok = aðrir sem hafa borið þau saman við miðann (mest 3), no = merkt rangt (mest 5), og alt = ein leiðrétting sem bíður með altN atkvæðum.
+   Hver aðgangur fær eitt atkvæði á vöru. Leiðrétting tekur við þegar nógu margir hafa skráð sömu tölur af miðanum: tveir ef enginn hafði staðfest þær gömlu, annars þrír. Sömu skilyrði eru í firestore.rules. */
+const GILDI = ['kcal', 'p', 'c', 'f', 'fi'];
+export const samaVara = (a, b) => !!a && !!b && ['p', 'c', 'f'].every(k => Math.abs(a[k] - b[k]) <= Math.max(0.6, Math.max(a[k], b[k]) * 0.05)) && Math.abs(a.kcal - b.kcal) <= Math.max(5, a.kcal * 0.03);
+export const tharf = d => Math.min((d.ok || 0) + 2, 3);
+/* d: skjalið eða null. v: { t: 'ja' } | { t: 'nei' } | { t: 'gildi', d: { n, b, kcal, p, c, f, fi } }. mine: fyrra atkvæði þessa aðgangs ('ny' eða annað).
+   Skilar { r: hvað gerðist, d: nýja skjalið, eða ekkert ef engu á að breyta }. */
+export function kjosa(d, v, mine){
+  const vals = x => ({ n: x.n, b: x.b || '', ...Object.fromEntries(GILDI.map(k => [k, x[k] || 0])) });
+  if (!d) return v.t === 'gildi' && !mine ? { r: 'ny', d: { ...vals(v.d), ok: 0 } } : { r: 'ekkert' };
+  const ok = d.ok || 0, no = d.no || 0;
+  if (mine) return mine === 'ny' && v.t === 'gildi' && !ok && !no && !d.alt ? { r: 'laga', d: { ...vals(v.d), ok: 0 } } : { r: 'buid' };
+  if (v.t === 'gildi' && samaVara(d, v.d)) v = { t: 'ja' };
+  if (v.t === 'ja') return ok < 3 ? { r: 'ja', d: { ...d, ok: ok + 1 } } : { r: 'buid' };
+  if (v.t === 'gildi'){
+    if (!d.alt) return { r: 'alt', d: { ...d, alt: vals(v.d), altN: 1 } };
+    if (samaVara(d.alt, v.d)) return d.altN + 1 >= tharf(d) ? { r: 'skipt', d: { ...vals(d.alt), ok: 1 } } : { r: 'alt', d: { ...d, altN: d.altN + 1 } };
+  }
+  return no < 5 ? { r: 'nei', d: { ...d, no: no + 1 } } : { r: 'buid' };
+}
+/* Merkt rangt oftar en rétt: tölurnar eru þá ekki notaðar án þess að vara við */
+export const grunsamleg = d => (d.no || 0) > (d.ok || 0);
 
 /* ---------- 8. Þjálfunin: hvar er notandinn staddur og hvað er næsta skref? ---------- */
 /* Tölurnar 10 dagar, 12 vikur og 5 af 7 eru okkar viðmið, valin varfærnislega. Annað hefur heimild í src. */

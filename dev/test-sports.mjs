@@ -40,7 +40,7 @@ try {
   const check = async (t, sub) => { click(`[data-newtype="${t}"]`); await wait(20); if (sub !== undefined) { click(`[data-act="setsub"][data-s="${sub}"]`); await wait(20); }
     const out = `${t}${sub !== undefined ? '/' + (sub || 'eigið') : ''}: ${fieldsNow()}`; click('[data-act="cancel"]'); await wait(20); click('[data-tab="log"]'); return out; };
   for (const [t, s] of [['hike'], ['ski', 'xc'], ['ski', 'alpine'], ['ski', 'touring'], ['class', 'spin'], ['class', ''], ['golf', 'h18'], ['golf', 'range'], ['golf', 'short'],
-    ['row', 'erg'], ['row', 'kayak'], ['yoga'], ['ball'], ['racket'], ['climb'], ['combat'], ['dance'], ['bike'], ['other']]) console.log(' ', await check(t, s));
+    ['row', 'erg'], ['row', 'kayak'], ['yoga'], ['pilates'], ['pilates', 'reformer'], ['ball'], ['racket'], ['climb'], ['combat'], ['dance'], ['bike'], ['other']]) console.log(' ', await check(t, s));
   // log a golf round, a hike, a spinning class, rowing erg
   click('[data-newtype="golf"]'); click('[data-act="setsub"][data-s="h18"]'); type('#cf_course', 'Grafarholtsvöllur'); type('#cf_score', '92'); type('#cf_points', '34'); type('#dur', '4:05:00'); click('[data-act="savelog"]'); await wait(80);
   click('[data-tab="log"]'); click('[data-newtype="golf"]'); click('[data-act="setsub"][data-s="range"]'); type('#cf_balls', '120'); type('#dur', '45'); click('[data-act="savelog"]'); await wait(80);

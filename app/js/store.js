@@ -214,6 +214,7 @@ export async function createFirebaseStore(){
       const last = b => { b.delete(userRef(uid)); if (me) b.delete(F.doc(db, 'people', uid)); };
       if (mail && ((await row(mail)) || {}).uid === uid) await must(F.deleteDoc(mail));
       if (code && ((await row(code)) || {}).uid === uid) await must(F.deleteDoc(code));
+      await wipeDocs(await rows(sub(uid, 'shared')));   /* aftur: annað opið tæki gæti hafa átt óskrifað yfirlit þegar æfingunum var eytt */
       if (h) await leave(uid, hid, (b, left) => { if (!left) b.delete(hhRef(hid)); last(b); });
       else { const b = F.writeBatch(db); last(b); await must(b.commit()); }
       step('last'); flag.set(true); try { await must(A.deleteUser(auth.currentUser)); } catch (e){ flag.set(false); throw e; }   /* onAuthChange endurræsir síðuna og hreinsar tækið */
@@ -257,8 +258,12 @@ export async function createFirebaseStore(){
     async allFood(uid){ return (await rows(sub(uid, 'food'))).map(d => ({ ...d.data(), id: d.id })); },   /* fyrir afritið: allir dagar frá upphafi, beint af netþjóni */
     /* Vörur sem notendur hafa skráð af umbúðum (foods/{strikamerki}): aðeins varan, aldrei hver skráði hana */
     async getProduct(code){ const d = await must(F.getDoc(F.doc(db, 'foods', code)), 5000); return d.exists() ? d.data() : null; },
-    putProduct(code, d){ return F.setDoc(F.doc(db, 'foods', code), d); },
-    confirmProduct(code, ok){ return F.updateDoc(F.doc(db, 'foods', code), { ok }); },
+    /* Eitt atkvæði á aðgang: `kjosa` (naering.js) ákveður hvað breytist og atkvæðið geymist hjá notandanum sjálfum, í sama skrifi. Enginn annar sér hver kaus eða skráði. */
+    voteProduct(uid, code, v, kjosa){
+      const a = F.doc(db, 'foods', code), b = F.doc(sub(uid, 'food'), 'm-' + code);
+      return F.runTransaction(db, async t => { const [x, y] = [await t.get(a), await t.get(b)], o = kjosa(x.exists() ? x.data() : null, v, y.exists() ? y.data().v || 'x' : null);
+        if (o.d){ t.set(a, o.d); if (!y.exists()) t.set(b, { kind: 'mat', v: o.r }); } return o.r; });
+    },
 
     subscribeMeasurements(uid, cb, onError){
       return F.onSnapshot(F.collection(db, 'users', uid, 'measurements'), s => cb(s.docs.map(d => ({ ...d.data(), id: d.id }))), onError);

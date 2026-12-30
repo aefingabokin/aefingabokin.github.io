@@ -4,11 +4,11 @@
    ===================================================================== */
 import { PALETTES } from './settings.js';
 const SPORTS = { lift: 'Lyftingar', run: 'Hlaup', walk: 'Ganga', hike: 'Fjallganga', swim: 'Sund', bike: 'Hjól', ski: 'Skíði', class: 'Hóptími',
-  yoga: 'Jóga og teygjur', ball: 'Boltaíþróttir', racket: 'Spaðaíþróttir', golf: 'Golf', row: 'Róður', climb: 'Klifur', combat: 'Bardagaíþróttir', dance: 'Dans', other: 'Annað' };
+  yoga: 'Jóga og teygjur', pilates: 'Pilates', ball: 'Boltaíþróttir', racket: 'Spaðaíþróttir', golf: 'Golf', row: 'Róður', climb: 'Klifur', combat: 'Bardagaíþróttir', dance: 'Dans', other: 'Annað' };
 const SUBS = { golf_h18: 'Golf: 18 holur', golf_h9: 'Golf: 9 holur', golf_range: 'Golf: driving range', golf_short: 'Golf: stutta spilið',
   ski_xc: 'Gönguskíði', ski_alpine: 'Svigskíði', ski_touring: 'Fjallaskíði', class_spin: 'Spinning', class_crossfit: 'CrossFit', class_hiit: 'HIIT',
   class_pump: 'Body Pump', class_circuit: 'Hringþjálfun', class_zumba: 'Zumba', class_boxfit: 'Boxfit', yoga_yoga: 'Jóga', yoga_hot: 'Heitt jóga',
-  yoga_pilates: 'Pilates', yoga_stretch: 'Teygjur', yoga_mobility: 'Liðleiki', racket_padel: 'Padel', racket_tennis: 'Tennis', racket_badminton: 'Badminton',
+  yoga_pilates: 'Pilates', pilates_pilates: 'Pilates', pilates_mat: 'Pilates á dýnu', pilates_reformer: 'Reformer pilates', yoga_stretch: 'Teygjur', yoga_mobility: 'Liðleiki', racket_padel: 'Padel', racket_tennis: 'Tennis', racket_badminton: 'Badminton',
   racket_squash: 'Squash', racket_tabletennis: 'Borðtennis', ball_football: 'Fótbolti', ball_basketball: 'Körfubolti', ball_handball: 'Handbolti',
   ball_volleyball: 'Blak', row_erg: 'Róðravél', row_kayak: 'Kajak', climb_boulder: 'Grjótglíma', climb_rope: 'Línuklifur', combat_box: 'Box',
   combat_kickbox: 'Kickbox', combat_bjj: 'BJJ', combat_judo: 'Júdó', combat_karate: 'Karate', combat_mma: 'MMA' };

@@ -54,7 +54,17 @@ Engar fullyrðingar um „besta appið“; allt sem síðan segir þarf að stan
 - `heimasida/index.html` er aðeins framvísun á `../?kynning` (eldri hlekkir).
 - Service workerinn skilar forsíðunni úr afriti strax (og uppfærir hana í bakgrunni), svo uppsett öpp sem opna `/` án nets komist í appið.
 
-## Staða (útgáfa 3.17.2, CACHE v92)
+## Staða (útgáfa 3.18, CACHE v93)
+3.18: næringin (prufa) og Pilates. **Nýju reglurnar um `foods` og atkvæði (`m-…`) þurfa að vera komnar í Firebase til að vörugrunnurinn virki**; án þeirra virkar allt annað og varan vistast aðeins hjá notandanum. 3.17.2 á nýju reglunum: sama.
+- Endurtenging: Firestore reynir áskrift sem fær villu ekki aftur. `listen()` í naering-ui.js tengist á ný (1,5 s, tvöfaldast upp í mínútu; strax við `online`, þegar appið er opnað aftur eða ýtt er á „Byrja“). Á meðan `lost` er
+  svarinu úr afritinu í tækinu sleppt, annars gæti tómt afrit þurrkað áætlunina af skjánum.
+- Tillögur: 46 máltíðir í `MEALS` (gogn.js) með aðalhráefni (`h`) og eldun (`ad` → `ELDUN`). Aðferð sem þarf olíu bætir henni við tölurnar (`cook`). `suggest` velur þrjár úr ólíku hráefni, síður það sem var borðað síðustu tvo daga,
+  og dagurinn breytir röðinni. „Ekki sýna aftur“ fer í `fela` í áætluninni. Það sem heiti máltíðar nefnir má ekki vera 0 g (próf í test-naering).
+- Skannahnappur á deginum og við leitarreitinn (`skanna`) opnar myndavélina beint; hún var áður tveimur þrepum inni og fannst ekki.
+- Vörugrunnurinn: eitt atkvæði á aðgang, `kjosa` í naering.js ákveður og reglurnar krefjast þess sama (`breyting`). Leiðrétting bíður sem `alt` þar til tveir (þrír ef gömlu tölurnar voru staðfestar) hafa skráð sömu tölur. `no` = merkt röng.
+  Leiðrétting á vöru úr lista appsins fer í `foods/` og gildir fram yfir listann þegar annar hefur staðfest hana. Handskráning tekur strikamerki. Sá sem eyðir næringargögnunum sínum getur greitt atkvæði aftur.
+- Eyðing aðgangs hreinsar `shared` aftur rétt fyrir síðasta skrifið: annað opið tæki gat skilið eftir eitt yfirlit (sást einu sinni í `taeki.mjs` undir álagi).
+- Pilates er sér íþrótt (`pilates`, `--c-pilates`). Eldri æfingar (`yoga` með `sub: 'pilates'`) verða að `pilates` í `cleanSess`. Þau sem hafa þegar valið íþróttir sjá hana undir „Fleiri íþróttir“ þar til hún er valin í Stillingum.
 3.17.2: lagfæring á næringunni (prufa). „Byrja“ svaraði „Næ ekki sambandi við gögnin þín“ hjá þeim sem höfðu opnað appið áður og áttu enga áætlun: afritið í tækinu svaraði fyrst og svar netþjónsins
 breytti engu skjali, svo það barst aldrei (`subscribeFood` hlustar nú með `includeMetadataChanges` og sleppir því sem breytir hvorki skjali né `fromCache`). Hermirinn og ný vafralota sýna þetta ekki nema appið
 sé opnað tvisvar; prófið `uppsetning` í naering-app.mjs gerir það nú. **Lestur sem bíður eftir svari netþjóns (`fromCache === false`) þarf alltaf `includeMetadataChanges`.**
@@ -315,7 +325,7 @@ Matardagbók, prótein- og orkumarkmið og þjálfun. Sést aðeins hjá netfön
 - Fyrir almenna útgáfu vantar: ensku, persónuverndartexta og yfirlestur næringarfræðings á reglunum.
 - Próf: `dev/test-naering.mjs` (reikningarnir, þarf hvorki vafra né hermi), `dev/reglur/naering.mjs` (reglurnar), `dev/reglur/naering-app.mjs a|n|skjair|api` (allt appið; `api` ýtir af handahófi, `FRAE`, `SKREF`, `BREIDD`, `HAED`),
   `dev/test-strikamerki.mjs` og `dev/test-myndavel.mjs`.
-- Áður en prufan er víkkuð út fyrir fáa sem er treyst: reglurnar leyfa sama aðgangi að staðfesta eigin vöru þrisvar og setja engin mörk á fjölda nýrra vara í `foods/`.
+- Áður en prufan er víkkuð út fyrir fáa sem er treyst: reglurnar setja engin mörk á fjölda nýrra vara í `foods/`, og sá sem eyðir atkvæðinu sínu getur kosið aftur.
 
 ## Hugmyndir sem bíða (ekki byrja án samþykkis Arons)
 Hóp- og vinnustaðakeppnir (í anda Lífshlaupsins), Android-app með Health Connect, tilkynningum og Now Bar á Samsung

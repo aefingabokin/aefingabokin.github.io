@@ -21,7 +21,7 @@ export function mapActivity(raw){
   if (has('cycl', 'bik', 'ride', 'spin')) return has('spin', 'indoor cycl') ? { type: 'class', sub: 'spin' } : { type: 'bike' };
   if (has('row', 'kayak', 'canoe', 'paddl')) return has('kayak', 'canoe', 'paddl') ? { type: 'row', sub: 'kayak' } : { type: 'row', sub: 'erg' };
   if (has('yoga')) return { type: 'yoga', sub: 'yoga' };
-  if (has('pilates')) return { type: 'yoga', sub: 'pilates' };
+  if (has('pilates')) return { type: 'pilates', sub: 'pilates' };
   if (has('flexibility', 'stretch', 'mobility', 'cooldown')) return { type: 'yoga', sub: 'stretch' };
   if (has('hiit', 'high intensity')) return { type: 'class', sub: 'hiit' };
   if (has('crossfit', 'cross training', 'functional', 'cardio', 'workout', 'elliptical', 'stair')) return { type: 'class', sub: null, title: titleCase(t) };

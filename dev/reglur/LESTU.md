@@ -22,8 +22,8 @@ Reglunum er breytt? Þá þarf að búa skrána til aftur og endurræsa herminn.
 - `eldri.mjs` – eldri útgáfa appsins (3.16.5, `ELDRI=<commit>`) á nýju reglunum, og boð í læst heimili.
 - `taeki.mjs` – allt appið: notandi í tveimur tækjum, maki og vinur með opið á meðan. `MYNDIR=<mappa>` vistar skjámyndir.
 
-- `naering.mjs` – hver kemst í næringarprufuna, matardagbókin og sameiginlega vöruskráin (96 atriði). Þarf ekki vafra.
-- `naering-app.mjs a|n|skjair|api` – allt appið með næringunni: vanur notandi (112 atriði), nýr notandi (34), sex skjástærðir (142) og handahófskennd notkun (`api`: `FRAE` er fræið, `SKREF` fjöldi smella,
+- `naering.mjs` – hver kemst í næringarprufuna, matardagbókin og sameiginlega vöruskráin með atkvæðum (133 atriði). Þarf ekki vafra.
+- `naering-app.mjs a|n|skjair|api` – allt appið með næringunni: vanur notandi (136 atriði), nýr notandi (40), sex skjástærðir (142) og handahófskennd notkun (`api`: `FRAE` er fræið, `SKREF` fjöldi smella,
   `BREIDD` og `HAED` skjárinn). Hægt að keyra samtímis á þremur hermum.
 
 `ALLT=1` sýnir líka það sem stenst, `SJA=1` sýnir skilaboð úr vafranum.

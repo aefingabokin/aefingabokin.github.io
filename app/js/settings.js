@@ -43,7 +43,7 @@ export const DEFAULTS = {
 export const PLATE_KG = [25, 20, 15, 10, 5, 2.5, 2, 1.5, 1.25, 1, 0.5];
 export const BAR_KG = ['20', '15', '10'];
 
-export const SPORT_IDS = ['lift', 'run', 'walk', 'hike', 'swim', 'bike', 'ski', 'class', 'yoga', 'ball', 'racket', 'golf', 'row', 'climb', 'combat', 'dance', 'other'];
+export const SPORT_IDS = ['lift', 'run', 'walk', 'hike', 'swim', 'bike', 'ski', 'class', 'yoga', 'pilates', 'ball', 'racket', 'golf', 'row', 'climb', 'combat', 'dance', 'other'];
 
 /* Litir: [grunnur, ljómi 1, ljómi 2, ljómi 3] fyrir ljóst og dökkt */
 export const PALETTES = [
